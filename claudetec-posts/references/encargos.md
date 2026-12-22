@@ -183,7 +183,20 @@ Díptico de archivo: a la izquierda la `foto` en dos tonos (tinta y papel) con g
 margen de papel; a la derecha un panel plano (`panel`: `noche` `#0f2f5c` por defecto, `salvia`,
 `lavanda`, `tinta` o un hex) con retícula de puntos y **un** punto distinto, corrido de su lugar
 (`resalte` {`fila`, `col`, `color`: `dato` o `amarillo`}). `division` (0.5) es la parte de la
-foto; `foco` como en las fotos. Un video se usa por su cuadro de póster.
+foto; `foco` como en las fotos. Un video se usa por su cuadro de póster. El lugar que deja el
+punto queda como un anillo vacío.
+
+`motivo` cambia lo que va en el panel (uno distinto por carrusel ayuda a que las portadas no se
+repitan):
+
+| `motivo` | Qué dibuja | Va bien con | `resalte` |
+|---|---|---|---|
+| `puntos` (por defecto) | Retícula de puntos, uno corrido de su lugar | Un hallazgo, una anomalía, valores | `fila`, `col` |
+| `digitos` | Dígitos mono con una columna amarilla (portada de Natural Language Autoencoders) | Tokens, contexto, datos | `col`; `semilla` cambia los dígitos |
+| `cuadricula` | Papel cuadriculado (`panel` `papel` por defecto) con una fila de puntos y uno en un cuadro amarillo | Etapas, pasos, secuencias; `puntos` (3 a 7) | `col`, `altura` (0 a 1) |
+| `red` | Nodos en columnas con enlaces tenues y un camino naranja | Interpretabilidad, circuitos, atención; `columnas`, `filas` | `camino` [fila por columna]; `semilla` |
+
+En `diagrama`, el `codigo` de cada nodo va a 20-24 px y se achica solo si no cabe en el nodo.
 
 ## Tema navidad
 

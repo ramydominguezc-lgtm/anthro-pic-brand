@@ -1,0 +1,171 @@
+{
+ "carrusel": true,
+ "fondo": "marfil",
+ "laminas": [
+  {
+   "tipo": "paper",
+   "titulo": "La constitución de Claude:",
+   "subtitulo": "qué dice y por qué importa",
+   "boton": "Leer el documento",
+   "collage": {
+    "foto": "assets/fotos/libres/08-biblioteca-estantes-focos.jpg",
+    "panel": "noche",
+    "motivo": "puntos",
+    "resalte": {
+     "fila": 3,
+     "col": 3
+    }
+   },
+   "fecha": "Enero de 2026",
+   "equipo": "Anthropic",
+   "temas": [
+    "Valores",
+    "Seguridad",
+    "Carácter"
+   ],
+   "enlace": "anthropic.com/news/claude-new-constitution"
+  },
+  {
+   "tipo": "texto",
+   "texto": "Anthropic la describe como el documento base que expresa y a la vez da forma a quién es Claude. Está escrita, sobre todo, para Claude.",
+   "marcar": "quién es Claude",
+   "pie": "Anthropic, «Claude's new constitution», ene 2026"
+  },
+  {
+   "tipo": "hallazgos",
+   "estilo": "indice",
+   "titulo": "Cuatro valores, en **orden**",
+   "texto": "Si chocan, en general gana el que va más arriba.",
+   "items": [
+    {
+     "titulo": "Ampliamente seguro",
+     "texto": "No socavar la supervisión humana de la IA en esta etapa."
+    },
+    {
+     "titulo": "Ampliamente ético",
+     "texto": "Ser honesto, tener buenos valores y evitar daños."
+    },
+    {
+     "titulo": "Apegado a las guías de Anthropic",
+     "texto": "Seguir indicaciones más específicas cuando apliquen."
+    },
+    {
+     "titulo": "Genuinamente útil",
+     "texto": "Beneficiar a quienes lo usan y a quienes construyen con él."
+    }
+   ],
+   "fuente": "anthropic.com/news/claude-new-constitution"
+  },
+  {
+   "tipo": "hallazgos",
+   "estilo": "entradilla",
+   "titulo": "Lo que dice y lo que **no**",
+   "grupos": [
+    {
+     "nombre": "Lo que dice",
+     "items": [
+      {
+       "titulo": "La seguridad va primero.",
+       "texto": "Porque los modelos actuales todavía pueden equivocarse."
+      },
+      {
+       "titulo": "Explica sus razones.",
+       "texto": "Busca buen juicio en situaciones nuevas, no reglas mecánicas."
+      },
+      {
+       "titulo": "Pocos límites absolutos.",
+       "texto": "Por ejemplo, nunca ayudar en serio a crear armas biológicas."
+      }
+     ]
+    },
+    {
+     "nombre": "Lo que no dice",
+     "items": [
+      {
+       "titulo": "Que la seguridad valga más que la ética.",
+       "texto": "Anthropic lo aclara de forma explícita."
+      },
+      {
+       "titulo": "Que sea un texto legal rígido.",
+       "texto": "La llama un documento vivo, que seguirá cambiando."
+      }
+     ]
+    }
+   ],
+   "fuente": "anthropic.com/news/claude-new-constitution"
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Qué cambió desde **2023**",
+   "anchos": [
+    0.26,
+    0.37,
+    0.37
+   ],
+   "resaltar_columna": 2,
+   "filas": [
+    [
+     "",
+     "2023",
+     "2026"
+    ],
+    [
+     "Forma",
+     "Lista de principios sueltos",
+     "Documento que explica el porqué"
+    ],
+    [
+     "Fuentes",
+     "DDHH de la ONU y otras",
+     "Anthropic, con revisiones"
+    ],
+    [
+     "Uso",
+     "IA constitucional",
+     "Varias etapas de entrenamiento"
+    ]
+   ],
+   "fuente": "anthropic.com/news/claudes-constitution · anthropic.com/news/claude-new-constitution"
+  },
+  {
+   "tipo": "hallazgos",
+   "estilo": "indice",
+   "titulo": "Sus cinco **secciones**",
+   "items": [
+    {
+     "titulo": "Utilidad",
+     "texto": "Cómo ayudar de verdad y a quién."
+    },
+    {
+     "titulo": "Guías de Anthropic",
+     "texto": "Indicaciones para casos concretos."
+    },
+    {
+     "titulo": "Ética",
+     "texto": "Honestidad y buen juicio."
+    },
+    {
+     "titulo": "Seguridad",
+     "texto": "Apoyar la supervisión humana de la IA."
+    },
+    {
+     "titulo": "Naturaleza de Claude",
+     "texto": "Dudas abiertas sobre su conciencia y su bienestar."
+    }
+   ],
+   "fuente": "anthropic.com/news/claude-new-constitution"
+  },
+  {
+   "tipo": "texto",
+   "texto": "«Tratar a los usuarios como adultos inteligentes, capaces de decidir qué es bueno para ellos.»",
+   "marcar": "adultos inteligentes",
+   "pie": "Anthropic, «Claude's new constitution», ene 2026 (traducción nuestra)"
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Léela completa y discútela en **clase**",
+   "enlace": "anthropic.com/news",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

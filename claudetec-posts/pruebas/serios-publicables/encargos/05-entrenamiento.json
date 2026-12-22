@@ -1,0 +1,126 @@
+{
+ "carrusel": true,
+ "fondo": "crema",
+ "laminas": [
+  {
+   "tipo": "titulo_partido",
+   "titulo": "Cómo se entrena un modelo:",
+   "subtitulo": "tres etapas, sin misterio",
+   "bajada": "De predecir palabras a seguir instrucciones.",
+   "boton": "Desliza",
+   "collage": {
+    "foto": "assets/fotos/libres/01-estudiantes-laptops-mesa.jpg",
+    "motivo": "cuadricula",
+    "puntos": 3,
+    "resalte": {
+     "col": 2
+    }
+   }
+  },
+  {
+   "tipo": "texto",
+   "texto": "Todo empieza con predecir la siguiente palabra en una cantidad enorme de texto. A esa etapa se le llama preentrenamiento.",
+   "marcar": "predecir la siguiente palabra",
+   "pie": "Glosario de Claude, platform.claude.com/docs"
+  },
+  {
+   "tipo": "diagrama",
+   "fondo": "melocoton",
+   "titulo": "Las tres etapas",
+   "estilo": "apilado",
+   "numerar": true,
+   "nodos": [
+    {
+     "id": "a",
+     "texto": "Preentrenamiento",
+     "codigo": "texto sin etiquetar",
+     "fila": 0
+    },
+    {
+     "id": "b",
+     "texto": "Ajuste fino",
+     "codigo": "ejemplos escritos por personas",
+     "fila": 1
+    },
+    {
+     "id": "c",
+     "texto": "Retroalimentación",
+     "codigo": "¿respuesta A o B?",
+     "fila": 2
+    },
+    {
+     "id": "d",
+     "texto": "Un asistente",
+     "final": true,
+     "fila": 3
+    }
+   ],
+   "flechas": [
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "c"
+    ],
+    [
+     "c",
+     "d"
+    ]
+   ],
+   "figura": "Diagrama 1",
+   "hallazgo": "Primero aprende el lenguaje; después, a seguir instrucciones",
+   "descripcion": "Esquema simplificado. Las etapas reales cambian según el modelo y el laboratorio.",
+   "fuente": "Glosario de Claude · Ouyang y otros, 2022"
+  },
+  {
+   "tipo": "cifra_contexto",
+   "titulo": "Lo que hace la **retroalimentación**",
+   "antes": {
+    "cifra": "175B",
+    "etiqueta": "Parámetros de GPT-3, sin retroalimentación"
+   },
+   "despues": {
+    "cifra": "1.3B",
+    "etiqueta": "Parámetros de InstructGPT, con retroalimentación humana"
+   },
+   "frase": "Las personas prefirieron las respuestas del modelo unas 100 veces más chico.",
+   "fuente": "Ouyang y otros, «Training language models to follow instructions with human feedback», 2022"
+  },
+  {
+   "tipo": "hallazgos",
+   "estilo": "indice",
+   "titulo": "La versión de Anthropic: **IA constitucional**",
+   "texto": "La única supervisión humana es una lista de principios: la constitución.",
+   "items": [
+    {
+     "titulo": "Fase supervisada",
+     "texto": "El modelo critica y corrige sus propias respuestas; se entrena con las corregidas."
+    },
+    {
+     "titulo": "Fase de refuerzo",
+     "texto": "Un modelo elige la mejor de dos respuestas; esas preferencias se vuelven la recompensa."
+    },
+    {
+     "titulo": "El resultado",
+     "texto": "Un asistente que no esquiva: explica por qué se niega."
+    }
+   ],
+   "fuente": "Anthropic, «Constitutional AI: Harmlessness from AI Feedback», dic 2022"
+  },
+  {
+   "tipo": "practica",
+   "titulo": "Úsalo en **clase**",
+   "mal": "¿Cómo aprende la IA?",
+   "bien": "Explícame las tres etapas de entrenamiento de un modelo de lenguaje con una analogía de la escuela. Luego dime en qué parte la analogía falla.",
+   "por_que": "Pedirle dónde falla la analogía evita que te quedes con una idea demasiado simple. Compárala con el diagrama de este carrusel."
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Saber cómo aprende ayuda a saber qué **esperar**",
+   "enlace": "anthropic.com/research",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

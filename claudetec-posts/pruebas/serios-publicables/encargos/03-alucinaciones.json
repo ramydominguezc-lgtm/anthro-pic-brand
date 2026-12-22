@@ -1,0 +1,187 @@
+{
+ "carrusel": true,
+ "fondo": "salvia",
+ "laminas": [
+  {
+   "tipo": "titulo_partido",
+   "titulo": "Alucinaciones:",
+   "subtitulo": "por qué un modelo inventa con seguridad",
+   "bajada": "Qué son, de dónde salen y cómo bajarlas en tus tareas.",
+   "boton": "Desliza",
+   "collage": {
+    "foto": "assets/fotos/libres/06-telefono-en-mano-exterior.jpg",
+    "panel": "tinta",
+    "motivo": "puntos",
+    "resalte": {
+     "fila": 4,
+     "col": 1
+    }
+   }
+  },
+  {
+   "tipo": "texto",
+   "texto": "Una alucinación es texto falso o que contradice lo que le diste al modelo, dicho con la misma seguridad que un dato cierto.",
+   "marcar": "la misma seguridad",
+   "pie": "Basado en la guía «Reduce hallucinations» de Claude"
+  },
+  {
+   "tipo": "diagrama",
+   "fondo": "figura",
+   "titulo": "Por qué a veces inventa",
+   "estilo": "regiones",
+   "grupos": [
+    {
+     "id": "bien",
+     "nombre": "Lo esperado",
+     "sub": "no conoce el nombre",
+     "color": "salvia"
+    },
+    {
+     "id": "mal",
+     "nombre": "Cuando falla",
+     "sub": "le suena el nombre",
+     "color": "rosa"
+    }
+   ],
+   "nodos": [
+    {
+     "id": "q",
+     "texto": "Pregunta sobre una persona",
+     "fila": 0,
+     "codigo": "¿A qué deporte juega…?"
+    },
+    {
+     "id": "a1",
+     "texto": "El «no sé» sigue activo",
+     "grupo": "bien",
+     "fila": 1
+    },
+    {
+     "id": "b1",
+     "texto": "Se apaga el «no sé»",
+     "grupo": "mal",
+     "fila": 1
+    },
+    {
+     "id": "a2",
+     "texto": "Dice que no sabe",
+     "grupo": "bien",
+     "fila": 2
+    },
+    {
+     "id": "b2",
+     "texto": "Responde algo plausible",
+     "final": true,
+     "grupo": "mal",
+     "fila": 2
+    }
+   ],
+   "flechas": [
+    [
+     "q",
+     "a1"
+    ],
+    [
+     "q",
+     "b1"
+    ],
+    [
+     "a1",
+     "a2"
+    ],
+    [
+     "b1",
+     "b2"
+    ]
+   ],
+   "figura": "Diagrama 1",
+   "hallazgo": "Inventa cuando un nombre le suena, pero no sabe nada de él",
+   "descripcion": "En Claude, decir «no sé» es lo que pasa por defecto. Esquema simplificado.",
+   "fuente": "Anthropic, «Tracing the thoughts of a large language model», mar 2025"
+  },
+  {
+   "tipo": "grafica",
+   "fondo": "figura",
+   "titulo": "Adivinar sale caro",
+   "grafica": {
+    "forma": "barras_v",
+    "categorias": [
+     "No respondió",
+     "Acertó",
+     "Se equivocó"
+    ],
+    "series": [
+     {
+      "nombre": "Modelo que se abstiene",
+      "valores": [
+       52,
+       22,
+       26
+      ],
+      "comparar": true
+     },
+     {
+      "nombre": "Modelo que adivina",
+      "valores": [
+       1,
+       24,
+       75
+      ],
+      "resaltar": true
+     }
+    ],
+    "eje_y": {
+     "titulo": "Preguntas (%)",
+     "min": 0,
+     "max": 100,
+     "paso": 25
+    },
+    "unidad": " %"
+   },
+   "figura": "Figura 1",
+   "hallazgo": "Adivinar sumó 2 puntos de acierto y casi triplicó los errores",
+   "descripcion": "Dos modelos de OpenAI (gpt-5-thinking-mini y o4-mini) en SimpleQA, preguntas de respuesta corta.",
+   "fuente": "OpenAI, «Why language models hallucinate», sep 2025"
+  },
+  {
+   "tipo": "texto",
+   "texto": "En un examen de opción múltiple, adivinar a veces suma y dejarlo en blanco nunca suma. Las evaluaciones que solo cuentan aciertos premian lo mismo.",
+   "marcar": "premian lo mismo",
+   "pie": "Kalai y otros, OpenAI y Georgia Tech, sep 2025"
+  },
+  {
+   "tipo": "hallazgos",
+   "estilo": "indice",
+   "titulo": "Tres formas de **reducirlas**",
+   "texto": "Ninguna las elimina: verifica siempre lo importante.",
+   "items": [
+    {
+     "titulo": "Dale permiso de decir «no sé»",
+     "texto": "Reconocer la duda baja mucho la información falsa."
+    },
+    {
+     "titulo": "Pide citas textuales",
+     "texto": "En documentos largos, primero las citas y luego la respuesta."
+    },
+    {
+     "titulo": "Pide la fuente de cada afirmación",
+     "texto": "Y que retire lo que no pueda respaldar."
+    }
+   ],
+   "fuente": "platform.claude.com/docs · Reduce hallucinations"
+  },
+  {
+   "tipo": "practica",
+   "titulo": "Úsalo en **clase**",
+   "mal": "Dame cinco artículos sobre el tema, con autor y año.",
+   "bien": "Busca artículos sobre el tema. Si no estás seguro de que uno existe, dilo. Para cada uno, dame la cita textual que respalda lo que afirmas.",
+   "por_que": "Le das permiso de dudar y te deja algo que puedes revisar. Antes de citar un artículo en tu tarea, ábrelo y confirma que existe."
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Verifica lo que **importa**",
+   "enlace": "platform.claude.com/docs",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

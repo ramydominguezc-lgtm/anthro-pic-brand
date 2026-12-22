@@ -18,7 +18,7 @@
    "tipo": "paso",
    "texto_arriba": false,
    "titulo": "Qué puede **ser**",
-   "texto": "Documentos, fragmentos de código, sitios de una página, diagramas de flujo, dashboards y herramientas interactivas pequeñas.",
+   "texto": "Documentos, código, sitios de una página, diagramas de flujo, dashboards y pequeñas herramientas interactivas.",
    "rotulo": "Idea de estudiante",
    "prompt": "Haz una calculadora pequeña para revisar mis ejercicios de la semana."
   },
@@ -26,7 +26,7 @@
    "tipo": "paso",
    "texto_arriba": true,
    "titulo": "Plantillas para entregas y **exposiciones**",
-   "texto": "Idea: la primera versión de tu presentación de equipo, para luego pulirla.",
+   "texto": "Idea: la primera versión de la presentación de tu equipo.",
    "ui": {
     "encabezado": "Plantillas",
     "sub": "Algunas de las que hay",

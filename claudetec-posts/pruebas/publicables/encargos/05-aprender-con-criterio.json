@@ -5,25 +5,25 @@
   {
    "tipo": "portada",
    "titulo": "Usar Claude para **aprender**, no para copiar",
-   "bajada": "Cuatro ideas de Anthropic para usar la inteligencia artificial con criterio en tus clases.",
+   "bajada": "Cuatro ideas para usar la IA con criterio en tus clases.",
    "foto": "assets/fotos/libres/08-biblioteca-estantes-focos.jpg"
   },
   {
    "tipo": "paso",
    "texto_arriba": false,
-   "titulo": "Un tutor que te **pregunta**",
-   "texto": "El modo de aprendizaje te hace preguntas para que encuentres la respuesta tú. En claude.ai es la Skill Learning, en Customize > Skills.",
-   "rotulo": "Con la Skill Learning",
-   "prompt": "Quiero entender la segunda ley de la termodinámica.",
+   "titulo": "Pídele que te **pregunte**",
+   "texto": "No hace falta activar nada. Escríbele qué quieres entender y pídele que te pregunte antes de explicarte.",
+   "rotulo": "Pídeselo en el chat",
+   "prompt": "Quiero entender la segunda ley de la termodinámica. No me des la respuesta: hazme preguntas y corrígeme.",
    "respuesta": "Va. Antes de explicarte, ¿qué sabes ya de la entropía?"
   },
   {
-   "tipo": "paso",
-   "texto_arriba": true,
+   "tipo": "practica",
    "titulo": "Si programas, también puedes **practicar**",
-   "texto": "En Claude Code, el estilo Learning explica sus decisiones y te deja pequeñas partes del código para que las escribas tú.",
-   "rotulo": "Claude Code · estilo Learning",
-   "prompt": "def promedio(calificaciones):\n    # TODO(human): escribe esta parte\n    pass"
+   "rotulo": "Claude Code",
+   "mal": "Hazme la función promedio",
+   "bien": "Déjame escribir a mí la función promedio. Luego revisa lo que hice y dime qué mejorarías, sin reescribirla.",
+   "por_que": "Funciona igual en el chat o en Claude Code: tú escribes el código y Claude lo revisa."
   },
   {
    "tipo": "texto",

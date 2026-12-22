@@ -6,7 +6,7 @@
   {
    "tipo": "portada",
    "titulo": "**Claude Code** para tu proyecto final",
-   "bajada": "Qué es, dónde corre y cómo empezar con buenas prácticas oficiales.",
+   "bajada": "Qué es, dónde corre y cómo empezar bien.",
    "foto": "assets/fotos/libres/12-codigo-en-pantalla-primer-plano.jpg"
   },
   {
@@ -55,27 +55,11 @@
   },
   {
    "tipo": "paso",
-   "texto_arriba": true,
+   "texto_arriba": false,
    "titulo": "Primero un **plan**, luego el código",
-   "texto": "En plan mode, Claude lee y explora tu proyecto y te presenta un plan para que lo apruebes antes de cambiar algo.",
-   "ui": {
-    "encabezado": "Plan mode",
-    "sub": "En la terminal cambias de modo con Shift+Tab",
-    "filas": [
-     [
-      "Lee",
-      "Los archivos de tu proyecto"
-     ],
-     [
-      "Explora",
-      "Cómo está armado"
-     ],
-     [
-      "Propone",
-      "Un plan para que lo apruebes"
-     ]
-    ]
-   }
+   "texto": "Presiona Shift+Tab hasta ver plan mode on. Claude lee tu proyecto y te propone un plan antes de cambiar algo.",
+   "rotulo": "Claude Code · terminal",
+   "prompt": "> Agrega inicio de sesión a mi app.\n\nPlan:\n1. Leer app.py y sus rutas\n2. Agregar la ruta de inicio de sesión\n3. Correr las pruebas\n\nplan mode on"
   },
   {
    "tipo": "pasos",

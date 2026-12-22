@@ -53,7 +53,8 @@ FLECHA = "#6b6a65"
 GRANATE = "#603030"        # flechas del grafo de atribución
 PILA = "#e9e4d8"           # tarjetas apiladas
 PILA_BORDE = "#4a4740"
-PANEL = {"noche": "#0f2f5c", "salvia": "#6f8a7a", "lavanda": "#8d88a8", "tinta": "#24231f"}
+PANEL = {"noche": "#0f2f5c", "salvia": "#6f8a7a", "lavanda": "#8d88a8", "tinta": "#24231f", "papel": "#efe9dc"}
+CUADRO = "#d8d0bf"          # líneas del papel cuadriculado
 RETICULA = "#c9c3b5"
 AMARILLO = "#f2e14c"
 
@@ -864,15 +865,170 @@ def _duotono(ruta, W, H, oscuro=(38, 36, 32), claro=(226, 220, 205), grano=9, se
     return _COLLAGE[clave]
 
 
+def _pulso(L, cx, cy, r, color, tp):
+    """El elemento resaltado aparece al final con un anillo que se abre una vez."""
+    anillo = prog(L.t, tp + 0.4, 0.8)
+    if 0 < anillo < 1:
+        L.capas.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r + 26 * anillo:.1f}" fill="none" '
+                       f'stroke="{color}" stroke-width="2" stroke-opacity="{0.7 * (1 - anillo):.3f}"/>')
+
+
+def _m_puntos(L, caja, cfg, res, col_r, t0, cid):
+    """Retícula de puntos con UN punto corrido de su lugar; su lugar queda como un anillo vacío
+    (antes era un punto casi negro que en el panel tinta se leía como mancha)."""
+    x, y, w, h = caja
+    paso = float(cfg.get("paso", 62))
+    cols = int((w - paso * 0.6) // paso)
+    filas = int((h - paso * 0.6) // paso)
+    gx = x + (w - (cols - 1) * paso) / 2
+    gy = y + (h - (filas - 1) * paso) / 2
+    rf = min(filas - 1, int(res.get("fila", filas // 2 + 1)))
+    rc = min(cols - 1, int(res.get("col", cols // 3)))
+    with L.entra(t0 + 0.4, 0.6, "fade"):
+        for i in range(filas):
+            for j in range(cols):
+                if (i, j) != (rf, rc):
+                    L.capas.append(f'<circle cx="{gx + j * paso:.1f}" cy="{gy + i * paso:.1f}" r="5.5" fill="{RETICULA}"/>')
+    cx, cy = gx + rc * paso, gy + rf * paso
+    tp = t0 + 1.0
+    q = prog(L.t, tp, 0.5)
+    L._marca(tp + 1.2)
+    if q > 0:
+        L.capas.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="5.5" fill="none" stroke="{RETICULA}" '
+                       f'stroke-width="1.6" stroke-opacity="{0.75 * q:.3f}"/>')
+        dx, dy = 19 * q, 13 * q
+        op = f' fill-opacity="{q:.3f}"' if q < 1 else ""
+        L.capas.append(f'<circle cx="{cx + dx:.1f}" cy="{cy + dy:.1f}" r="7.5" fill="{col_r}"{op}/>')
+        _pulso(L, cx + dx, cy + dy, 7.5, col_r, tp)
+
+
+def _m_digitos(L, caja, cfg, res, col_r, t0, cid):
+    """Retícula de dígitos en mono con UNA columna resaltada (portada de Natural Language
+    Autoencoders, may 2026). Sirve para tokens, contexto, datos."""
+    import random
+    x, y, w, h = caja
+    rng = random.Random(int(cfg.get("semilla", 5)))
+    px = 26
+    paso_x, paso_y = 44, 46
+    cols = int((w - 40) // paso_x)
+    filas = int((h - 40) // paso_y)
+    gx = x + (w - (cols - 1) * paso_x) / 2
+    gy = y + (h - (filas - 1) * paso_y) / 2 + px * 0.35
+    rc = min(cols - 1, int(res.get("col", cols * 2 // 3)))
+    amarillo = AMARILLO if res.get("color", "amarillo") == "amarillo" else col_r
+    dig = [[str(rng.randint(0, 9)) for _ in range(cols)] for _ in range(filas)]
+    tp = t0 + 1.0
+    q = prog(L.t, tp, 0.5)
+    L._marca(tp + 1.2)
+    xr = gx + rc * paso_x
+    if q > 0:
+        alto = (filas - 1) * paso_y + 40
+        y_top = gy - px * 0.35 - 20
+        op = f' fill-opacity="{q:.3f}"' if q < 1 else ""
+        L.capas.append(f'<g clip-path="url(#{cid})"><rect x="{xr - 19:.1f}" y="{y_top + alto * (1 - q):.1f}" width="38" '
+                       f'height="{alto * q:.1f}" rx="4" fill="{amarillo}"{op}/></g>')
+    with L.entra(t0 + 0.4, 0.6, "fade"):
+        for i in range(filas):
+            for j in range(cols):
+                resaltado = j == rc and q > 0.5
+                color = "#1e1d1a" if resaltado else RETICULA
+                L.plano(dig[i][j], gx + j * paso_x, gy + i * paso_y, "mono", 400, px, color, ancla="middle",
+                        opacidad=1 if resaltado else 0.8)
+
+
+def _m_cuadricula(L, caja, cfg, res, col_r, t0, cid):
+    """Papel cuadriculado con una fila de puntos negros; UNO va dentro de un cuadro amarillo
+    (tarjeta de «Piloting a speed limit on AI self-improvement», dic 2026). Sirve para etapas,
+    pasos, una secuencia."""
+    x, y, w, h = caja
+    c = 31
+    lineas = []
+    k = 1
+    while x + k * c < x + w:
+        lineas.append(f"M{x + k * c:.1f} {y:.1f} V{y + h:.1f}")
+        k += 1
+    k = 1
+    while y + k * c < y + h:
+        lineas.append(f"M{x:.1f} {y + k * c:.1f} H{x + w:.1f}")
+        k += 1
+    with L.entra(t0 + 0.3, 0.6, "fade"):
+        L.capas.append(f'<g clip-path="url(#{cid})"><path d="{" ".join(lineas)}" stroke="{CUADRO}" stroke-width="1.2" fill="none"/></g>')
+    n = int(cfg.get("puntos", 5))
+    paso = c * (3 if n <= 4 else 2)
+    radio = 13 if n <= 4 else 10
+    gx = x + round((w - (n - 1) * paso) / 2 / c) * c
+    gy = y + round(h * float(res.get("altura", 0.55)) / c) * c
+    rc = min(n - 1, int(res.get("col", 0)))
+    amarillo = AMARILLO if res.get("color", "amarillo") == "amarillo" else col_r
+    tp = t0 + 1.0
+    q = prog(L.t, tp, 0.45)
+    L._marca(tp + 1.2)
+    cx = gx + rc * paso
+    if q > 0:
+        lado = (c * 2 if n <= 4 else c * 1.6) * (0.6 + 0.4 * q)
+        op = f' fill-opacity="{q:.3f}"' if q < 1 else ""
+        L.capas.append(f'<rect x="{cx - lado / 2:.1f}" y="{gy - lado / 2:.1f}" width="{lado:.1f}" height="{lado:.1f}" '
+                       f'fill="{amarillo}"{op}/>')
+    for j in range(n):
+        with L.entra(t0 + 0.5 + 0.12 * j, 0.3, "escala", centro=(gx + j * paso, gy)):
+            L.capas.append(f'<circle cx="{gx + j * paso:.1f}" cy="{gy:.1f}" r="{radio}" fill="#1e1d1a"/>')
+
+
+def _m_red(L, caja, cfg, res, col_r, t0, cid):
+    """Red de nodos en columnas con enlaces tenues y UN camino resaltado de izquierda a derecha
+    (como un circuito trazado dentro del modelo). Sirve para interpretabilidad, atención."""
+    import random
+    x, y, w, h = caja
+    rng = random.Random(int(cfg.get("semilla", 3)))
+    n_col = int(cfg.get("columnas", 4))
+    n_fil = int(cfg.get("filas", 6))
+    mx, my = w * 0.16, h * 0.12
+    xs = [x + mx + (w - 2 * mx) * j / (n_col - 1) for j in range(n_col)]
+    ys = [y + my + (h - 2 * my) * i / (n_fil - 1) for i in range(n_fil)]
+    camino = res.get("camino") or [rng.randrange(n_fil) for _ in range(n_col)]
+    camino = [min(n_fil - 1, int(v)) for v in camino][:n_col]
+    enlaces = []
+    for j in range(n_col - 1):
+        for i in range(n_fil):
+            for k in range(n_fil):
+                if abs(i - k) <= 2 and rng.random() < 0.42:
+                    enlaces.append((j, i, k))
+    with L.entra(t0 + 0.35, 0.7, "fade"):
+        d = " ".join(f"M{xs[j]:.1f} {ys[i]:.1f} L{xs[j + 1]:.1f} {ys[k]:.1f}" for j, i, k in enlaces)
+        L.capas.append(f'<path d="{d}" stroke="{RETICULA}" stroke-width="1.2" stroke-opacity="0.45" fill="none"/>')
+        for j in range(n_col):
+            for i in range(n_fil):
+                L.capas.append(f'<circle cx="{xs[j]:.1f}" cy="{ys[i]:.1f}" r="8" fill="{RETICULA}"/>')
+    tp = t0 + 1.0
+    L._marca(tp + 1.4)
+    for j in range(n_col - 1):
+        with L.entra(tp + 0.18 * j, 0.3, "dibuja"):
+            L.camino(f"M{xs[j]:.1f} {ys[camino[j]]:.1f} L{xs[j + 1]:.1f} {ys[camino[j + 1]]:.1f}", col_r, 3.5)
+    for j in range(n_col):
+        q = prog(L.t, tp + 0.18 * j - 0.05, 0.25)
+        if q > 0:
+            r = 9 if j < n_col - 1 else 11
+            op = f' fill-opacity="{q:.3f}"' if q < 1 else ""
+            L.capas.append(f'<circle cx="{xs[j]:.1f}" cy="{ys[camino[j]]:.1f}" r="{r}" fill="{col_r}"{op}/>')
+    _pulso(L, xs[-1], ys[camino[-1]], 11, col_r, tp + 0.18 * (n_col - 1))
+
+
+MOTIVOS = {"puntos": _m_puntos, "digitos": _m_digitos, "cuadricula": _m_cuadricula, "red": _m_red}
+
+
 def collage_ciencia(L, cfg, x, y, w, h, t0, rx=16):
     """Díptico de archivo: a la izquierda una foto en dos tonos con grano (placa, grabado), a la
     derecha un panel de color plano con retícula de puntos y UN punto distinto, corrido de su
-    lugar. Con movimiento: los paneles se revelan con un barrido y el punto aparece al final."""
+    lugar. `motivo` cambia lo que va en el panel: `puntos` (retícula, por defecto), `digitos`
+    (dígitos mono con una columna amarilla), `cuadricula` (papel cuadriculado con una fila de
+    puntos y uno en un cuadro amarillo; panel `papel`) o `red` (nodos en columnas con un camino
+    resaltado). Con movimiento: los paneles se revelan con un barrido y el resalte llega al final."""
     cid = L._id("cc")
     L.defs.append(f'<clipPath id="{cid}"><rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}"/></clipPath>')
     proporcion = float(cfg.get("division", 0.5))
     w1 = round(w * proporcion)
-    color = PANEL.get(cfg.get("panel", "noche"), cfg.get("panel", PANEL["noche"]))
+    por_defecto = "papel" if cfg.get("motivo") == "cuadricula" else "noche"
+    color = PANEL.get(cfg.get("panel", por_defecto), cfg.get("panel", PANEL[por_defecto]))
     with L.entra(t0, 0.7, "barre", caja=(x, y, w, h)):
         L.capas.append(f'<g clip-path="url(#{cid})">')
         if cfg.get("foto"):
@@ -885,35 +1041,13 @@ def collage_ciencia(L, cfg, x, y, w, h, t0, rx=16):
             L.rect(x, y, w1, h, "#d9d3c4")
         L.rect(x + w1, y, w - w1, h, color)
         L.capas.append("</g>")
-    # retícula de puntos sobre el panel de color
-    paso = float(cfg.get("paso", 62))
-    cols = int((w - w1 - paso * 0.6) // paso)
-    filas = int((h - paso * 0.6) // paso)
-    gx = x + w1 + (w - w1 - (cols - 1) * paso) / 2
-    gy = y + (h - (filas - 1) * paso) / 2
-    res = cfg.get("resalte") or {"fila": filas // 2 + 1, "col": cols // 3}
-    rf, rc = min(filas - 1, int(res.get("fila", 0))), min(cols - 1, int(res.get("col", 0)))
-    with L.entra(t0 + 0.4, 0.6, "fade"):
-        for i in range(filas):
-            for j in range(cols):
-                if (i, j) == (rf, rc):
-                    continue
-                L.capas.append(f'<circle cx="{gx + j * paso:.1f}" cy="{gy + i * paso:.1f}" r="5.5" fill="{RETICULA}"/>')
-    # el punto distinto: el hueco oscuro en su lugar y el punto de color corrido
+    motivo = cfg.get("motivo", "puntos")
+    caja_p = (x + w1, y, w - w1, h)
+    res = cfg.get("resalte") or {}
     col_r = AMARILLO if res.get("color") == "amarillo" else DATO
-    cx, cy = gx + rc * paso, gy + rf * paso
-    tp = t0 + 1.0
-    q = prog(L.t, tp, 0.5)
-    L._marca(tp + 0.5)
-    if q > 0:
-        L.capas.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="5.5" fill="#0b0b0a" fill-opacity="{0.85 * q:.3f}"/>')
-        dx, dy = 14 * q, 10 * q
-        op = f' fill-opacity="{q:.3f}"' if q < 1 else ""
-        L.capas.append(f'<circle cx="{cx + dx:.1f}" cy="{cy + dy:.1f}" r="7" fill="{col_r}"{op}/>')
-        anillo = prog(L.t, tp + 0.4, 0.8)
-        if 0 < anillo < 1:
-            L.capas.append(f'<circle cx="{cx + dx:.1f}" cy="{cy + dy:.1f}" r="{7 + 26 * anillo:.1f}" fill="none" '
-                           f'stroke="{col_r}" stroke-width="2" stroke-opacity="{0.7 * (1 - anillo):.3f}"/>')
+    if motivo not in MOTIVOS:
+        raise SystemExit(f"collage: motivo «{motivo}» desconocido ({', '.join(MOTIVOS)}).")
+    MOTIVOS[motivo](L, caja_p, cfg, res, col_r, t0, cid)
     return y + h
 
 
@@ -1135,6 +1269,14 @@ def _niveles(nodos, flechas):
     return nivel
 
 
+def _px_codigo(px, codigo=None, ancho_max=None):
+    """Código del nodo a 20-24 px; se achica (hasta 15) si no cabe en el nodo."""
+    c = max(20, min(24, round(px * 0.6)))
+    while codigo and ancho_max and c > 15 and ancho(codigo, "mono", 400, c) > ancho_max:
+        c -= 1
+    return c
+
+
 def l_diagrama(L, lam, ctx):
     """Flujo de 3 a 8 nodos de arriba abajo dentro del marco de figura. Estilos: regiones (grupos
     en regiones tintadas salvia, azul o rosa con su barra de color, nodos blancos con borde del
@@ -1180,7 +1322,8 @@ def l_diagrama(L, lam, ctx):
             for n in f:
                 ls = _lineas_planas(n["texto"], "sans", 600 if estilo == "regiones" else 500, px,
                                     nw - (76 if lam.get("numerar") else 44), 3)
-                alto = 36 + px * 1.18 * len(ls) + (30 if n.get("codigo") else 0) + (px - 26) * 1.2
+                # el código va a 20-24 px (antes 17, ilegible en el teléfono)
+                alto = 36 + px * 1.18 * len(ls) + (_px_codigo(px) * 1.6 if n.get("codigo") else 0) + (px - 26) * 1.2
                 med[n["id"]] = [nw, alto, ls]
         return med
     # con pocos nodos el texto crece (26 a 40 px) para que el flujo no quede chico en media
@@ -1299,10 +1442,11 @@ def l_diagrama(L, lam, ctx):
                            sombra=None, stroke=PILA_BORDE, sw=1.6)
             col_t = BLANCO if final else TINTA
             with L.entra(ti + 0.2, 0.3, "fade"):
-                ty = y + ah / 2 - (len(ls) - 1) * px * 1.18 / 2 + px * 0.36 - (14 if n.get("codigo") else 0)
+                cpx = _px_codigo(px, n.get("codigo"), nw - 28)
+                ty = y + ah / 2 - (len(ls) - 1) * px * 1.18 / 2 + px * 0.36 - (cpx * 0.8 if n.get("codigo") else 0)
                 _txt(L, ls, x + nw / 2, ty, "sans", 500, px, col_t, 1.18, ancla="middle")
                 if n.get("codigo"):
-                    L.plano(n["codigo"], x + nw / 2, y + ah - 20, "mono", 400, 17, BLANCO if final else MUTED, ancla="middle")
+                    L.plano(n["codigo"], x + nw / 2, y + ah - 22, "mono", 400, cpx, BLANCO if final else MUTED, ancla="middle")
             continue
         s = 1.0
         if final and L.t is not None:
@@ -1317,11 +1461,12 @@ def l_diagrama(L, lam, ctx):
             else:
                 L.caja(x, y, nw, ah, fill=BLANCO, rx=10, sombra=None, stroke=borde, sw=2)
             col_t = BLANCO if final else TINTA
-            ty = y + ah / 2 - (len(ls) - 1) * px * 1.18 / 2 + px * 0.36 - (14 if n.get("codigo") else 0)
+            cpx = _px_codigo(px, n.get("codigo"), nw - 28)
+            ty = y + ah / 2 - (len(ls) - 1) * px * 1.18 / 2 + px * 0.36 - (cpx * 0.8 if n.get("codigo") else 0)
             cx_t = x + nw / 2 + (14 if lam.get("numerar") else 0)
             _txt(L, ls, cx_t, ty, "sans", 600, px, col_t, 1.18, ancla="middle", tracking=-0.3)
             if n.get("codigo"):
-                L.plano(n["codigo"], x + nw / 2, y + ah - 20, "mono", 400, 17, "#fbeae5" if final else MUTED,
+                L.plano(n["codigo"], x + nw / 2, y + ah - 22, "mono", 400, cpx, "#fbeae5" if final else MUTED,
                         ancla="middle")
             if lam.get("numerar"):
                 L.plano(f"{orden.index(n) + 1:02d}", x + 12, y + 24, "mono", 400, 16, "#fbeae5" if final else MUTED)

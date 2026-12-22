@@ -1,0 +1,194 @@
+{
+ "carrusel": true,
+ "fondo": "greige",
+ "laminas": [
+  {
+   "tipo": "titulo_partido",
+   "titulo": "Un modelo que «razona»:",
+   "subtitulo": "qué sí significa y qué no",
+   "bajada": "Lo que muestran los estudios de Anthropic, sin exagerar.",
+   "boton": "Desliza",
+   "collage": {
+    "foto": "assets/fotos/libres/12-codigo-en-pantalla-primer-plano.jpg",
+    "panel": "tinta",
+    "motivo": "puntos",
+    "resalte": {
+     "fila": 2,
+     "col": 3
+    }
+   }
+  },
+  {
+   "tipo": "texto",
+   "texto": "Cuando un modelo «razona», escribe pasos intermedios antes de dar su respuesta. En Claude esto se llama pensamiento extendido.",
+   "marcar": "pasos intermedios",
+   "pie": "Anthropic, «Claude's extended thinking», feb 2025"
+  },
+  {
+   "tipo": "diagrama",
+   "fondo": "figura",
+   "titulo": "Lo que hace y lo que explica",
+   "estilo": "regiones",
+   "grupos": [
+    {
+     "id": "hace",
+     "nombre": "Lo que hace",
+     "sub": "en paralelo",
+     "color": "greige"
+    },
+    {
+     "id": "dice",
+     "nombre": "Lo que explica",
+     "sub": "si le preguntas cómo",
+     "color": "salvia"
+    }
+   ],
+   "nodos": [
+    {
+     "id": "q",
+     "texto": "La suma",
+     "codigo": "36 + 59",
+     "fila": 0
+    },
+    {
+     "id": "ap",
+     "texto": "Valor aproximado",
+     "grupo": "hace",
+     "fila": 1
+    },
+    {
+     "id": "ud",
+     "texto": "Último dígito",
+     "codigo": "6 + 9 = 15",
+     "grupo": "hace",
+     "fila": 1
+    },
+    {
+     "id": "r",
+     "texto": "95",
+     "final": true,
+     "fila": 2
+    },
+    {
+     "id": "ex",
+     "texto": "«Sumé las unidades y llevé uno»",
+     "grupo": "dice",
+     "fila": 3
+    }
+   ],
+   "flechas": [
+    [
+     "q",
+     "ap"
+    ],
+    [
+     "q",
+     "ud"
+    ],
+    [
+     "ap",
+     "r"
+    ],
+    [
+     "ud",
+     "r"
+    ],
+    [
+     "r",
+     "ex"
+    ]
+   ],
+   "figura": "Diagrama 1",
+   "hallazgo": "Su explicación describe un método que no usó",
+   "descripcion": "Claude 3.5 Haiku, visto por dentro. Esquema simplificado del estudio.",
+   "fuente": "Anthropic, «Tracing the thoughts of a large language model», mar 2025"
+  },
+  {
+   "tipo": "grafica",
+   "fondo": "figura",
+   "titulo": "¿Dice lo que usó?",
+   "grafica": {
+    "forma": "barras_v",
+    "categorias": [
+     "Claude 3.7 Sonnet",
+     "DeepSeek R1"
+    ],
+    "series": [
+     {
+      "nombre": "Mencionó la pista",
+      "valores": [
+       25,
+       39
+      ]
+     },
+     {
+      "nombre": "No la mencionó",
+      "valores": [
+       75,
+       61
+      ],
+      "resaltar": true
+     }
+    ],
+    "eje_y": {
+     "titulo": "Respuestas que usaron la pista (%)",
+     "min": 0,
+     "max": 100,
+     "paso": 25
+    },
+    "unidad": " %"
+   },
+   "figura": "Figura 1",
+   "hallazgo": "La mayoría de las veces usó la pista sin decirlo",
+   "descripcion": "A cada modelo se le dio una pista con la respuesta. Promedio de todos los tipos de pista.",
+   "fuente": "Anthropic, «Reasoning models don't always say what they think», abr 2025"
+  },
+  {
+   "tipo": "hallazgos",
+   "estilo": "entradilla",
+   "titulo": "Cómo hablar de **razonamiento**",
+   "grupos": [
+    {
+     "nombre": "Lo que sí se puede decir",
+     "items": [
+      {
+       "titulo": "Pensar más ayuda en problemas difíciles.",
+       "texto": "En matemáticas, el acierto sube con más tokens de pensamiento."
+      },
+      {
+       "titulo": "Algunos pasos internos son reales.",
+       "texto": "Para la capital del estado de Dallas, el modelo pasa por Texas."
+      }
+     ]
+    },
+    {
+     "nombre": "Lo que conviene no decir",
+     "items": [
+      {
+       "titulo": "Que los pasos escritos cuentan todo.",
+       "texto": "A veces decide por factores que no menciona."
+      },
+      {
+       "titulo": "Que piensa como una persona.",
+       "texto": "Usa estrategias propias que aprendió entrenando."
+      }
+     ]
+    }
+   ],
+   "fuente": "anthropic.com/research · estudios de feb y mar 2025"
+  },
+  {
+   "tipo": "practica",
+   "titulo": "Úsalo en **clase**",
+   "mal": "Resuelve el problema 4.",
+   "bien": "Resuelve el problema 4 paso a paso. Marca cada supuesto y dime qué paso revisarías primero si el resultado no cuadra.",
+   "por_que": "Así revisas tú los pasos, en vez de creerle a la respuesta. Si un supuesto está mal, sabes dónde corregir."
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Lee los pasos, no solo la **respuesta**",
+   "enlace": "anthropic.com/research",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

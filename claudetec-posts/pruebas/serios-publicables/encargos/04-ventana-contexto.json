@@ -1,0 +1,162 @@
+{
+ "carrusel": true,
+ "fondo": "azul",
+ "laminas": [
+  {
+   "tipo": "titulo_partido",
+   "titulo": "Ventana de contexto:",
+   "subtitulo": "la memoria de trabajo de un modelo",
+   "bajada": "Qué cabe, qué la llena y por qué más no siempre es mejor.",
+   "boton": "Desliza",
+   "collage": {
+    "foto": "assets/fotos/libres/05-laptop-cafe-escritorio.jpg",
+    "panel": "noche",
+    "motivo": "digitos",
+    "resalte": {
+     "col": 6
+    }
+   }
+  },
+  {
+   "tipo": "texto",
+   "texto": "La ventana de contexto es todo el texto que el modelo puede consultar al responder, incluida la respuesta que está escribiendo.",
+   "marcar": "todo el texto",
+   "pie": "Basado en la guía «Context windows» de Claude"
+  },
+  {
+   "tipo": "cifra_contexto",
+   "titulo": "Cuánto **cabe**",
+   "antes": {
+    "cifra": "200K",
+    "etiqueta": "Tokens: unas 500 páginas de texto"
+   },
+   "despues": {
+    "cifra": "1M",
+    "etiqueta": "Tokens: casi todos los modelos de Claude en la API"
+   },
+   "frase": "Un token es un pedazo de palabra: en inglés, unos 3.5 caracteres. En el chat, el tamaño cambia según el modelo y el plan.",
+   "fuente": "support.claude.com · platform.claude.com/docs, dic 2026"
+  },
+  {
+   "tipo": "diagrama",
+   "fondo": "figura",
+   "titulo": "Qué la va llenando",
+   "estilo": "regiones",
+   "grupos": [
+    {
+     "id": "ent",
+     "nombre": "Entrada",
+     "sub": "tu parte",
+     "color": "azul"
+    },
+    {
+     "id": "sal",
+     "nombre": "Salida",
+     "sub": "su parte",
+     "color": "salvia"
+    }
+   ],
+   "nodos": [
+    {
+     "id": "s",
+     "texto": "Instrucciones y herramientas",
+     "grupo": "ent",
+     "fila": 0
+    },
+    {
+     "id": "m",
+     "texto": "Mensajes y archivos",
+     "grupo": "ent",
+     "fila": 0
+    },
+    {
+     "id": "o",
+     "texto": "Pensamiento y respuesta",
+     "grupo": "sal",
+     "fila": 1
+    },
+    {
+     "id": "t",
+     "texto": "Todo pasa al siguiente turno",
+     "final": true,
+     "fila": 2
+    }
+   ],
+   "flechas": [
+    [
+     "s",
+     "o"
+    ],
+    [
+     "m",
+     "o"
+    ],
+    [
+     "o",
+     "t"
+    ]
+   ],
+   "figura": "Diagrama 1",
+   "hallazgo": "Cada turno trae consigo todo lo anterior",
+   "descripcion": "Esquema simplificado. Algunos modelos descartan el pensamiento de turnos pasados.",
+   "fuente": "platform.claude.com/docs · Context windows"
+  },
+  {
+   "tipo": "hallazgos",
+   "estilo": "entradilla",
+   "titulo": "Más contexto no siempre es **mejor**",
+   "items": [
+    {
+     "titulo": "Se degrada con el tamaño.",
+     "texto": "Al crecer la ventana, el modelo recuerda con menos precisión. Se le llama context rot."
+    },
+    {
+     "titulo": "Tiene un presupuesto de atención.",
+     "texto": "Cada token se relaciona con todos los demás: n² relaciones para n tokens."
+    },
+    {
+     "titulo": "La meta es otra.",
+     "texto": "El conjunto más pequeño de información relevante, no el más grande."
+    }
+   ],
+   "fuente": "Anthropic, «Effective context engineering for AI agents», sep 2025"
+  },
+  {
+   "tipo": "hallazgos",
+   "estilo": "indice",
+   "titulo": "Cómo se cuida la **ventana**",
+   "items": [
+    {
+     "titulo": "Compactación",
+     "texto": "Resumir lo hecho y seguir en una ventana limpia."
+    },
+    {
+     "titulo": "Notas afuera",
+     "texto": "Escribir pendientes en un archivo y leerlos después."
+    },
+    {
+     "titulo": "Subagentes",
+     "texto": "Cada uno trabaja aparte y devuelve un resumen corto."
+    },
+    {
+     "titulo": "En el chat de Claude",
+     "texto": "En planes de pago, resume los mensajes viejos al acercarse al límite."
+    }
+   ],
+   "fuente": "anthropic.com/engineering · support.claude.com"
+  },
+  {
+   "tipo": "practica",
+   "titulo": "Úsalo en **clase**",
+   "mal": "Te paso el PDF del semestre completo. ¿De qué trata?",
+   "bien": "Te paso los capítulos 3 y 4. Primero cita los párrafos que hablan de equilibrio químico; luego, solo con esas citas, explícame el tema.",
+   "por_que": "Menos contexto, pero relevante. Y las citas te dejan revisar de dónde salió cada idea antes de estudiarla."
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Da menos contexto, pero **mejor**",
+   "enlace": "platform.claude.com/docs",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

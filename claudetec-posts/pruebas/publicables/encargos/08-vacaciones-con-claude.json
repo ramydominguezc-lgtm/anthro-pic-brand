@@ -32,7 +32,11 @@
    "tipo": "paso",
    "foto": "assets/fotos/libres/05-laptop-cafe-escritorio.jpg",
    "pildora": "Ese tema pendiente del semestre",
-   "titulo": "Activa la Skill Learning y aprende con preguntas, como con un **tutor**"
+   "titulo": "Aprende ese tema pendiente con preguntas, como con un **tutor**",
+   "notificacion": [
+    "Pídeselo en el chat",
+    "Explícame la ley de Ohm con preguntas y corrígeme."
+   ]
   },
   {
    "tipo": "paso",

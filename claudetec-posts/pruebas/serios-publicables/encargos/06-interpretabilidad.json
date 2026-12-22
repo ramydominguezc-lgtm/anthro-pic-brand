@@ -1,0 +1,178 @@
+{
+ "carrusel": true,
+ "fondo": "lavanda",
+ "laminas": [
+  {
+   "tipo": "titulo_partido",
+   "titulo": "Interpretabilidad:",
+   "subtitulo": "mirar dentro de un modelo",
+   "bajada": "Lo que ya se ve por dentro de Claude y lo que todavía no.",
+   "boton": "Desliza",
+   "collage": {
+    "foto": "assets/fotos/libres/13-monterrey-vista-cerro-de-la-silla-nubes.jpg",
+    "panel": "noche",
+    "motivo": "red",
+    "resalte": {
+     "camino": [
+      1,
+      3,
+      2,
+      4
+     ]
+    }
+   }
+  },
+  {
+   "tipo": "texto",
+   "texto": "«Los modelos de lenguaje como Claude no los programan directamente las personas.» Aprenden sus estrategias al entrenar.",
+   "marcar": "no los programan",
+   "pie": "Anthropic, mar 2025 (traducción nuestra)"
+  },
+  {
+   "tipo": "cifra_contexto",
+   "titulo": "Un diccionario de **conceptos**",
+   "antes": {
+    "cifra": "1M",
+    "etiqueta": "Rasgos del diccionario más chico"
+   },
+   "despues": {
+    "cifra": "34M",
+    "etiqueta": "Rasgos del más grande, en Claude 3 Sonnet"
+   },
+   "frase": "Cada rasgo es un patrón de actividad ligado a un concepto: un puente, un correo fraudulento, el halago.",
+   "fuente": "Templeton y otros, «Scaling Monosemanticity», mayo 2024"
+  },
+  {
+   "tipo": "texto",
+   "texto": "Al amplificar el rasgo del puente Golden Gate, Claude respondió que su forma física era el puente.",
+   "marcar": "era el puente",
+   "pie": "Anthropic, «Mapping the mind of a large language model», mayo 2024"
+  },
+  {
+   "tipo": "diagrama",
+   "fondo": "figura",
+   "titulo": "Un paso intermedio, visto",
+   "estilo": "regiones",
+   "grupos": [
+    {
+     "id": "in",
+     "nombre": "Dentro del modelo",
+     "sub": "dos saltos",
+     "color": "azul"
+    }
+   ],
+   "nodos": [
+    {
+     "id": "q",
+     "texto": "La capital del estado donde está Dallas",
+     "fila": 0
+    },
+    {
+     "id": "a",
+     "texto": "Dallas está en Texas",
+     "grupo": "in",
+     "fila": 1
+    },
+    {
+     "id": "b",
+     "texto": "La capital de Texas es Austin",
+     "grupo": "in",
+     "fila": 2
+    },
+    {
+     "id": "r",
+     "texto": "Austin",
+     "final": true,
+     "fila": 3
+    }
+   ],
+   "flechas": [
+    [
+     "q",
+     "a"
+    ],
+    [
+     "a",
+     "b"
+    ],
+    [
+     "b",
+     "r"
+    ]
+   ],
+   "figura": "Diagrama 1",
+   "hallazgo": "Al cambiar Texas por California, respondió Sacramento",
+   "descripcion": "Claude 3.5 Haiku. Cambiar el paso intermedio cambia la respuesta: el paso sí se usa.",
+   "fuente": "Anthropic, «Tracing the thoughts of a large language model», mar 2025"
+  },
+  {
+   "tipo": "hallazgos",
+   "estilo": "entradilla",
+   "titulo": "Lo que ya se ve y lo que **no**",
+   "grupos": [
+    {
+     "nombre": "Lo que ya se ve",
+     "items": [
+      {
+       "titulo": "Planea antes de rimar.",
+       "texto": "Elige la palabra final antes de escribir el verso."
+      },
+      {
+       "titulo": "Comparte conceptos entre idiomas.",
+       "texto": "«Pequeño» y «opuesto» activan los mismos rasgos en varios idiomas."
+      }
+     ]
+    },
+    {
+     "nombre": "Lo que todavía no",
+     "items": [
+      {
+       "titulo": "Todo el cálculo.",
+       "texto": "El método capta solo una parte, aun con prompts cortos."
+      },
+      {
+       "titulo": "Hacerlo rápido.",
+       "texto": "Entender un prompt de unas decenas de palabras toma horas de trabajo humano."
+      }
+     ]
+    }
+   ],
+   "fuente": "anthropic.com/research/tracing-thoughts-language-model"
+  },
+  {
+   "tipo": "paper",
+   "titulo": "Tracing the thoughts",
+   "subtitulo": "of a large language model",
+   "boton": "Leer el estudio",
+   "fecha": "27 de marzo de 2025",
+   "equipo": "Interpretabilidad, Anthropic",
+   "temas": [
+    "Circuitos",
+    "Planeación",
+    "Alucinaciones"
+   ],
+   "resumen": "El estudio que explica la suma, la rima, la capital de Texas y por qué a veces inventa.",
+   "enlace": "anthropic.com/research/tracing-thoughts-language-model",
+   "collage": {
+    "foto": "assets/fotos/libres/12-codigo-en-pantalla-primer-plano.jpg",
+    "panel": "tinta",
+    "motivo": "red",
+    "semilla": 8,
+    "resalte": {
+     "camino": [
+      4,
+      2,
+      3,
+      1
+     ]
+    }
+   }
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Entender por dentro antes de **confiar**",
+   "enlace": "anthropic.com/research",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

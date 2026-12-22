@@ -12,8 +12,10 @@ PROPUESTA: no se ha publicado. Antes de publicar, abrir otra vez cada fuente: la
    - https://claude.com/pricing
 4. Instálalo y arranca (comandos copiados de la fuente). Dato: 4.3.
    - https://code.claude.com/docs/en/overview
-5. Primero un plan, luego el código (plan mode, Shift+Tab). Dato: 4.7.
+5. Primero un plan, luego el código (terminal de Claude Code de ejemplo: pedido, plan corto y la línea de estado del modo). Dato: 4.7. Verificado el 22 dic 2026: Shift+Tab recorre los modos y la barra de estado muestra "⏸ plan mode on" mientras está activo. En la lámina sale "plan mode on" sin el símbolo de pausa porque la fuente mono del motor no tiene ese glifo.
    - https://code.claude.com/docs/en/glossary.md
+   - https://code.claude.com/docs/en/permission-modes
+   - https://code.claude.com/docs/en/common-workflows
 6. Tres hábitos que recomienda la documentación. Dato: 4.5, 4.6 y 4.8.
    - https://code.claude.com/docs/en/overview
    - https://code.claude.com/docs/en/best-practices

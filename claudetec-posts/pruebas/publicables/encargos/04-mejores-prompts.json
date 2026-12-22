@@ -23,11 +23,11 @@
   },
   {
    "tipo": "paso",
-   "texto_arriba": true,
+   "texto_arriba": false,
    "titulo": "Enseña con **ejemplos**",
    "texto": "Unos cuantos ejemplos bien hechos mejoran la precisión y la consistencia. La guía sugiere de 3 a 5.",
    "rotulo": "Prompt",
-   "prompt": "Aquí van tres ejemplos de cómo quiero cada resumen. Escribe los siguientes con el mismo formato."
+   "prompt": "Aquí van tres ejemplos de cómo quiero cada resumen: tema, idea central y una cita.\n\nResume los artículos que te pegué con el mismo formato."
   },
   {
    "tipo": "practica",

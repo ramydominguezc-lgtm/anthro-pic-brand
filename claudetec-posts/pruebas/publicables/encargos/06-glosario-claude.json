@@ -5,7 +5,7 @@
   {
    "tipo": "portada",
    "titulo": "Cuatro palabras para entender a **Claude**",
-   "bajada": "Token, contexto, prompt y agente, con definiciones de Anthropic.",
+   "bajada": "Token, contexto, prompt y agente, según Anthropic.",
    "flecha": true,
    "carpetas": [
     [

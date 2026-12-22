@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Revisa una pieza contra los rangos medidos en Claude y contra la lista de vicios.
+
+    python3 scripts/revisar.py encargo.json pieza.png
+
+Imprime cada métrica con ✓ o ✗ y los vicios de texto que encuentre.
+Sale con código 0 si pasa (≥8 de 9 métricas y cero vicios), 1 si no.
+"""
+import json, os, re, sys, unicodedata
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from medir import medir
+
+RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+R = json.load(open(os.path.join(RAIZ, "references", "rangos.json"), encoding="utf-8"))
+
+SIGLAS = {"FEMSA", "ITESM", "CDMX", "UNESCO", "OXXO"}
+
+CLICHES = ["revoluciona", "potencia tu", "descubre el poder", "no te lo pierdas", "increíble", "next level",
+           "el futuro es ahora", "lleva tu", "al siguiente nivel", "imperdible", "únete a la revolución",
+           "game changer", "desbloquea"]
+
+
+def textos(enc):
+    for k, v in enc.items():
+        if k in ("tipo", "formato", "foto", "foto2", "life", "resaltar_columna", "resaltar_fila"):
+            continue
+        if isinstance(v, str):
+            yield k, v
+        elif isinstance(v, list):
+            for x in v:
+                if isinstance(x, str):
+                    yield k, x
+                elif isinstance(x, list):
+                    for y in x:
+                        yield k, str(y)
+                elif isinstance(x, dict):
+                    for y in x.values():
+                        if isinstance(y, str):
+                            yield k, y
+                        elif isinstance(y, list):
+                            for z in y:
+                                yield k, str(z)
+
+
+def vicios(enc):
+    v = []
+    todo = list(textos(enc))
+    junto = " ".join(t for _, t in todo)
+    if junto.count("!") > 1:
+        v.append("Más de un signo de exclamación en la pieza.")
+    for k, t in todo:
+        if any(unicodedata.category(c) == "So" for c in t):
+            v.append(f"Emoji o símbolo decorativo en «{k}».")
+        if "—" in t or " – " in t:
+            v.append(f"Guion largo en «{k}»: usa coma, punto o dos puntos.")
+        if re.search(r"\s/\s", t):
+            v.append(f"Diagonal como separador en «{k}»: usa un punto medio o una línea.")
+        for palabra in re.findall(r"\b[A-ZÁÉÍÓÚÑ]{5,}\b", t):
+            if palabra in SIGLAS:
+                continue
+            v.append(f"Mayúsculas sostenidas en «{k}»: {palabra}.")
+        bajo = t.lower()
+        for c in CLICHES:
+            if c in bajo:
+                v.append(f"Frase de plantilla en «{k}»: «{c}».")
+        if re.match(r"^\s*0\d[\s.]", t):
+            v.append(f"Numeración decorativa en «{k}».")
+    tit = enc.get("titular") or enc.get("frase") or ""
+    if len(tit.split()) > 10:
+        v.append(f"Titular de {len(tit.split())} palabras: más de 10 se lee como párrafo.")
+    for prohibido in ("etiqueta", "kicker", "sobretitulo", "emoji"):
+        if prohibido in enc:
+            v.append(f"El encargo trae «{prohibido}»: la etiqueta chiquita sobre el titular es un vicio, se quita.")
+    if enc["tipo"] == "evento" and not enc.get("life"):
+        v.append("AVISO (no cuenta como vicio): falta el bloque LiFE. Es obligatorio antes de publicar una pieza de grupo estudiantil.")
+    return v
+
+
+def revisar(enc, png):
+    m = medir(png)
+    fam = next(f for f, d in R["familias"].items() if enc["tipo"] in d["tipos"])
+    d = R["familias"][fam]
+    c = R["comunes"]
+    prop = R["proporciones"][enc.get("formato", "post")]
+    checks = [
+        ("proporcion", m["proporcion"], abs(m["proporcion"] - prop) < 0.01, f"{prop}"),
+        ("fondo", m["fondo"], m["fondo"] in d["fondo"], "/".join(d["fondo"])),
+    ]
+    for k in ("saturacion_media", "densidad_tinta", "sangra"):
+        lo, hi = d[k]
+        checks.append((k, m[k], lo <= m[k] <= hi, f"{lo}–{hi}"))
+    for k in ("naranja_area", "aire_max", "colores_presentes", "contraste"):
+        lo, hi = c[k]
+        checks.append((k, m[k], lo <= m[k] <= hi, f"{lo}–{hi}"))
+    vs = [x for x in vicios(enc)]
+    reales = [x for x in vs if not x.startswith("AVISO")]
+    ok = sum(1 for *_, p, _ in checks if p)
+    return m, fam, checks, vs, ok >= 8 and not reales, ok
+
+
+if __name__ == "__main__":
+    enc = json.load(open(sys.argv[1], encoding="utf-8"))
+    m, fam, checks, vs, paso, ok = revisar(enc, sys.argv[2])
+    print(f"{os.path.basename(sys.argv[2])} · tipo {enc['tipo']} · familia {fam}")
+    for k, val, p, meta in checks:
+        print(f"  {'✓' if p else '✗'} {k:<18} {val!s:<10} meta {meta}")
+    for x in vs:
+        print(f"  ! {x}")
+    print(f"  => {ok}/9 métricas · {'PASA' if paso else 'NO PASA'}")
+    sys.exit(0 if paso else 1)

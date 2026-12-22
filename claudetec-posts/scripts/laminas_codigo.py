@@ -424,97 +424,194 @@ def d_editor(L, lam, ctx):
 
 # ---------------------------------------------------------------- 3. terminal
 
+CC_FONDO = "#1d1d1c"          # ventana de Claude Code (dic 2026: Clawd arriba, prompt entre filetes, modo abajo)
+CC_BARRA = "#262625"
+CC_FILETE = "#6b6a66"
+CC_CLAWD = "#d97757"
+CC_MODOS = {"auto": ("#e0a83a", "auto mode on"), "plan": ("#5fa8a0", "plan mode on"),
+            "ediciones": ("#b59ae0", "accept edits on")}
+SEMAFORO = ("#ff5f57", "#febc2e", "#28c840")
+CLAWD_CC = ["..########..", "..#o####o#..", "############", "############", "..########..", "..#.#..#.#..",
+            "..#.#..#.#.."]
+
+
+def clawd_terminal(L, x, y, celda, color=CC_CLAWD, ojo=CC_FONDO, alto=1.18):
+    """Clawd en pixel art como en el encabezado de Claude Code (12 x 7 celdas)."""
+    for r, fila in enumerate(CLAWD_CC):
+        for c, ch in enumerate(fila):
+            if ch == ".":
+                continue
+            L.rect(round(x + c * celda, 1), round(y + r * celda * alto, 1), celda + 0.6, celda * alto + 0.6,
+                   ojo if ch == "o" else color)
+
+
+def _chevron(L, x, y, px, color):
+    """❯ dibujado (DM Mono no lo trae)."""
+    k = px / 24
+    L.camino(f"M{x:.1f} {y - 15 * k:.1f} L{x + 7 * k:.1f} {y - 8 * k:.1f} L{x:.1f} {y - 1 * k:.1f}", color, 2.6 * k)
+
+
+def _icono_modo(L, modo, x, y, px, color):
+    """▶▶ de auto, ⏸ de plan o ⏵⏵ de aceptar ediciones, dibujados como formas."""
+    k = px / 24
+    if modo == "plan":
+        for dx in (0, 8):
+            L.rect(round(x + dx * k, 1), round(y - 16 * k, 1), round(4 * k, 1), round(15 * k, 1), color)
+        return x + 20 * k
+    for dx in (0, 11):
+        L.capas.append(f'<path d="M{x + dx * k:.1f} {y - 16 * k:.1f} L{x + (dx + 10) * k:.1f} {y - 8.5 * k:.1f} '
+                       f'L{x + dx * k:.1f} {y - 1 * k:.1f} Z" fill="{color}"/>')
+    return x + 27 * k
+
+
+def _punto(L, x, y, px, color):
+    """⏺ de Claude Code (herramienta o respuesta)."""
+    L.capas.append(f'<circle cx="{x:.1f}" cy="{y - px * 0.36:.1f}" r="{px * 0.27:.1f}" fill="{color}"/>')
+
+
+def _codo(L, x, y, px, color):
+    """⎿ dibujado."""
+    L.camino(f"M{x:.1f} {y - px * 0.85:.1f} L{x:.1f} {y - px * 0.3:.1f} L{x + px * 0.5:.1f} {y - px * 0.3:.1f}", color, 2)
+
+
 def d_terminal(L, lam, ctx):
-    """Terminal de Claude Code (oscura, se sale por la izquierda): el pedido en su caja, las
-    herramientas con su punto, el diff y el resultado; una nota blanca flotante con «Tip:»."""
+    """Terminal de Claude Code como se ve hoy (dic 2026): ventana macOS con semáforo y título
+    «carpeta — claude — 72×20», encabezado con Clawd en pixel art, «Claude Code» y la carpeta,
+    la conversación (pedido, herramientas con su punto, salida, diff, resultado) y abajo el
+    prompt ❯ entre dos filetes con la línea de modo (auto, plan o aceptar ediciones). El
+    pedido se escribe en la caja del prompt, se envía y sube a la conversación."""
     w, h, m = ctx["w"], ctx["h"], ctx["m"]
     yb = _titulo_izq(L, ctx, lam, m * 1.05, px_max=68, px_min=48)
     t1 = L.ultimo
-    px, lh = 24, 40
-    tx, ty = -40, yb + 54
-    tw = w - m * 0.9 - tx
+    px, lh = 23, 37
     cwm = ancho("M", "mono", 400, px)
-    xi = 44
-    ped = lam["pedido"]
-    plns = LM._lineas_mono("> " + ped, tw - xi - 30, px)
-    filas = lam["lineas"]
-    th = 86 + 64 + (len(plns) * lh + 40) + 30 + len(filas) * lh + 40
-    th = max(th, h * 0.5)
+    carpeta = lam.get("carpeta", "~/proyecto")
+    nombre = carpeta.rstrip("/").split("/")[-1].lstrip("~") or "proyecto"
+    tx = m * 0.55
+    tw = w - 2 * tx
+    ty = yb + 52
+    nota_txt = lam.get("nota")
+    nh = 0
+    if nota_txt:
+        nlns = envolver_rico(nota_txt, "sans", 26, 520 - 70 - ancho("Tip: ", "sans", 600, 26))
+        nh = 34 + 26 * 1.75 + 26 * 1.38 * (len(nlns) - 1) + 20
+    th = h - m * 0.6 - ty
+    xi = tx + 30
+    ancho_txt = tw - 60
     with L.entra(t1 - 0.4, 0.6, "sube", dy=50, opaco=2.5):
-        ventana(L, tx, ty, tw, th, fill=TERM, titulo=lam.get("carpeta", "~/proyecto"), oscura=True)
-    y = ty + 96
+        L.caja(tx, ty, tw, th, fill=CC_FONDO, rx=26)
+        L.capas.append(f'<path d="M{tx:.1f} {ty + 52:.1f} V{ty + 26:.1f} a26 26 0 0 1 26 -26 H{tx + tw - 26:.1f} '
+                       f'a26 26 0 0 1 26 26 V{ty + 52:.1f} Z" fill="{CC_BARRA}"/>')
+        for k_, c in enumerate(SEMAFORO):
+            L.capas.append(f'<circle cx="{tx + 28 + k_ * 24:.1f}" cy="{ty + 26:.1f}" r="7.5" fill="{c}"/>')
+        L.plano(f"{nombre} — claude — 72×20", tx + tw / 2, ty + 33, "mono", 400, 19, TERM_TENUE, ancla="middle")
+    # encabezado
+    y = ty + 82
+    cel = 7
     with L.entra(t1 - 0.1, 0.4, "fade"):
-        L.logo("claude-glyph.svg", xi, y - 26, 30)
-        L.plano("Claude Code", xi + 44, y, "mono", 500, px, TERM_TXT)
-        L.plano(lam.get("version", "en " + lam.get("carpeta", "~/proyecto")), xi + 44 + cwm * 12, y, "mono", 400, px, TERM_TENUE)
-    y += 34
-    # caja del pedido
-    bh = len(plns) * lh + 30
-    tp = t1 + 0.15
-    with L.entra(tp, 0.35, "fade"):
-        L.caja(xi - 16, y, tw - xi - 30 + 16 + tx * -0 - 10, bh, fill="none", rx=12, sombra=None, stroke=TERM_BORDE, sw=2)
-    n = sum(len(s) for s in plns) + len(plns) - 1
-    vis, enc, fin = L.tecleo(n, tp + 0.25)
-    quedan = vis
-    for k, s in enumerate(plns):
-        parte = s[:max(0, quedan)]
-        if parte:
-            L.plano(parte, xi, y + 40 + k * lh, "mono", 400, px, TERM_TXT)
-        if enc and 0 <= quedan <= len(s):
-            L.rect(round(xi + len(parte) * cwm + 2, 1), y + 40 + k * lh - 22, round(cwm, 1), 28, TERM_TXT)
-        quedan -= len(s) + 1
-    y += bh + 50
-    t = fin + 0.25
+        clawd_terminal(L, xi, y, cel)
+        x2 = xi + 12 * cel + 34
+        L.plano("Claude Code", x2, y + 20, "mono", 500, px, TERM_TXT)
+        L.plano(lam.get("subtitulo", carpeta), x2, y + 20 + 30, "mono", 400, px, TERM_TENUE)
+        if lam.get("rama"):
+            L.plano(lam["rama"], x2, y + 20 + 60, "mono", 400, px, TERM_TENUE)
+    y += 7 * cel + 58
+    # pie: prompt entre filetes y línea de modo
+    y_modo = ty + th - 30
+    y_f2 = y_modo - 38
+    y_prompt = y_f2 - 24
+    y_f1 = y_prompt - 44
+    ped = lam["pedido"]
+    plns = LM._lineas_mono(ped, ancho_txt - 40, px)
+    n = sum(len(s_) for s_ in plns) + len(plns) - 1
+    tp = t1 + 0.25
+    vis, enc, fin = L.tecleo(n, tp)
+    enviado = L.t is None or L.t >= fin + 0.35
+    with L.entra(t1, 0.4, "fade"):
+        for yy in (y_f1, y_f2):
+            L.capas.append(f'<line x1="{xi - 14:.1f}" y1="{yy:.1f}" x2="{tx + tw:.1f}" y2="{yy:.1f}" '
+                           f'stroke="{CC_FILETE}" stroke-width="2"/>')
+        _chevron(L, xi, y_prompt, px, TERM_TXT)
+        color_m, texto_m = CC_MODOS.get(lam.get("modo", "auto"), CC_MODOS["auto"])
+        xm = _icono_modo(L, lam.get("modo", "auto"), xi, y_modo, px, color_m)
+        L.plano(texto_m, xm + 10, y_modo, "mono", 400, px, color_m)
+        L.plano("(shift+tab to cycle)", xm + 10 + cwm * (len(texto_m) + 1), y_modo, "mono", 400, px, TERM_TENUE)
+    xp = xi + 26
+    if not enviado:
+        # escribiendo en la caja (solo la última línea visible, como la terminal)
+        txt = " ".join(plns)[:vis]
+        cola = txt[-int((ancho_txt - 40) / cwm):]
+        L.plano(cola, xp, y_prompt, "mono", 400, px, TERM_TXT)
+        L.rect(round(xp + len(cola) * cwm + 1, 1), y_prompt - 21, round(cwm, 1), 27, TERM_TXT)
+    else:
+        ph = lam.get("siguiente", "describe la siguiente tarea")
+        L.rect(round(xp, 1), y_prompt - 21, round(cwm, 1), 27, TERM_TXT)
+        L.plano(ph[1:], xp + cwm, y_prompt, "mono", 400, px, TERM_TENUE)
+        L.plano(ph[0], xp, y_prompt, "mono", 400, px, CC_FONDO)
+    # conversación
+    t = (fin + 0.4) if L.t is not None else t1
+    if enviado:
+        with L.entra(fin + 0.35, 0.3, "fade"):
+            bh_ = len(plns) * lh + 14
+            L.rect(xi - 14, y - px - 4, tw - 30 - 16 + 14, bh_, "#2b2b29")
+            _chevron(L, xi, y, px, TERM_TENUE)
+            for k_, s_ in enumerate(plns):
+                L.plano(s_, xp, y + k_ * lh, "mono", 400, px, TERM_TXT)
+        y += len(plns) * lh + 30
     marcas = {}
-    for k, f in enumerate(filas):
+    filas = lam["lineas"]
+    limite = y_f1 - 20
+    for k_, f in enumerate(filas):
+        if y > limite:
+            break
         tipo, txt = f.get("tipo", "texto"), f["texto"]
-        with L.entra(t + k * 0.16, 0.3, "fade"):
-            if tipo == "herramienta":
-                L.capas.append(f'<circle cx="{xi + 8}" cy="{y - 8}" r="7" fill="{VERDE_OK}"/>')
-                nombre, _, resto = txt.partition("(")
-                L.plano(nombre, xi + 30, y, "mono", 500, px, TERM_TXT)
-                if resto:
-                    L.plano("(" + resto, xi + 30 + cwm * len(nombre), y, "mono", 400, px, TERM_TENUE)
-            elif tipo == "salida":
-                L.plano("⎿", xi + 30, y - 4, "mono", 400, px, TERM_TENUE)
-                L.plano(txt, xi + 30 + cwm * 2, y, "mono", 400, px, TERM_TENUE)
-            elif tipo in ("mas", "menos"):
-                fondo, color, signo = (MAS_FONDO, MAS_TXT, "+") if tipo == "mas" else (MENOS_FONDO, MENOS_TXT, "-")
-                L.rect(xi + 30, y - lh * 0.7, tw + tx - xi - 60, lh, fondo)
-                L.plano(signo, xi + 44, y, "mono", 400, px, color)
-                L.plano(txt, xi + 44 + cwm * 2, y, "mono", 400, px, color)
-            elif tipo == "ok":
-                L.icono("check", xi + 26, y - 22, 26, VERDE_OK, 2.8)
-                L.plano(txt, xi + 30 + cwm * 2, y, "mono", 400, px, VERDE_OK)
-            else:
-                L.plano(txt, xi, y, "mono", 400, px, TERM_TXT)
-        marcas[k] = y
+        if enviado:
+            with L.entra(t + k_ * 0.16, 0.3, "fade"):
+                if tipo == "herramienta":
+                    _punto(L, xi + 6, y, px, VERDE_OK)
+                    nom, _, resto = txt.partition("(")
+                    L.plano(nom, xi + 26, y, "mono", 500, px, TERM_TXT)
+                    if resto:
+                        L.plano("(" + resto, xi + 26 + cwm * len(nom), y, "mono", 400, px, TERM_TENUE)
+                elif tipo == "salida":
+                    _codo(L, xi + 30, y, px, TERM_TENUE)
+                    L.plano(txt, xi + 30 + cwm * 1.6, y, "mono", 400, px, TERM_TENUE)
+                elif tipo in ("mas", "menos"):
+                    fondo, color, signo = (MAS_FONDO, MAS_TXT, "+") if tipo == "mas" else (MENOS_FONDO, MENOS_TXT, "-")
+                    L.rect(xi + 26, y - lh * 0.7, tw - 30 - 26 - 30, lh, fondo)
+                    L.plano(signo, xi + 38, y, "mono", 400, px, color)
+                    L.plano(txt.replace(" ", "\u00a0"), xi + 38 + cwm * 2, y, "mono", 400, px, color)
+                elif tipo == "ok":
+                    _codo(L, xi + 30, y, px, TERM_TENUE)
+                    L.plano(txt, xi + 30 + cwm * 1.6, y, "mono", 400, px, VERDE_OK)
+                else:
+                    _punto(L, xi + 6, y, px, TERM_TXT)
+                    L.plano(txt, xi + 26, y, "mono", 400, px, TERM_TXT)
+        marcas[k_] = (y, f)
         y += lh
-    # nota blanca flotante
-    nt = lam.get("nota")
-    if nt:
-        nw = 560
-        nx = w - m * 0.5 - nw
-        lns = envolver_rico(nt, "sans", 27, nw - 70)
-        nh = 34 + 27 * 1.75 + 27 * 1.38 * (len(lns) - 1) + 40
-        ny = min(ty + th - nh * 0.35, h - m * 0.6 - nh)
+    # nota blanca flotante con «Tip:»
+    if nota_txt:
+        nw = 520
+        nx = tx + tw - nw + 16
+        ny = max(y + 40, y_f1 - nh - 30)
         tn = t + len(filas) * 0.16 + 0.2
         with L.entra(tn, 0.5, "sube", dy=30, opaco=2.5):
             L.caja(nx, ny, nw, nh, rx=24)
-            L.plano("Tip:", nx + 35, ny + 34 + 27 * 0.95, "sans", 600, 27, TINTA)
-            te = ancho("Tip: ", "sans", 600, 27)
-            l1 = envolver_rico(nt, "sans", 27, nw - 70 - te)[:1]
-            resto = nt[len(" ".join(p for p, _ in l1[0])):].strip()
-            L.plano(" ".join(p for p, _ in l1[0]), nx + 35 + te, ny + 34 + 27 * 0.95, "sans", 400, 27, MUTED)
+            te = ancho("Tip: ", "sans", 600, 26)
+            L.plano("Tip:", nx + 35, ny + 34 + 26 * 0.95, "sans", 600, 26, TINTA)
+            l1 = envolver_rico(nota_txt, "sans", 26, nw - 70 - te)[:1]
+            primera = " ".join(p_ for p_, _ in l1[0])
+            L.plano(primera, nx + 35 + te, ny + 34 + 26 * 0.95, "sans", 400, 26, MUTED)
+            resto = nota_txt[len(primera):].strip()
             if resto:
-                L.rico(envolver_rico(resto, "sans", 27, nw - 70), nx + 35, ny + 34 + 27 * 0.95 + 27 * 1.38, "sans", 27,
+                L.rico(envolver_rico(resto, "sans", 26, nw - 70), nx + 35, ny + 34 + 26 * 0.95 + 26 * 1.38, "sans", 26,
                        MUTED, 1.38, tracking=0)
         apunta = lam.get("apunta")
         if apunta is not None and apunta in marcas:
+            ya, fa = marcas[apunta]
+            xm_ = xi + 26 + cwm * (len(fa["texto"]) + 1)
             with L.entra(tn + 0.4, 0.55, "dibuja"):
-                fa = filas[apunta]
-                xm = (xi if fa.get("tipo", "texto") == "texto" else xi + 44) + cwm * (len(fa["texto"]) + 1)
-                L.flecha_curva(nx + 46, ny - 14, xm + 22, marcas[apunta] + 12, BLANCO, 3.6, giro=-1)
+                L.flecha_curva(nx + 60, ny - 12, min(xm_ + 20, nx + nw - 40), ya + 12, BLANCO, 3.6, giro=-1)
 
 
 # ---------------------------------------------------------------- 4. contraste

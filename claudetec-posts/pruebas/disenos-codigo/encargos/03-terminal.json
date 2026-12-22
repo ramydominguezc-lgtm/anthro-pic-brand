@@ -12,7 +12,7 @@
   },
   {
    "tipo": "salida",
-   "texto": "Leí 42 líneas"
+   "texto": "Read 42 lines"
   },
   {
    "tipo": "herramienta",
@@ -44,5 +44,7 @@
   }
  ],
  "nota": "Pídele que explique cada prueba antes de aceptarla: así aprendes a escribir las tuyas.",
- "apunta": 8
+ "apunta": 8,
+ "modo": "auto",
+ "siguiente": "describe la siguiente tarea"
 }

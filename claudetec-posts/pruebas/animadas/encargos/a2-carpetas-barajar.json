@@ -1,0 +1,112 @@
+{
+ "carrusel": true,
+ "fondo": "arcilla",
+ "laminas": [
+  {
+   "tipo": "portada",
+   "titulo": "Elige el modelo de **Claude** según la tarea",
+   "bajada": "Una guía rápida para tu próximo proyecto",
+   "flecha": true,
+   "carpetas": [
+    [
+     "Fable",
+     "marfil"
+    ],
+    [
+     "Opus",
+     "salvia"
+    ],
+    [
+     "Sonnet",
+     "lavanda"
+    ],
+    [
+     "Haiku",
+     "azul"
+    ]
+   ],
+   "animar": true,
+   "bucle": "barajar"
+  },
+  {
+   "tipo": "nivel",
+   "pestana": "Fable",
+   "color": "marfil",
+   "para": "Tu trabajo más difícil",
+   "nivel": 4,
+   "nombre": "Fable",
+   "texto": "El modelo más autónomo, para trabajo que pide planear y no solo razonar.",
+   "lista": [
+    "Proyectos largos con muchos pasos",
+    "Mucho material de referencia",
+    "Construir algo desde una idea suelta"
+   ]
+  },
+  {
+   "tipo": "nivel",
+   "pestana": "Opus",
+   "color": "salvia",
+   "para": "Tareas complejas",
+   "nivel": 3,
+   "nombre": "Opus",
+   "texto": "Razonamiento profundo para problemas difíciles.",
+   "lista": [
+    "Revisar el código de tu reto",
+    "Analizar un caso con muchas variables",
+    "Preparar una defensa de proyecto"
+   ]
+  },
+  {
+   "tipo": "nivel",
+   "pestana": "Sonnet",
+   "color": "lavanda",
+   "para": "El día a día",
+   "nivel": 2,
+   "nombre": "Sonnet",
+   "texto": "El colaborador versátil que resuelve casi todo.",
+   "lista": [
+    "Resumir lecturas de la semana",
+    "Redactar y corregir reportes",
+    "Explicar un tema antes del examen"
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "carpeta": "Resumen",
+   "color": "marfil",
+   "titulo": "Elige tu modelo",
+   "anchos": [
+    0.3,
+    0.3,
+    0.4
+   ],
+   "filas": [
+    [
+     "Modelo",
+     "Para",
+     "Úsalo en"
+    ],
+    [
+     "Fable",
+     "Lo más difícil",
+     "Proyectos largos"
+    ],
+    [
+     "Opus",
+     "Tareas complejas",
+     "Código y análisis"
+    ],
+    [
+     "Sonnet",
+     "El día a día",
+     "Reportes y lecturas"
+    ],
+    [
+     "Haiku",
+     "Respuestas rápidas",
+     "Dudas cortas"
+    ]
+   ]
+  }
+ ]
+}

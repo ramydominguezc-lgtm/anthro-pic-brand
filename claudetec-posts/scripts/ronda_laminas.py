@@ -2,9 +2,12 @@
 """Compone y revisa todos los carruseles y láminas de una carpeta (motor laminas.py).
 
     python3 scripts/ronda_laminas.py ejemplos/carruseles/ pruebas/ronda-3/
+    python3 scripts/ronda_laminas.py ejemplos/carruseles/ salida/ --animar [--vista]
 
 Revisa lámina por lámina con los rangos de su familia y arma una hoja de contactos
-con una fila por encargo.
+con una fila por encargo. Con --animar también saca el MP4 de cada lámina y su hoja
+de cuadros (<nombre>-N-cuadros.jpg); la revisión corre siempre sobre el PNG fijo,
+que es el estado final del video. --vista hace los videos a mitad de tamaño y 15 fps.
 """
 import glob, json, os, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -15,6 +18,7 @@ from PIL import Image
 ent, sal = sys.argv[1], sys.argv[2]
 # --life RUTA: agrega el bloque LiFE a todos los encargos (el PNG no viene en el repo)
 LIFE = sys.argv[sys.argv.index("--life") + 1] if "--life" in sys.argv else None
+ANIMAR, VISTA = "--animar" in sys.argv, "--vista" in sys.argv
 os.makedirs(sal, exist_ok=True)
 filas, renglones, pasan, total = [], [], 0, 0
 for f in sorted(glob.glob(os.path.join(ent, "*.json"))):
@@ -22,9 +26,9 @@ for f in sorted(glob.glob(os.path.join(ent, "*.json"))):
     if LIFE and not enc.get("life"):
         enc["life"] = LIFE
     nombre = os.path.splitext(os.path.basename(f))[0]
-    pngs = componer_laminas(enc, sal, nombre)
+    pngs = componer_laminas(enc, sal, nombre, animar=ANIMAR, vista=VISTA)
     for lam, png in zip(laminas_de(enc), pngs):
-        e = {**lam, "_lamina": True, "formato": enc.get("formato", "post")}
+        e = {**lam, "_lamina": True, "formato": enc.get("formato", "post"), "_fondo": enc.get("fondo", "greige")}
         if enc.get("foto_fondo") and lam["tipo"] in ("portada", "cierre"):
             e["foto_fondo"] = enc["foto_fondo"]
         m, fam, checks, vs, paso, ok = revisar(e, png)

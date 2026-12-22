@@ -1,0 +1,22 @@
+{
+ "tipo": "resultado",
+ "fondo": "azul",
+ "titulo": "La mayoría usa Claude para **entender**, no para entregar",
+ "texto": "Encuesta a 40 miembros al cierre de otoño. Datos de ejemplo.",
+ "opciones": [
+  {
+   "nombre": "Para entender un tema difícil",
+   "valor": 29,
+   "de": 40,
+   "propia": true
+  },
+  {
+   "nombre": "Para redactar una entrega",
+   "valor": 7,
+   "de": 40,
+   "propia": false
+  }
+ ],
+ "fuente": "Datos de ejemplo. Encuesta interna de diciembre.",
+ "animar": true
+}

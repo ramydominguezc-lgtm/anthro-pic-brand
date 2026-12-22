@@ -1,0 +1,16 @@
+{
+  "pose": "saltando",
+  "ancho": 408,
+  "alto": 510,
+  "celda": 17,
+  "cuerpo": [
+    0,
+    0,
+    24,
+    30
+  ],
+  "fps": 12.0,
+  "cuadros": 21,
+  "bucle": true,
+  "fuente": "clawd-biblioteca/saltando/clawd-saltando-transparente.gif"
+}

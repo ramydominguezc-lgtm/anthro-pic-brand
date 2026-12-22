@@ -1,0 +1,21 @@
+{
+ "tipo": "convocatoria",
+ "fondo": "arcilla",
+ "estado": "Abierta · cierra el 22 de enero",
+ "pregunta": "¿Te late la foto o el video?",
+ "titulo": "Buscamos quién **retrate** los eventos de ClaudeTec",
+ "texto": "Cubre talleres y charlas con tu celular o tu cámara. Editamos juntos y tu trabajo sale con crédito.",
+ "datos": [
+  [
+   "usuarios",
+   "4 lugares"
+  ],
+  [
+   "reloj",
+   "2 eventos al mes"
+  ]
+ ],
+ "foto": "assets/fotos/libres/06-telefono-en-mano-exterior.jpg",
+ "foco": "xMidYMid",
+ "pie": "claudetec.mx/foto"
+}

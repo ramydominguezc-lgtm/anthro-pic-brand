@@ -1,0 +1,101 @@
+{
+ "carrusel": true,
+ "fondo": "azul",
+ "contador": true,
+ "laminas": [
+  {
+   "tipo": "portada",
+   "titulo": "Planea con Claude el **viaje** del grupo a un congreso",
+   "bajada": "Ruta, presupuesto y pendientes en un solo lugar",
+   "foto": "assets/videos-prueba/monterrey.mp4",
+   "inicio_video": 0
+  },
+  {
+   "tipo": "paso",
+   "titulo": "Junta todo en un **Project** para que nadie repita preguntas",
+   "texto": "Sube la convocatoria del congreso, la lista del grupo y los horarios de camión.",
+   "ui": {
+    "encabezado": "Viaje al congreso",
+    "sub": "Project compartido con 12 personas",
+    "filas": [
+     [
+      "convocatoria.pdf",
+      "Fechas y sede del congreso"
+     ],
+     [
+      "lista-grupo.xlsx",
+      "Nombres y carreras del grupo"
+     ],
+     [
+      "camiones.pdf",
+      "Salidas desde Monterrey"
+     ]
+    ]
+   },
+   "flecha": true
+  },
+  {
+   "tipo": "paso",
+   "titulo": "Pide **recordatorios** de cada pendiente antes de salir",
+   "texto": "Claude arma la lista y tú la compartes con el grupo.",
+   "notificaciones": [
+    [
+     "Viaje al congreso",
+     "Faltan 4 cartas de permiso por firmar"
+    ],
+    [
+     "Viaje al congreso",
+     "El camión sale el jueves a las 6:00"
+    ],
+    [
+     "Viaje al congreso",
+     "El registro al congreso cierra el viernes"
+    ]
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Compara **opciones** de transporte antes de decidir",
+   "anchos": [
+    0.4,
+    0.35,
+    0.25
+   ],
+   "resaltar_fila": 1,
+   "filas": [
+    [
+     "Opción",
+     "Por persona",
+     "Horas"
+    ],
+    [
+     "Camión",
+     "1,200 MXN",
+     "12"
+    ],
+    [
+     "Avión",
+     "3,400 MXN",
+     "2"
+    ],
+    [
+     "Auto rentado",
+     "1,500 MXN",
+     "11"
+    ]
+   ],
+   "fuente": "Datos de ejemplo. Precios inventados para ilustrar."
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Arma el plan del viaje en 3 pasos",
+   "enlace": "claude.ai",
+   "pasos": [
+    "Crea un Project para el viaje",
+    "Sube convocatoria, lista y horarios",
+    "Pide un plan con presupuesto"
+   ],
+   "animar": true
+  }
+ ]
+}

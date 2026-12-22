@@ -1,0 +1,62 @@
+{
+ "carrusel": true,
+ "fondo": "salvia",
+ "laminas": [
+  {
+   "tipo": "convocatoria",
+   "estado": "Abierta · cierra el 5 de febrero",
+   "pregunta": "¿Tienes un sábado libre en febrero?",
+   "titulo": "Día de **voluntariado**: enseña a usar Claude en tu comunidad",
+   "texto": "Acompaña a vecinos y alumnos de secundaria en un taller sencillo. Te capacitamos antes.",
+   "datos": [
+    [
+     "calendario",
+     "Sábado 20 de febrero"
+    ],
+    [
+     "reloj",
+     "9:00 a 13:00"
+    ]
+   ],
+   "foto": "assets/fotos/libres/04-campus-estudiantes-arco.jpg",
+   "foco": "xMidYMax",
+   "pie": "claudetec.mx/voluntariado"
+  },
+  {
+   "tipo": "nivel",
+   "pestana": "Rol 1",
+   "color": "marfil",
+   "para": "Te gusta explicar",
+   "nivel": 2,
+   "nombre": "Guía de mesa",
+   "texto": "Acompañas a un grupo de cuatro personas mientras hacen sus primeras preguntas a Claude.",
+   "etiqueta_lista": "Haces",
+   "lista": [
+    "Muestras cómo escribir un buen pedido",
+    "Resuelves dudas en tu mesa",
+    "Anotas qué les costó más"
+   ]
+  },
+  {
+   "tipo": "nivel",
+   "pestana": "Rol 2",
+   "color": "lavanda",
+   "para": "Prefieres organizar",
+   "nivel": 3,
+   "nombre": "Coordinación",
+   "texto": "Te encargas de que cada mesa tenga equipo, material y tiempos claros.",
+   "etiqueta_lista": "Haces",
+   "lista": [
+    "Preparas laptops y conexión a internet",
+    "Llevas el tiempo de cada bloque",
+    "Recoges opiniones al final"
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Un sábado puede cambiar cómo aprende alguien",
+   "enlace": "claudetec.mx/voluntariado",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

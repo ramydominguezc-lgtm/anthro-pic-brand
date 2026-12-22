@@ -1,0 +1,17 @@
+{
+ "tipo": "portada",
+ "fondo": "crema",
+ "titulo": "Bienvenida a **ClaudeTec**",
+ "bajada": "Lo que pasa en tu primer mes con nosotros",
+ "foto": "assets/fotos/libres/04-campus-estudiantes-arco.jpg",
+ "notificaciones": [
+  [
+   "ClaudeTec",
+   "Ya eres parte de la célula de Contenido"
+  ],
+  [
+   "Taller de bienvenida",
+   "Jueves 21 de enero a las 17:00"
+  ]
+ ]
+}

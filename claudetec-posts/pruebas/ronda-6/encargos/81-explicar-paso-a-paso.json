@@ -1,0 +1,10 @@
+{
+ "tipo": "practica",
+ "fondo": "azul",
+ "animar": true,
+ "titulo": "Pide la explicación **paso a paso**, no solo el resultado",
+ "rotulo": "Prompt de estudio",
+ "mal": "Resuelve esta integral",
+ "bien": "Resuelve esta integral paso a paso. En cada paso dime qué regla usaste y detente para que yo intente el siguiente.",
+ "por_que": "Ves dónde te pierdes y practicas justo el paso que te falta."
+}

@@ -15,7 +15,7 @@ contra las publicaciones de Claude.
 1. **Decide qué es:** guía o "para qué sirve" (carrusel de pasos), convocatoria,
    evento, buena práctica, dato, o solo información. Un carrusel tiene 3 a 6
    láminas: portada, una idea por lámina y un cierre o "Empieza en 3 pasos".
-2. **Escribe el encargo** en JSON con `references/encargos.md` (formato y los 11
+2. **Escribe el encargo** en JSON con `references/encargos.md` (formato y los 12
    tipos de lámina). Lee antes `references/vicios.md`: es corto y es donde se cae
    la mayoría.
 3. **Compón:** `python3 scripts/laminas.py encargo.json salida/` (saca un PNG y un
@@ -29,10 +29,25 @@ contra las publicaciones de Claude.
 
 Requisitos: `pip install resvg-py pillow numpy`. No necesita navegador.
 
+**Animación (opcional).** Con `"animar": true` (en el encargo o en una lámina) o
+`--animar`, la lámina sale además como MP4 en bucle de 4 a 7 s, con cursor que hace
+clic, trazos y flechas que se dibujan, tarjetas y carpetas que se apilan y prompts que
+se escriben (ffmpeg; `--vista` para revisar rápido). Anima la portada, los `pasos`, una
+lámina de datos o una guía; deja fijas casi todas las interiores. Instagram acepta
+mezclar imágenes y videos en un carrusel. Detalle por tipo en `references/encargos.md`.
+
+**Video y Clawd (opcionales).** Cualquier foto puede ser un video (.mp4, .mov,
+.webm): en la lámina fija sale su cuadro de `inicio_video + 1` s y en la animada corre
+en su lugar. `collage` junta 2 a 4 fotos o videos (`mosaico`, `tira` o `pila`). Clawd
+(`"clawd": {"pose", "posicion"}`) va solo en eventos, convocatorias, celebraciones,
+bienvenidas y cierres; el motor busca dónde no pise texto ni logos. Ver
+`references/encargos.md` y `assets/clawd/LEEME.md`; clips de relleno en
+`assets/videos-prueba/`.
+
 ## Tipos de lámina
 
 `portada`, `paso`, `pasos`, `nivel`, `tabla`, `resultado`, `practica`,
-`convocatoria`, `evento`, `texto`, `cierre`. Qué lleva cada uno y cómo se ve está
+`convocatoria`, `evento`, `texto`, `collage`, `cierre`. Qué lleva cada uno y cómo se ve está
 en `references/encargos.md`; un ejemplo de cada uno en `ejemplos/carruseles/`.
 
 El motor viejo (`scripts/componer.py`, seis plantillas oscuras con foto a sangre)

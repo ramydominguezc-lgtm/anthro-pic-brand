@@ -1,0 +1,16 @@
+{
+  "pose": "bandera",
+  "ancho": 459,
+  "alto": 510,
+  "celda": 17,
+  "cuerpo": [
+    0,
+    11,
+    23,
+    19
+  ],
+  "fps": 14.2857,
+  "cuadros": 9,
+  "bucle": true,
+  "fuente": "clawd-biblioteca/bandera/clawd-bandera-transparente.gif"
+}

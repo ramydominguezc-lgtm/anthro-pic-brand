@@ -1,0 +1,17 @@
+{
+  "nombre": "Tip rápido de Claude Code: primero el plan",
+  "notas": "Tip técnico: sin Clawd (Claude no lo usa en guías ni buenas prácticas). La sesión de terminal es ilustrativa; «cada martes» es de ejemplo.",
+  "fondo": "azul",
+  "escenas": [
+    {"tipo": "trazo", "duracion": 3.0, "forma": "circulo",
+     "titulo": "Antes de editar, pide un **plan**",
+     "subtitulo": "Un tip de Claude Code para hoy"},
+    {"tipo": "codigo", "duracion": 5.0, "estilo": "terminal",
+     "titulo": "Así se ve en la **terminal**",
+     "lineas": ["> explica este repo", "> haz un plan, no edites aún", "plan: 3 pasos en 2 archivos"]},
+    {"tipo": "titular", "duracion": 3.0, "transicion": "fundido",
+     "titulo": "Revisas el plan y luego **apruebas**",
+     "subtitulo": "Sabes qué va a tocar antes de que lo toque."},
+    {"tipo": "cierre", "duracion": 4.0, "fondo": "tinta", "frase": "Un tip nuevo cada **martes**"}
+  ]
+}

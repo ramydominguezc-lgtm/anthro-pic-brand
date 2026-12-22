@@ -1,0 +1,12 @@
+{
+ "tipo": "texto",
+ "fondo": "greige",
+ "texto": "Ganó el reto de diciembre el equipo Mesa 7, con un Artifact que ordena los horarios de asesorías del campus. Gracias a los 18 equipos que participaron.",
+ "marcar": "el equipo Mesa 7",
+ "pie": "claudetec.mx/reto",
+ "logo": true,
+ "clawd": {
+  "pose": "confeti",
+  "posicion": "esquina-inf-der"
+ }
+}

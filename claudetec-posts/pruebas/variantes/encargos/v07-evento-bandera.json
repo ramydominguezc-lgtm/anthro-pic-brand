@@ -1,0 +1,42 @@
+{
+ "tipo": "evento",
+ "fondo": "marfil",
+ "animar": true,
+ "titulo": "Hackathon de **agentes**",
+ "subtitulo": "24 horas para construir con Claude",
+ "datos": [
+  [
+   "calendario",
+   "Sáb 14 de marzo"
+  ],
+  [
+   "reloj",
+   "9:00"
+  ],
+  [
+   "lugar",
+   "Aulas 3, piso 2"
+  ]
+ ],
+ "agenda": [
+  [
+   "Registro",
+   "9:00"
+  ],
+  [
+   "Arranque",
+   "10:00"
+  ],
+  [
+   "Demos",
+   "18:00"
+  ]
+ ],
+ "foto": "assets/videos-prueba/terminal.mp4",
+ "foco": "xMinYMin",
+ "clawd": {
+  "pose": "bandera",
+  "posicion": "junto-fecha"
+ },
+ "inicio_video": 2.5
+}

@@ -1,0 +1,41 @@
+{
+ "tipo": "evento",
+ "fondo": "lavanda",
+ "titulo": "Tarde de **intercambio** con el grupo de robótica",
+ "subtitulo": "Ellos traen sus robots y nosotros nuestros agentes. Armamos equipos mixtos para un mini reto.",
+ "datos": [
+  [
+   "calendario",
+   "Miércoles 3 de febrero"
+  ],
+  [
+   "reloj",
+   "16:00 a 18:30"
+  ],
+  [
+   "lugar",
+   "Laboratorio de mecatrónica"
+  ]
+ ],
+ "agenda": [
+  [
+   "Presentación de los dos grupos",
+   "16:00"
+  ],
+  [
+   "Mini reto en equipos mixtos",
+   "16:40"
+  ],
+  [
+   "Plática abierta y botanas",
+   "18:00"
+  ]
+ ],
+ "foto": "assets/videos-prueba/campus.mp4",
+ "inicio_video": 1,
+ "foco": "xMidYMid",
+ "clawd": {
+  "pose": "base",
+  "posicion": "junto-fecha"
+ }
+}

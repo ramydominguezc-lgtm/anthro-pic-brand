@@ -1,0 +1,18 @@
+{
+ "tipo": "collage",
+ "fondo": "crema",
+ "animar": true,
+ "titulo": "Gracias por este **año** construyendo juntos",
+ "texto": "Descansa, nos vemos en enero con talleres nuevos.",
+ "medios": [
+  "assets/fotos/libres/13-monterrey-vista-cerro-de-la-silla-nubes.jpg",
+  "assets/videos-prueba/notificaciones.mp4",
+  "assets/fotos/libres/08-biblioteca-estantes-focos.jpg"
+ ],
+ "disposicion": "pila",
+ "pie": "claudetec.mx",
+ "clawd": {
+  "pose": "saltando",
+  "posicion": "esquina-inf-izq"
+ }
+}

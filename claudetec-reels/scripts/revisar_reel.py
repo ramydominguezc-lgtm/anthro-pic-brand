@@ -1,14 +1,19 @@
 #!/usr/bin/env python3
 """Revisa un reel de ClaudeTec contra su brief.
 
-    python3 scripts/revisar_reel.py brief.json reel.mp4
+    python3 scripts/revisar_reel.py brief.json reel.mp4 [--life ruta/life-ge_negro_flor-color.png]
 
 Revisa:
   - duración 6–15 s, 1080x1920, 30 fps (lee el MP4 con ffmpeg)
   - vicios del texto del brief (emoji, guion largo, mayúsculas sostenidas,
     más de un «!», frases de plantilla, titulares de más de 10 palabras)
-  - que ningún texto caiga en las zonas que tapa Reels (arriba 250 px, abajo 380 px),
-    calculado desde la maqueta y con el zoom lento ya aplicado
+  - que nada caiga en las zonas que tapa Reels (arriba 250 px, abajo 380 px), de dos
+    maneras: con las cajas de la maqueta (texto, píldoras, tarjetas, Clawd, LiFE; con
+    el zoom lento y la subida de entrada) y midiendo píxeles en cuadros renderizados
+    sin fondo ni fotos, cada 0.2 s, para que no se escape ningún elemento
+  - Clawd: tamaño, que no pise texto, una pose por reel, nunca en escenas de código
+    ni la bandera sobre tinta
+  - bloque LiFE en el cierre (si falta solo avisa)
   - naranja ≤ 4 % del cuadro en cuadros muestreados
   - que ninguna escena (salvo el cierre) se quede quieta más de 2.5 s
 
@@ -27,6 +32,7 @@ CAMPOS_TEXTO = ("titulo", "subtitulo", "texto", "pildora", "frase", "legal", "li
 CAMPOS_TITULAR = ("titulo", "frase", "texto")
 LIM_QUIETO = 2.5
 LIM_NARANJA = 0.04
+ALFA_MIN = 64          # en la máscara, menos que esto son sombras suaves
 
 
 def textos(brief):
@@ -95,10 +101,87 @@ def cuadros(mp4, w=270, h=480):
     return out
 
 
-def naranja(fr):
+def naranja(fr, sin=None):
+    """Fracción del cuadro en naranja. `sin`: caja (x0, y0, x1, y1) que no cuenta (Clawd es coral por diseño)."""
     import numpy as np
     d = fr.astype(np.int32) - np.array([217, 119, 87], dtype=np.int32)
-    return float(((d ** 2).sum(axis=2) < 32 ** 2).mean())
+    m = (d ** 2).sum(axis=2) < 32 ** 2
+    if sin:
+        x0, y0, x1, y1 = sin
+        m[max(0, y0):y1, max(0, x0):x1] = False
+    return float(m.mean())
+
+
+def cajas_clawd(reel, w, h):
+    """Caja de Clawd por escena, en la escala de los cuadros leídos, con holgura."""
+    out = {}
+    for i, e in enumerate(reel.escenas):
+        if getattr(e, "clawd", None):
+            x, y, cw, ch = e.clawd.caja()
+            sx, sy = w / R.W, h / R.H
+            out[i] = (int((x - 10) * sx), int((y - 30) * sy), int((x + cw + 10) * sx) + 1, int((y + ch + 10) * sy) + 1)
+    return out
+
+
+def pixeles_fuera(reel, paso=0.2, escala=0.5):
+    """Renderiza cuadros sin fondo ni fotos y busca píxeles opacos en las franjas que tapa Reels."""
+    import io
+    import numpy as np
+    from PIL import Image
+    malos, vistos = [], set()
+    sup, inf = int(R.ZONA_SUP * escala), int(R.ZONA_INF * escala)
+    n = int(reel.total / paso)
+    for k in range(n + 1):
+        t = min(k * paso, reel.total - 0.01)
+        a = np.array(Image.open(io.BytesIO(R.mascara(reel, t, escala))))[..., 3]
+        filas = np.nonzero((a > ALFA_MIN).any(axis=1))[0]
+        if not len(filas):
+            continue
+        i = reel.escena_en(t)
+        if filas.min() < sup and (i, "arriba") not in vistos:
+            vistos.add((i, "arriba"))
+            malos.append(f"escena {i + 1} ({reel.escenas[i].tipo}) a los {t:.1f} s: algo llega a y={filas.min() / escala:.0f} "
+                         f"(mínimo {R.ZONA_SUP})")
+        if filas.max() >= inf and (i, "abajo") not in vistos:
+            vistos.add((i, "abajo"))
+            malos.append(f"escena {i + 1} ({reel.escenas[i].tipo}) a los {t:.1f} s: algo llega a y={filas.max() / escala:.0f} "
+                         f"(máximo {R.ZONA_INF})")
+    return malos
+
+
+def solapa(a, b, holgura=0):
+    ax, ay, aw, ah = a
+    bx, by, bw, bh = b
+    return ax < bx + bw + holgura and bx < ax + aw + holgura and ay < by + bh + holgura and by < ay + ah + holgura
+
+
+def revisar_clawd(brief, reel, elems):
+    """Reglas de uso de Clawd (sacadas de cómo lo usa Claude en su feed)."""
+    problemas, poses = [], []
+    con = [(i, e) for i, e in enumerate(reel.escenas) if getattr(e, "clawd", None)]
+    for i, e in con:
+        c = e.clawd
+        nombre = f"escena {i + 1} ({e.tipo})"
+        poses.append(c.pose)
+        if e.tipo == "codigo":
+            problemas.append(f"{nombre}: Clawd no va en pasos, tips técnicos ni código")
+        frac = c.cuerpo_w / R.W
+        if not 0.14 <= frac <= 0.26:
+            problemas.append(f"{nombre}: el cuerpo de Clawd mide {frac * 100:.0f} % del ancho (15–25 %)")
+        if c.cuerpo_h < c.ALTO_MIN:
+            problemas.append(f"{nombre}: el cuerpo de Clawd mide {c.cuerpo_h} px de alto (mínimo {c.ALTO_MIN})")
+        if c.pose in R.POSES_FONDO_CLARO and e.oscuro:
+            problemas.append(f"{nombre}: la bandera (asta y damero negros) se pierde sobre tinta")
+        caja = c.caja()
+        for j, clase, x, y, w, h, txt in elems:
+            if j == i and clase != "clawd" and solapa(caja, (x, y, w, h), 0 if c.anclado else 8):
+                corto = (txt[:30] + "…") if len(txt) > 32 else txt
+                problemas.append(f"{nombre}: Clawd pisa {clase} «{corto}»")
+    if len(con) > 2:
+        problemas.append(f"Clawd en {len(con)} escenas: uno o dos momentos por reel bastan")
+    if "audifonos" in poses and len(set(poses)) > 1:
+        problemas.append("Se mezclan dibujos de Clawd (audífonos es otro dibujo): una sola familia por reel")
+    return problemas, bool(con)
 
 
 def tramos_quietos(frames, fps, ventana=0.5, umbral=0.002):
@@ -137,18 +220,40 @@ def revisar(brief, mp4):
     for v in vs:
         lineas.append("    · " + v)
 
+    elems = R.elementos(reel)
     fuera = []
-    for tipo, x, y, w, h, txt in reel.cajas_texto():
+    for i, clase, x, y, w, h, txt in elems:
         corto = (txt[:38] + "…") if len(txt) > 40 else txt
+        tipo = f"escena {i + 1} ({reel.escenas[i].tipo}) · {clase}"
         if y < R.ZONA_SUP:
             fuera.append(f"{tipo}: «{corto}» empieza en y={y:.0f} (mínimo {R.ZONA_SUP})")
         if y + h > R.ZONA_INF:
             fuera.append(f"{tipo}: «{corto}» termina en y={y + h:.0f} (máximo {R.ZONA_INF})")
         if x < 40 or x + w > R.W - 40:
             fuera.append(f"{tipo}: «{corto}» se sale de los márgenes laterales")
-    linea(not fuera, "Texto dentro de la zona segura de Reels (250 px arriba, 380 px abajo)")
+    linea(not fuera, "Maqueta dentro de la zona segura de Reels (texto, píldoras, tarjetas, Clawd, LiFE)")
     for f in fuera:
         lineas.append("    · " + f)
+
+    tapados = pixeles_fuera(reel)
+    linea(not tapados, "Píxeles dentro de la zona segura en cuadros sin fondo (cada 0.2 s)")
+    for f in tapados:
+        lineas.append("    · " + f)
+
+    problemas, hay_clawd = revisar_clawd(brief, reel, elems)
+    if hay_clawd:
+        linea(not problemas, "Clawd: tamaño, sin pisar texto, una sola pose, fuera de escenas de código")
+        for f in problemas:
+            lineas.append("    · " + f)
+
+    cierres = [e for e in reel.escenas if e.tipo == "cierre"]
+    con_life = [e for e in cierres if getattr(e, "life", None)]
+    if con_life:
+        e = con_life[0]
+        ok = e.life_w < e.logo_w and e.life_h < e.logo_h
+        linea(ok, f"Bloque LiFE en el cierre: {e.life_w}x{e.life_h} px, más chico que el logo ({e.logo_w:.0f} px), fijo")
+    else:
+        lineas.append("⚠ Sin bloque LiFE en el cierre: las publicaciones del grupo lo llevan (\"life\": ruta al PNG)")
 
     # video
     if not os.path.exists(mp4):
@@ -167,7 +272,13 @@ def revisar(brief, mp4):
         return ok_total, lineas
     fps_real = fps or R.FPS
     muestras = frames[::max(1, round(fps_real / 2))]
-    peor = max(naranja(f) for f in muestras)
+    paso = max(1, round(fps_real / 2))
+    cajas_c = cajas_clawd(reel, frames[0].shape[1], frames[0].shape[0])
+    peor = 0.0
+    for k in range(0, len(frames), paso):
+        t = k / fps_real
+        i = reel.escena_en(t)
+        peor = max(peor, naranja(frames[k], cajas_c.get(i)))
     linea(peor <= LIM_NARANJA, f"Naranja máximo en cuadros muestreados: {peor * 100:.1f} % (≤ 4 %)")
 
     malos = []
@@ -187,12 +298,20 @@ def revisar(brief, mp4):
 
 
 def main():
-    if len(sys.argv) != 3:
+    args = sys.argv[1:]
+    life = None
+    if "--life" in args:
+        k = args.index("--life")
+        life = args[k + 1]
+        del args[k:k + 2]
+    if len(args) != 2:
         print(__doc__)
         sys.exit(2)
-    brief = json.load(open(sys.argv[1], encoding="utf-8"))
-    ok, lineas = revisar(brief, sys.argv[2])
-    print(f"Revisión de {os.path.basename(sys.argv[2])}")
+    brief = json.load(open(args[0], encoding="utf-8"))
+    if life:
+        brief["life"] = life
+    ok, lineas = revisar(brief, args[1])
+    print(f"Revisión de {os.path.basename(args[1])}")
     print("\n".join(lineas))
     print("Resultado: " + ("pasa" if ok else "no pasa"))
     sys.exit(0 if ok else 1)

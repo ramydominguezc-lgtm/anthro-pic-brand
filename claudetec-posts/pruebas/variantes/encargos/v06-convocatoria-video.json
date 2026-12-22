@@ -1,0 +1,25 @@
+{
+ "tipo": "convocatoria",
+ "fondo": "greige",
+ "animar": true,
+ "estado": "Abierta · cierra el 30 de enero",
+ "pregunta": "¿Te gusta organizar eventos?",
+ "titulo": "Buscamos **staff** para el hackathon",
+ "texto": "Apoya en registro, mentorías y logística durante dos días.",
+ "datos": [
+  [
+   "calendario",
+   "6 y 7 de febrero"
+  ],
+  [
+   "lugar",
+   "Campus Monterrey"
+  ]
+ ],
+ "foto": "assets/videos-prueba/sala.mp4",
+ "inicio_video": 0.5,
+ "clawd": {
+  "pose": "base",
+  "posicion": "repisa"
+ }
+}

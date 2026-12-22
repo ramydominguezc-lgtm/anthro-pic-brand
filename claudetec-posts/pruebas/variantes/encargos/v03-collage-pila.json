@@ -1,0 +1,17 @@
+{
+ "tipo": "collage",
+ "fondo": "salvia",
+ "disposicion": "pila",
+ "animar": true,
+ "titulo": "Felicidades a los **ganadores** del reto",
+ "medios": [
+  "assets/fotos/libres/02-auditorio-publico-charla.jpg",
+  "assets/fotos/libres/07-hackathon-sala-equipos-laptops.jpg",
+  "assets/fotos/libres/09-grupo-celebrando-luz-calida.jpg"
+ ],
+ "pie": "Reto de agentes, diciembre",
+ "clawd": {
+  "pose": "confeti",
+  "posicion": "repisa"
+ }
+}

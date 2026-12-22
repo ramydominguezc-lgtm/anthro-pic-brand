@@ -1,0 +1,63 @@
+{
+ "carrusel": true,
+ "fondo": "greige",
+ "foto_fondo": "assets/fotos/libres/12-codigo-en-pantalla-primer-plano.jpg",
+ "laminas": [
+  {
+   "tipo": "portada",
+   "titulo": "Usa **Claude Code** en tu proyecto final",
+   "bajada": "Cuatro momentos donde te ahorra trabajo",
+   "flecha": true,
+   "carpetas": [
+    [
+     "Plan",
+     "marfil"
+    ],
+    [
+     "Código",
+     "salvia"
+    ],
+    [
+     "Pruebas",
+     "lavanda"
+    ],
+    [
+     "Entrega",
+     "azul"
+    ]
+   ],
+   "animar": true,
+   "bucle": "barajar"
+  },
+  {
+   "tipo": "paso",
+   "foto": "assets/videos-prueba/terminal.mp4",
+   "inicio_video": 2,
+   "pildora": "En tu terminal",
+   "titulo": "Pídele un **plan** antes de escribir la primera línea",
+   "notificacion": [
+    "Claude Code",
+    "Propuse un plan de 5 pasos para tu app"
+   ],
+   "hora": "ahora"
+  },
+  {
+   "tipo": "practica",
+   "titulo": "Dale el contexto del **proyecto**, no solo el error",
+   "rotulo": "Prompt en Claude Code",
+   "mal": "Arregla el error",
+   "bien": "Lee la carpeta src y el archivo de configuración. La app truena al guardar el registro. Explícame la causa antes de cambiar código.",
+   "por_que": "Con el contexto completo encuentra la causa y no solo tapa el síntoma."
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Empieza hoy en 3 pasos",
+   "enlace": "code.claude.com",
+   "pasos": [
+    "Instala Claude Code en tu compu",
+    "Abre la carpeta de tu proyecto",
+    "Pide primero un plan, luego código"
+   ]
+  }
+ ]
+}

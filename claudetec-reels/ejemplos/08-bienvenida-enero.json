@@ -1,0 +1,23 @@
+{
+  "nombre": "Bienvenida de enero",
+  "notas": "Contenido inventado: la primera reunión y el plan de la semana son de ejemplo. Clawd caminando en la escena de bienvenida (registro informal).",
+  "fondo": "salvia",
+  "escenas": [
+    {"tipo": "foto", "duracion": 3.2,
+     "foto": "claudetec-posts/assets/fotos/libres/04-campus-estudiantes-arco.jpg", "foco_x": 0.5,
+     "texto": "Empieza el semestre y te guardamos un **lugar**",
+     "pildora": "Primera reunión: jueves 15 de enero"},
+    {"tipo": "titular", "duracion": 3.4,
+     "titulo": "**Bienvenida** a ClaudeTec",
+     "subtitulo": "No necesitas saber programar para empezar.",
+     "clawd": {"pose": "caminando", "posicion": "bajo-titulo", "ancho": 0.22}},
+    {"tipo": "notificaciones", "duracion": 4.0, "transicion": "fundido",
+     "titulo": "Tu primera **semana**",
+     "tarjetas": [
+       {"titulo": "Lunes", "texto": "Únete al canal del grupo desde la bio.", "hora": ""},
+       {"titulo": "Miércoles", "texto": "Ven a la sesión de bienvenida.", "hora": ""},
+       {"titulo": "Viernes", "texto": "Elige un equipo o un proyecto.", "hora": ""}
+     ]},
+    {"tipo": "cierre", "duracion": 4.3, "frase": "Te esperamos en **enero**"}
+  ]
+}

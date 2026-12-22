@@ -1,0 +1,16 @@
+{
+  "pose": "confeti",
+  "ancho": 494,
+  "alto": 455,
+  "celda": 13,
+  "cuerpo": [
+    7,
+    12,
+    24,
+    23
+  ],
+  "fps": 8.0,
+  "cuadros": 8,
+  "bucle": true,
+  "fuente": "clawd-biblioteca/confeti/clawd-confeti-transparente.gif"
+}

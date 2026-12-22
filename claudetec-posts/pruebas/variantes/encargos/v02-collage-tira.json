@@ -1,0 +1,23 @@
+{
+ "tipo": "collage",
+ "fondo": "crema",
+ "disposicion": "tira",
+ "animar": true,
+ "titulo": "Tres semanas de **talleres** en el campus",
+ "texto": "Prompts, Claude Code y proyectos con datos reales.",
+ "medios": [
+  "assets/videos-prueba/campus.mp4",
+  "assets/videos-prueba/terminal.mp4",
+  "assets/fotos/libres/03-post-its-plumon.jpg"
+ ],
+ "focos": [
+  null,
+  "xMinYMid",
+  null
+ ],
+ "inicio_video": [
+  0,
+  2.5,
+  0
+ ]
+}

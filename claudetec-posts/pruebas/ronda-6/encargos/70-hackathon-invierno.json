@@ -1,0 +1,92 @@
+{
+ "carrusel": true,
+ "fondo": "crema",
+ "trazo": true,
+ "animar": true,
+ "laminas": [
+  {
+   "tipo": "convocatoria",
+   "estado": "Abierta · cierra el 8 de enero",
+   "pregunta": "¿Quieres construir algo en un fin de semana?",
+   "titulo": "Hackathon de **invierno**: 24 horas para construir con Claude",
+   "texto": "Forma equipo, elige un reto del campus y preséntalo el domingo frente al jurado.",
+   "datos": [
+    [
+     "calendario",
+     "16 y 17 de enero"
+    ],
+    [
+     "usuarios",
+     "Equipos de 2 a 4"
+    ]
+   ],
+   "pie": "Sin costo · claudetec.mx/hackathon",
+   "clawd": {
+    "pose": "bandera",
+    "posicion": "esquina-inf-der"
+   }
+  },
+  {
+   "tipo": "evento",
+   "titulo": "Así corre el **fin de semana**",
+   "subtitulo": "Dos días en el mismo salón, con mentores de ClaudeTec en cada mesa",
+   "datos": [
+    [
+     "calendario",
+     "Sábado 16 y domingo 17"
+    ],
+    [
+     "reloj",
+     "Empieza a las 10:00"
+    ],
+    [
+     "lugar",
+     "Campus Monterrey"
+    ]
+   ],
+   "agenda": [
+    [
+     "Arranque y retos",
+     "Sáb 10:00"
+    ],
+    [
+     "Mentorías por mesa",
+     "Sáb 16:00"
+    ],
+    [
+     "Entrega de proyectos",
+     "Dom 10:00"
+    ],
+    [
+     "Demos y premiación",
+     "Dom 13:00"
+    ]
+   ],
+   "foto": "assets/videos-prueba/sala.mp4",
+   "inicio_video": 1,
+   "foco": "xMidYMid"
+  },
+  {
+   "tipo": "collage",
+   "titulo": "La edición pasada en tres **momentos**",
+   "texto": "Equipos, mentores y demos hasta el último minuto.",
+   "medios": [
+    "assets/fotos/libres/07-hackathon-sala-equipos-laptops.jpg",
+    "assets/videos-prueba/terminal.mp4",
+    "assets/fotos/libres/02-auditorio-publico-charla.jpg"
+   ],
+   "disposicion": "tira",
+   "pie": "Hackathon de primavera"
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Inscribe a tu equipo en 3 pasos",
+   "enlace": "claudetec.mx/hackathon",
+   "pasos": [
+    "Junta un equipo de 2 a 4",
+    "Registra sus nombres y carreras",
+    "Escoge el reto que más les late"
+   ]
+  }
+ ]
+}

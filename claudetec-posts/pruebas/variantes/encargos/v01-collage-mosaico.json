@@ -1,0 +1,25 @@
+{
+ "tipo": "collage",
+ "fondo": "greige",
+ "disposicion": "mosaico",
+ "titulo": "Así se vivió el **hackathon** de otoño",
+ "medios": [
+  "assets/videos-prueba/sala.mp4",
+  "assets/fotos/libres/09-grupo-celebrando-luz-calida.jpg",
+  "assets/fotos/libres/01-estudiantes-laptops-mesa.jpg",
+  "assets/videos-prueba/terminal.mp4"
+ ],
+ "focos": [
+  null,
+  null,
+  null,
+  "xMinYMid"
+ ],
+ "pie": "Fotos y video del 14 de noviembre",
+ "inicio_video": [
+  0,
+  0,
+  0,
+  4
+ ]
+}

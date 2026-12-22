@@ -1,0 +1,16 @@
+{
+  "pose": "caminando",
+  "ancho": 504,
+  "alto": 357,
+  "celda": 21,
+  "cuerpo": [
+    0,
+    0,
+    24,
+    17
+  ],
+  "fps": 12.5,
+  "cuadros": 33,
+  "bucle": true,
+  "fuente": "clawd-biblioteca/caminando/clawd-caminando-transparente.gif"
+}

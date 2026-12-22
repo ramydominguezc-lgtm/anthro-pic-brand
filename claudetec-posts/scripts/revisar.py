@@ -26,7 +26,8 @@ ICONOS = {"calendario", "lugar", "reloj", "globo", "usuarios", "check", "x", "cu
 def textos(enc):
     for k, v in enc.items():
         if k in ("tipo", "formato", "foto", "foto2", "life", "resaltar_columna", "resaltar_fila", "fondo",
-                 "foto_fondo", "captura", "color", "foco", "anchos", "carpetas", "datos_iconos"):
+                 "foto_fondo", "captura", "color", "foco", "anchos", "carpetas", "datos_iconos",
+                 "medios", "focos", "inicio_video", "disposicion", "clawd", "_fondo"):
             continue
         if isinstance(v, str):
             yield k, v
@@ -84,6 +85,37 @@ def vicios(enc):
         v.append("AVISO (no cuenta como vicio): falta el bloque LiFE (\"life\": ruta al PNG). Va en toda publicación pública del grupo, en la primera lámina y el cierre.")
     if enc["tipo"] == "evento" and not enc.get("life") and not enc.get("_lamina"):
         v.append("AVISO (no cuenta como vicio): falta el bloque LiFE. Es obligatorio antes de publicar una pieza de grupo estudiantil.")
+    v += vicios_clawd(enc)
+    return v
+
+
+# Clawd va en eventos, convocatorias, celebraciones, bienvenidas y cierres informales; nunca en
+# datos, comparativas ni pasos de cómo hacer algo (assets/clawd/LEEME.md).
+SIN_CLAWD = ("tabla", "resultado", "practica", "pasos", "nivel", "paso")
+OSCUROS = {"tinta", "#141413"}
+
+
+def _oscuro(hexa):
+    if not isinstance(hexa, str) or not re.fullmatch(r"#[0-9a-fA-F]{6}", hexa):
+        return False
+    r, g, b = (int(hexa[i:i + 2], 16) for i in (1, 3, 5))
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b < 90
+
+
+def vicios_clawd(enc):
+    v = []
+    d = enc.get("clawd")
+    if not d:
+        return v
+    pose = d if isinstance(d, str) else d.get("pose", "base")
+    if enc["tipo"] in SIN_CLAWD:
+        v.append(f"Clawd en una lámina «{enc['tipo']}»: va en eventos, convocatorias, celebraciones, bienvenidas "
+                 "y cierres, nunca en datos, comparativas ni pasos.")
+    fondo = enc.get("fondo") or enc.get("_fondo")
+    if pose == "bandera" and (enc.get("foto_fondo") or fondo in OSCUROS or _oscuro(fondo)):
+        v.append("Clawd con bandera sobre fondo oscuro: el asta y el damero negros se pierden. Usa fondo claro u otra pose.")
+    if isinstance(fondo, str) and fondo.lower() in ("#d97757", "naranja", "coral"):
+        v.append("Clawd sobre fondo naranja: desaparece.")
     return v
 
 

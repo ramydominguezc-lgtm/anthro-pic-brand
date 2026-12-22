@@ -1,0 +1,34 @@
+{
+ "carrusel": true,
+ "fondo": "lavanda",
+ "foto_fondo": "assets/fotos/libres/05-laptop-cafe-escritorio.jpg",
+ "laminas": [
+  {
+   "tipo": "portada",
+   "serie": "Artifacts en clase · Ep. 1",
+   "titulo": "Haz un **quiz** para tu clase con Artifacts",
+   "flecha": true,
+   "prompt": "Con mis apuntes de Termodinámica, haz un quiz interactivo de 8 preguntas que me diga en cuál fallé.",
+   "respuesta": "Armé un quiz de 8 preguntas que marca tus errores y explica cada uno."
+  },
+  {
+   "tipo": "paso",
+   "titulo": "Pide que **explique** cada respuesta incorrecta",
+   "texto": "Así el quiz te enseña en lugar de solo calificarte.",
+   "prompt": "Cuando elija una respuesta incorrecta, muestra por qué está mal y en qué página de mis apuntes viene el tema.",
+   "respuesta": "Agregué una explicación corta y la página de referencia en cada pregunta.",
+   "animar": true
+  },
+  {
+   "tipo": "texto",
+   "texto": "Comparte el enlace del Artifact con tu equipo de estudio. Cada quien lo resuelve desde su celular y comparan resultados antes del examen.",
+   "marcar": "comparan resultados"
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Repasa jugando antes de tu próximo examen",
+   "enlace": "claude.ai",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

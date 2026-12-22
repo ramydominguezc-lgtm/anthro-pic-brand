@@ -1,0 +1,10 @@
+{
+ "tipo": "practica",
+ "fondo": "arcilla",
+ "titulo": "Ensaya tu **entrevista** en inglés antes del día",
+ "rotulo": "Prompt de ensayo",
+ "mal": "Ayúdame con mi entrevista",
+ "bien": "Sé el entrevistador de unas prácticas de ingeniería en inglés. Hazme una pregunta a la vez y corrígeme al final.",
+ "por_que": "Si te corrige al final, practicas con el ritmo de una entrevista real.",
+ "animar": true
+}

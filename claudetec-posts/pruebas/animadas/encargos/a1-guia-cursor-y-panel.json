@@ -1,0 +1,65 @@
+{
+ "carrusel": true,
+ "fondo": "greige",
+ "laminas": [
+  {
+   "tipo": "portada",
+   "titulo": "Usa **Claude Code** para armar la página de tu proyecto",
+   "prompt": "Hazme una página de una sola sección para nuestro proyecto de movilidad en el campus",
+   "pasos": [
+    "Leyendo la carpeta del proyecto",
+    "Creando index.html y estilos"
+   ],
+   "animar": true
+  },
+  {
+   "tipo": "paso",
+   "titulo": "Claude Code lee tu carpeta y propone un plan antes de tocar nada",
+   "ui": {
+    "encabezado": "Plan",
+    "sub": "Revisa y aprueba cada paso",
+    "filas": [
+     [
+      "crear-estructura",
+      "Carpetas y archivo inicial"
+     ],
+     [
+      "escribir-textos",
+      "Toma el resumen de tu README"
+     ],
+     [
+      "agregar-estilos",
+      "Colores y tipografía del equipo"
+     ],
+     [
+      "publicar",
+      "Sube la página a GitHub Pages"
+     ]
+    ]
+   },
+   "flecha": true,
+   "animar": true
+  },
+  {
+   "tipo": "paso",
+   "titulo": "Pídele cambios como se los pedirías a alguien del equipo",
+   "prompt": "Cambia el titular por algo más corto y pon la foto del equipo arriba. Mantén los colores.",
+   "respuesta": "Listo. Acorté el titular y moví la foto arriba. ¿La quieres más grande?"
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Empieza en 3 pasos",
+   "enlace": "code.claude.com",
+   "pasos": [
+    "Instala Claude Code en tu computadora",
+    "Abre la carpeta de tu proyecto en la terminal",
+    "Escribe **claude** y dile qué quieres construir"
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Trae tu proyecto al taller y lo publicamos juntos",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

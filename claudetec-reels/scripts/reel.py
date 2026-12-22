@@ -10,6 +10,8 @@ cuadros se juntan con ffmpeg (H.264, yuv420p). Junto al MP4 se guarda una hoja
 de cuadros (<salida>-cuadros.png) para revisar el reel de un vistazo.
 
 Tipos de escena: titular, foto, notificaciones, codigo, trazo, cierre.
+Cualquier escena acepta "clawd" (la mascota en pixel art, con su animación por
+cuadros) y el brief acepta "life" (el bloque LiFE, fijo en el cierre).
 Las reglas de movimiento (palabra por palabra, curva sin rebote, trazo que se
 dibuja, zoom lento, empuje de 0.4 s, cierre en dos tiempos) viven aquí y no se
 cambian desde el brief: el brief solo trae texto, fondo, fotos y duraciones.
@@ -22,6 +24,8 @@ RAIZ_SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAIZ_REPO = os.path.dirname(RAIZ_SKILL)
 FUENTES = os.path.join(RAIZ_SKILL, "assets", "fonts")
 LOGOS = os.path.join(RAIZ_SKILL, "assets", "logos")
+CLAWD = os.path.join(RAIZ_SKILL, "assets", "clawd")
+MASCARA = False           # True: sin fondo ni fotos, solo lo que se dibuja encima (para revisar zonas seguras)
 
 # ---------------------------------------------------------------- lienzo
 W, H = 1080, 1920
@@ -315,6 +319,170 @@ def foto_b64(ruta, foco_x=0.5, foco_y=0.5):
     return base64.b64encode(buf.getvalue()).decode()
 
 
+# ---------------------------------------------------------------- Clawd
+POSES_FONDO_CLARO = {"bandera"}     # asta y damero negros: se pierden sobre tinta
+
+
+@lru_cache(maxsize=None)
+def pose_clawd(pose):
+    """Carga una pose de assets/clawd/: pose.json y sus cuadros a 1 px por celda (arreglos RGBA)."""
+    import numpy as np
+    from PIL import Image
+    carpeta = os.path.join(CLAWD, pose)
+    if not os.path.isfile(os.path.join(carpeta, "pose.json")):
+        hay = sorted(x for x in os.listdir(CLAWD) if os.path.isfile(os.path.join(CLAWD, x, "pose.json")))
+        raise SystemExit(f"Pose de Clawd «{pose}» desconocida. Hay: {', '.join(hay)}.")
+    info = json.load(open(os.path.join(carpeta, "pose.json"), encoding="utf-8"))
+    k = int(info["celda"])
+    if info.get("cuadros"):
+        archivos = [os.path.join(carpeta, "cuadros", f"{i:04d}.png") for i in range(info["cuadros"])]
+    else:
+        archivos = [os.path.join(carpeta, "estatico.png")]
+    cuadros = [np.array(Image.open(a).convert("RGBA"))[k // 2::k, k // 2::k] for a in archivos]
+    return info, cuadros
+
+
+@lru_cache(maxsize=None)
+def cuadro_clawd_b64(pose, i, factor):
+    """Cuadro i de la pose subido a `factor` px por celda con vecino más cercano, como PNG en base64."""
+    import numpy as np
+    from PIL import Image
+    c = pose_clawd(pose)[1][i]
+    im = Image.fromarray(np.repeat(np.repeat(c, factor, 0), factor, 1), "RGBA")
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    return base64.b64encode(buf.getvalue()).decode()
+
+
+def alto_clawd(d):
+    """Alto en px que tendrá Clawd con esa configuración (para reservarle sitio al maquetar)."""
+    if not d:
+        return 0
+    if isinstance(d, str):
+        d = {"pose": d}
+    info, cuadros = pose_clawd(d.get("pose", "base"))
+    return cuadros[0].shape[0] * factor_clawd(info, float(d.get("ancho", 0.2)))
+
+
+def factor_clawd(info, frac):
+    """Px por celda: el cuerpo (sin confeti ni bandera) mide `frac` del ancho, y nunca menos de 170 px de alto."""
+    _, _, cw, ch = info["cuerpo"]
+    f = max(1, round(W * frac / cw))
+    while ch * f < Clawd.ALTO_MIN:
+        f += 1
+    return f
+
+
+class Clawd:
+    """Clawd sobre una escena («ancho» es la fracción del lienzo que mide su cuerpo, 0.15–0.25): chico, en una esquina o parado en el canto de un objeto, con su animación en bucle.
+
+    Entra con la misma curva que el texto (opacidad y subida corta, sin rebote ni desenfoque).
+    Siempre en píxeles enteros y a un múltiplo entero de su celda: nunca sale borroso.
+    """
+    ALTO_MIN = 170
+    ESQUINAS = ("arriba-izquierda", "arriba-derecha", "abajo-izquierda", "abajo-derecha")
+
+    def __init__(self, d, escena):
+        if isinstance(d, str):
+            d = {"pose": d}
+        self.d, self.e = d, escena
+        self.pose = d.get("pose", "base")
+        self.info, cuadros = pose_clawd(self.pose)
+        self.n = len(cuadros)
+        hc, wc = cuadros[0].shape[:2]
+        self.frac = float(d.get("ancho", 0.2))
+        f = factor_clawd(self.info, self.frac)
+        self.factor, self.w, self.h = f, wc * f, hc * f
+        self.cuerpo_w, self.cuerpo_h = self.info["cuerpo"][2] * f, self.info["cuerpo"][3] * f
+        self.posicion = d.get("posicion", escena.posicion_clawd())
+        self.entra = float(d.get("entra", escena.entrada_clawd()))
+        self.sale = d.get("sale", escena.salida_clawd())
+        self.anclado = False
+        if "x" in d and "y" in d:                     # esquina superior izquierda, en px del lienzo
+            self.x, self.y = float(d["x"]), float(d["y"])
+        elif self.posicion == "repisa":
+            rep = escena.repisa()
+            if rep is None:
+                raise SystemExit(f"Escena {escena.tipo}: no tiene un objeto con canto para «repisa». Usa una esquina.")
+            x1, x2, ytop = rep
+            lado = d.get("lado", "derecha")
+            self.x = x2 - self.w - 70 if lado == "derecha" else x1 + 70
+            self.y = ytop - self.h
+            self.anclado = True                       # sigue al objeto cuando la escena hace su zoom lento
+        elif self.posicion == "bajo-titulo":
+            self.x, self.y = (W - self.w) / 2, escena.bajo_titulo() + 70
+        elif self.posicion in self.ESQUINAS:
+            v, hz = self.posicion.split("-")
+            self.y = ZONA_SUP + 50 if v == "arriba" else ZONA_INF - 50 - self.h
+            self.x = MARGEN if hz == "izquierda" else W - MARGEN - self.w
+        else:
+            raise SystemExit(f"Posición de Clawd «{self.posicion}» desconocida: usa {', '.join(self.ESQUINAS)}, "
+                             "repisa, bajo-titulo o x/y.")
+
+    def caja(self):
+        """Caja en el lienzo con el máximo desplazamiento que tendrá (zoom si va anclado, subida de entrada)."""
+        x, y = self.x, self.y
+        if self.anclado:
+            z = self.e.zoom(self.e.dur + TRANS)
+            bx, by = x + self.w / 2, y + self.h
+            bx, by = W / 2 + (bx - W / 2) * z, CENTRO_Y + (by - CENTRO_Y) * z
+            x, y = bx - self.w / 2, by - self.h
+            # en la repisa baja 24 px hasta posarse en el canto (no se hunde en el objeto); se quitan 4 px
+            # de abajo para que tocar el canto no cuente como pisar la tarjeta
+            return (x, y - 24, self.w, self.h + 20)
+        return (x, y, self.w, self.h + 24)
+
+    def svg(self, t):
+        p = prog(t, self.entra, 0.6)
+        if p <= 0.001:
+            return ""
+        op, dy = p, 24 * (1 - p)
+        if self.anclado:
+            dy = -dy                                  # se posa desde arriba, sin hundirse en el canto
+        if self.sale is not None:
+            q = prog(t, float(self.sale), 0.4)
+            if q >= 0.999:
+                return ""
+            op *= 1 - q
+            dy += 16 * q
+        x, y = self.x, self.y
+        if self.anclado:
+            z = self.e.zoom(t)
+            bx, by = x + self.w / 2, y + self.h
+            bx, by = W / 2 + (bx - W / 2) * z, CENTRO_Y + (by - CENTRO_Y) * z
+            x, y = bx - self.w / 2, by - self.h
+        i = 0
+        if self.n > 1:
+            fps = float(self.info["fps"])
+            k = int(max(0.0, t - self.entra) * fps)
+            i = k % self.n if self.info.get("bucle", True) else min(k, self.n - 1)
+        return (f'<image x="{round(x)}" y="{round(y + dy)}" width="{self.w}" height="{self.h}" opacity="{op:.3f}" '
+                f'image-rendering="optimizeSpeed" href="data:image/png;base64,{cuadro_clawd_b64(self.pose, i, self.factor)}"/>')
+
+
+# ---------------------------------------------------------------- LiFE
+@lru_cache(maxsize=None)
+def life_b64(ruta, ancho):
+    from PIL import Image
+    im = Image.open(ruta).convert("RGBA")
+    alto = round(ancho * im.height / im.width)
+    im = im.resize((ancho, alto), Image.LANCZOS)
+    buf = io.BytesIO()
+    im.save(buf, "PNG")
+    return base64.b64encode(buf.getvalue()).decode(), alto
+
+
+def ruta_life(ruta, oscuro):
+    """Versión negra sobre fondo claro, blanca sobre oscuro (mismo nombre con «blanco» en lugar de «negro»)."""
+    if oscuro and "negro" in os.path.basename(ruta):
+        alt = os.path.join(os.path.dirname(ruta), os.path.basename(ruta).replace("negro", "blanco"))
+        if os.path.exists(alt):
+            return alt
+    if not os.path.exists(ruta):
+        raise SystemExit(f"No encuentro el bloque LiFE «{ruta}».")
+    return ruta
+
+
 # ---------------------------------------------------------------- escenas
 class Escena:
     zoom_total = 0.03       # zoom lento del contenido a lo largo de la escena (casi imperceptible)
@@ -329,7 +497,35 @@ class Escena:
         self.muted = "#a8a59c" if self.oscuro else MUTED
         self.t0 = t0
         self.cajas = []     # cajas de texto en coordenadas del lienzo, sin zoom: (x, y, w, h, texto, con_zoom)
+        self.otros = []     # lo demás que no puede caer en zona tapada: (clase, x, y, w, h, etiqueta, con_zoom)
         self.armar()
+        self.clawd = Clawd(d["clawd"], self) if d.get("clawd") else None
+        if self.clawd:
+            self.otros.append(("clawd", *self.clawd.caja(), f"Clawd {self.clawd.pose}", False))
+
+    # dónde va Clawd si el brief no lo dice
+    def posicion_clawd(self):
+        return "abajo-derecha"
+
+    def entrada_clawd(self):
+        return self.t0 + 0.5
+
+    def salida_clawd(self):
+        return None
+
+    def repisa(self):
+        """(x1, x2, y del canto superior) del objeto sobre el que Clawd se puede parar, o None."""
+        return None
+
+    def bajo_titulo(self):
+        return CENTRO_Y
+
+    def encima(self, t, ctx):
+        """Capa fija encima de todo: Clawd (y el bloque LiFE en el cierre)."""
+        return self.clawd.svg(t) if self.clawd else ""
+
+    def dibujar_todo(self, t, ctx):
+        return self.dibujar(t, ctx) + self.encima(t, ctx)
 
     def armar(self):
         pass
@@ -347,8 +543,8 @@ class Escena:
     def dibujar(self, t, ctx):
         z = self.zoom(t)
         tr = f"translate({W / 2:.1f} {CENTRO_Y:.1f}) scale({z:.5f}) translate({-W / 2:.1f} {-CENTRO_Y:.1f})"
-        return (f'<rect width="{W}" height="{H}" fill="{self.fondo}"/>'
-                f'<g transform="{tr}">{self.contenido(t, ctx)}</g>{self.fijo(t, ctx)}')
+        fondo = "" if MASCARA else f'<rect width="{W}" height="{H}" fill="{self.fondo}"/>'
+        return fondo + f'<g transform="{tr}">{self.contenido(t, ctx)}</g>{self.fijo(t, ctx)}'
 
     def caja(self, x, y, w, h, texto, con_zoom=True):
         self.cajas.append((x, y, w, h, texto, con_zoom))
@@ -368,6 +564,9 @@ class Titular(Escena):
             self.sub = Bloque(d["subtitulo"], "sans", 44, 820 if izq else 860, interlinea=1.3,
                               alinear="izquierda" if izq else "centro", x0=102, max_lineas=3, px_min=34)
             alto += 56 + self.sub.alto
+        cd = d.get("clawd")
+        if cd and isinstance(cd, dict) and cd.get("posicion") == "bajo-titulo":
+            alto += 70 + alto_clawd(cd)          # titular y Clawd forman un grupo centrado
         top = CENTRO_Y - alto / 2 - 20
         self.tit.colocar_arriba(top)
         self.caja(*self.tit.caja(), d["titulo"])
@@ -375,6 +574,12 @@ class Titular(Escena):
             self.sub.colocar_arriba(self.tit.bottom + 56)
             self.caja(*self.sub.caja(), d["subtitulo"])
         self.ritmo = clamp(float(d.get("ritmo", 0.14)), 0.08, 0.3)
+
+    def entrada_clawd(self):
+        return self.tit.fin(self.t0, self.ritmo) - 0.1
+
+    def bajo_titulo(self):
+        return (self.sub or self.tit).bottom
 
     def contenido(self, t, ctx):
         s = self.tit.svg(t, self.t0, self.ritmo, self.tinta, ctx)
@@ -495,8 +700,19 @@ class Foto(Escena):
             self.pw = medir(self.pildora, "sans", 500, 34) + 64
             self.ph = 76
             self.px_ = (W - self.pw) / 2
-            self.py_ = ZONA_SUP + 60
-            self.caja(self.px_, self.py_, self.pw, self.ph, self.pildora, False)
+            self.py_ = ZONA_SUP + 90        # con aire bajo la franja que tapa Reels
+            # la píldora sube 10 px al entrar: la caja cuenta desde donde empieza
+            self.otros.append(("pildora", self.px_, self.py_ - 10, self.pw, self.ph + 10, self.pildora, False))
+
+    def posicion_clawd(self):
+        return "repisa" if self.pie else "abajo-derecha"
+
+    def repisa(self):
+        # parado sobre el pie de foto, a la derecha
+        return (MARGEN, W - MARGEN, self.pie.top - 36) if self.pie else None
+
+    def entrada_clawd(self):
+        return (self.pie.fin(self.t0, 0.14) if self.pie else self.t0) + 0.15
 
     def dibujar(self, t, ctx):
         z = 1 + 0.05 * max(t, 0) / 3.0
@@ -505,10 +721,10 @@ class Foto(Escena):
                           f'<stop offset="0" stop-color="{TINTA}" stop-opacity="0"/>'
                           f'<stop offset="0.45" stop-color="{TINTA}" stop-opacity="0.42"/>'
                           f'<stop offset="1" stop-color="{TINTA}" stop-opacity="0.7"/></linearGradient>')
-        s = (f'<rect width="{W}" height="{H}" fill="{TINTA}"/>'
-             f'<g transform="{tr}"><image width="{W}" height="{H}" preserveAspectRatio="xMidYMid slice" '
-             f'href="data:image/jpeg;base64,{self.b64}"/></g>')
-        if self.pie:
+        s = "" if MASCARA else (f'<rect width="{W}" height="{H}" fill="{TINTA}"/>'
+                                f'<g transform="{tr}"><image width="{W}" height="{H}" preserveAspectRatio="xMidYMid slice" '
+                                f'href="data:image/jpeg;base64,{self.b64}"/></g>')
+        if self.pie and not MASCARA:
             s += f'<rect y="{self.pie.top - 320:.0f}" width="{W}" height="{H - self.pie.top + 320:.0f}" fill="url(#velo)"/>'
             s += self.pie.svg(t, self.t0, 0.14, CREMA, ctx)
         if self.pildora:
@@ -540,17 +756,33 @@ class Notificaciones(Escena):
             h = 156 + (lineas.alto_linea * (lineas.n_lineas - 1) if lineas else 0)
             self.cards.append({"titulo": c["titulo"], "lineas": lineas, "hora": c.get("hora", "ahora"), "h": h})
         gap, sep = 28, 90
+        cd = d.get("clawd")
+        self.repisa_clawd = bool(cd) and (isinstance(cd, dict) and cd.get("posicion") == "repisa")
+        if self.repisa_clawd:
+            sep = max(sep, alto_clawd(cd) + 60)     # Clawd se para en el canto de la primera tarjeta
         total = sum(c["h"] for c in self.cards) + gap * (len(self.cards) - 1)
         alto = total + ((self.tit.alto + sep) if self.tit else 0)
+        if self.repisa_clawd and not self.tit:
+            alto += alto_clawd(cd) + 20
         y = max(ZONA_SUP + 40, CENTRO_Y - alto / 2)
         if self.tit:
             self.tit.colocar_arriba(y)
             self.caja(*self.tit.caja(), d["titulo"])
             y = self.tit.bottom + sep
+        if self.repisa_clawd and not self.tit:
+            y += alto_clawd(cd) + 20
         for c in self.cards:
             c["x"], c["y"], c["w"] = x, y, w
             self.caja(x, y, w, c["h"], c["titulo"])
             y += c["h"] + gap
+
+    def repisa(self):
+        c = self.cards[0]
+        return (c["x"], c["x"] + c["w"], c["y"])
+
+    def entrada_clawd(self):
+        ini = self.tit.fin(self.t0, 0.14) - 0.1 if self.tit else self.t0
+        return ini + 0.15 + 0.6         # cuando la primera tarjeta ya llegó
 
     def contenido(self, t, ctx):
         s = ""
@@ -687,14 +919,58 @@ class Cierre(Escena):
     def armar(self):
         d = self.d
         self.frase = Bloque(d["frase"], "serif", int(d.get("tamano", 100)), 880, max_lineas=3).colocar_centro(CENTRO_Y - 40)
+        cd = d.get("clawd")
+        if cd and (isinstance(cd, str) or cd.get("posicion", "bajo-titulo") == "bajo-titulo"):
+            # frase y Clawd forman un grupo centrado
+            self.frase.colocar_arriba(CENTRO_Y - 40 - (self.frase.alto + 70 + alto_clawd(cd)) / 2)
         self.caja(*self.frase.caja(), d["frase"])
         self.logo_w = 620
         self.logo_h = self.logo_w * 845.89 / 5603.38
         self.logo_y = CENTRO_Y - 40 - self.logo_h / 2
         self.legal = Bloque(d.get("legal", LEGAL), "sans", 27, 720, interlinea=1.35, max_lineas=3, px_min=24)
-        self.legal.colocar_abajo(ZONA_INF - 50)
+        self.life = None
+        if d.get("life"):
+            # Bloque LiFE: más chico que el logo del grupo, abajo justo sobre la zona que tapa Reels
+            # (regla de reels del 28/10), fijo: sin fundido, sin escala, sin transparencia.
+            ruta = ruta_life(d["life"], self.oscuro)
+            self.life = ruta
+            self.life_w = int(d.get("life_ancho", 360))
+            self.life_b64, self.life_h = life_b64(ruta, self.life_w)
+            esquina = d.get("life_posicion", "centro") == "esquina"
+            self.life_x = MARGEN if esquina else round((W - self.life_w) / 2)
+            self.life_y = round(ZONA_INF - 30 - self.life_h)
+            self.life_placa = bool(d.get("life_placa"))
+            pad = 22 if self.life_placa else 0
+            self.otros.append(("life", self.life_x - pad, self.life_y - pad, self.life_w + 2 * pad,
+                               self.life_h + 2 * pad, "bloque LiFE", False))
+            self.legal.colocar_abajo(self.life_y - pad - 34)
+        else:
+            self.legal.colocar_abajo(ZONA_INF - 50)
         self.caja(*self.legal.caja(), d.get("legal", LEGAL))
         self.t_b = max(2.0, (self.dur - 0.5) / 2)
+
+    def posicion_clawd(self):
+        return "bajo-titulo"
+
+    def bajo_titulo(self):
+        return self.frase.bottom
+
+    def entrada_clawd(self):
+        return self.frase.fin(self.t0, 0.14) + 0.1
+
+    def salida_clawd(self):
+        # Clawd se va con la frase: no comparte cuadro con el logo del grupo
+        return self.t_b - 0.3
+
+    def encima(self, t, ctx):
+        s = super().encima(t, ctx)
+        if self.life:
+            if self.life_placa:
+                s += (f'<rect x="{self.life_x - 22}" y="{self.life_y - 22}" width="{self.life_w + 44}" '
+                      f'height="{self.life_h + 44}" rx="18" fill="{CREMA}"/>')
+            s += (f'<image x="{self.life_x}" y="{self.life_y}" width="{self.life_w}" height="{self.life_h}" '
+                  f'href="data:image/png;base64,{self.life_b64}"/>')
+        return s
 
     def contenido(self, t, ctx):
         fade_final = 1 - clamp((t - (self.dur - 0.5)) / 0.5)
@@ -734,6 +1010,10 @@ class Reel:
         for i, d in enumerate(brief["escenas"]):
             if d.get("tipo") not in TIPOS:
                 raise SystemExit(f"Escena {i + 1}: tipo «{d.get('tipo')}» desconocido. Tipos: {', '.join(TIPOS)}.")
+            if d["tipo"] == "cierre":
+                for k in ("life", "life_ancho", "life_posicion", "life_placa"):
+                    if k in brief and k not in d:
+                        d = dict(d, **{k: brief[k]})
             e = TIPOS[d["tipo"]](d, fondo, 0.3 if i == 0 else 0.38)
             self.escenas.append(e)
             self.inicios.append(t)
@@ -757,14 +1037,14 @@ class Reel:
             p = EASE(local / TRANS)
             ta = a.dur + local
             if e.d.get("transicion", "empuje") == "fundido":
-                cuerpo = e.dibujar(local, ctx) + f'<g opacity="{1 - p:.3f}">{a.dibujar(ta, ctx)}</g>'
+                cuerpo = e.dibujar_todo(local, ctx) + f'<g opacity="{1 - p:.3f}">{a.dibujar_todo(ta, ctx)}</g>'
             else:
                 mb = 14 * math.sin(math.pi * p)
                 f = f' filter="url(#{ctx.blur(mb, True)})"' if mb >= 0.5 else ""
-                cuerpo = (f'<g transform="translate({-p * W:.1f} 0)"{f}>{a.dibujar(ta, ctx)}</g>'
-                          f'<g transform="translate({(1 - p) * W:.1f} 0)"{f}>{e.dibujar(local, ctx)}</g>')
+                cuerpo = (f'<g transform="translate({-p * W:.1f} 0)"{f}>{a.dibujar_todo(ta, ctx)}</g>'
+                          f'<g transform="translate({(1 - p) * W:.1f} 0)"{f}>{e.dibujar_todo(local, ctx)}</g>')
         else:
-            cuerpo = e.dibujar(local, ctx)
+            cuerpo = e.dibujar_todo(local, ctx)
         defs = "".join(ctx.defs.values())
         return (f'<svg xmlns="http://www.w3.org/2000/svg" width="{round(W * escala)}" height="{round(H * escala)}" '
                 f'viewBox="0 0 {W} {H}"><defs>{defs}</defs>{cuerpo}</svg>')
@@ -781,6 +1061,35 @@ class Reel:
                     w, h = w * zmax, h * zmax
                 out.append((e.tipo, x, y, w, h, txt))
         return out
+
+
+def elementos(reel):
+    """Todo lo que se dibuja encima del fondo, con su caja final: (escena, clase, x, y, w, h, etiqueta).
+
+    clase: texto, pildora, clawd o life. Las cajas con zoom ya traen el zoom máximo de la escena.
+    """
+    out = []
+    for i, e in enumerate(reel.escenas):
+        zmax = e.zoom(e.dur + TRANS)
+        for x, y, w, h, txt, con_zoom in e.cajas:
+            if con_zoom:
+                x = W / 2 + (x - W / 2) * zmax
+                y = CENTRO_Y + (y - CENTRO_Y) * zmax
+                w, h = w * zmax, h * zmax
+            out.append((i, "texto", x, y, w, h, txt))
+        for clase, x, y, w, h, etq, con_zoom in e.otros:
+            out.append((i, clase, x, y, w, h, etq))
+    return out
+
+
+def mascara(reel, t, escala=0.5):
+    """Cuadro sin fondo ni fotos (RGBA): solo lo que va encima. Sirve para medir zonas seguras en píxeles."""
+    global MASCARA
+    antes, MASCARA = MASCARA, True
+    try:
+        return png(reel.svg(t, escala))
+    finally:
+        MASCARA = antes
 
 
 def png(svg):
@@ -884,8 +1193,11 @@ def main():
     ap.add_argument("--fotograma", type=float, metavar="SEG", help="exporta solo el cuadro de ese segundo como PNG")
     ap.add_argument("--sin-cuadros", action="store_true", help="no guardar la hoja de cuadros")
     ap.add_argument("--crf", type=int, default=22, help="calidad H.264 (más alto = archivo más chico); 20–26")
+    ap.add_argument("--life", metavar="PNG", help="ruta al bloque LiFE (versión negra); gana sobre el campo «life» del brief")
     a = ap.parse_args()
     brief = json.load(open(a.brief, encoding="utf-8"))
+    if a.life:
+        brief["life"] = a.life
     if a.fotograma is not None:
         r = Reel(brief)
         with open(a.salida, "wb") as fh:

@@ -1,0 +1,36 @@
+{
+ "carrusel": true,
+ "fondo": "greige",
+ "laminas": [
+  {
+   "tipo": "portada",
+   "animar": true,
+   "titulo": "Tu primer **Claude Code** en una tarde",
+   "foto": "assets/videos-prueba/terminal.mp4",
+   "foco": "xMinYMid",
+   "prompt": "Resume las notas del taller en tres puntos"
+  },
+  {
+   "tipo": "paso",
+   "animar": true,
+   "foto": "assets/videos-prueba/campus.mp4",
+   "pildora": "Jueves a las 17:00",
+   "titulo": "Trae tu laptop y una **tarea** que repites",
+   "notificacion": [
+    "Taller de Claude Code",
+    "Aula 4, edificio de Biblioteca"
+   ],
+   "hora": "ahora"
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Nos vemos el **jueves**",
+   "enlace": "claudetec.mx/talleres",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey.",
+   "clawd": {
+    "pose": "base",
+    "posicion": "esquina-inf-der"
+   }
+  }
+ ]
+}

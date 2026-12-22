@@ -1,0 +1,23 @@
+{
+ "tipo": "resultado",
+ "fondo": "arcilla",
+ "titulo": "Planear con Claude recortó el **tiempo** de los reportes",
+ "texto": "Horas por reporte de laboratorio, promedio de 40 miembros. Datos de ejemplo.",
+ "opciones": [
+  {
+   "nombre": "Con un plan de Claude antes de escribir",
+   "valor": 4,
+   "de": 10,
+   "propia": true,
+   "nota": "horas por reporte"
+  },
+  {
+   "nombre": "Directo a escribir, sin plan",
+   "valor": 7,
+   "de": 10,
+   "propia": false,
+   "nota": "horas por reporte"
+  }
+ ],
+ "fuente": "Datos de ejemplo. Encuesta interna inventada para ilustrar."
+}

@@ -1,0 +1,23 @@
+{
+  "nombre": "Ganadores del reto de diciembre",
+  "notas": "Contenido inventado para probar el motor: el reto, los nombres de equipo, los proyectos, las 48 horas y la fecha de premiación son de ejemplo. Clawd con confeti porque es un anuncio de ganadores.",
+  "fondo": "marfil",
+  "escenas": [
+    {"tipo": "titular", "duracion": 4.0,
+     "titulo": "Ya hay **ganadores** del reto de diciembre",
+     "subtitulo": "Tres equipos, 48 horas y una idea cada uno.",
+     "clawd": {"pose": "confeti", "posicion": "bajo-titulo", "ancho": 0.22}},
+    {"tipo": "notificaciones", "duracion": 3.8,
+     "titulo": "El **podio**",
+     "tarjetas": [
+       {"titulo": "Equipo Norte", "texto": "Un asistente para apartar laboratorios.", "hora": "1.º"},
+       {"titulo": "Equipo Cerro", "texto": "Resúmenes de clase con sus fuentes.", "hora": "2.º"},
+       {"titulo": "Equipo Silla", "texto": "Un tutor de cálculo que va paso a paso.", "hora": "3.º"}
+     ]},
+    {"tipo": "foto", "duracion": 3.0,
+     "foto": "claudetec-posts/assets/fotos/libres/09-grupo-celebrando-luz-calida.jpg", "foco_x": 0.5,
+     "texto": "Gracias a quienes se quedaron hasta el **final**",
+     "pildora": "Premiación: viernes 18 dic, 17:00"},
+    {"tipo": "cierre", "duracion": 4.2, "frase": "Los proyectos completos, en la **bio**"}
+  ]
+}

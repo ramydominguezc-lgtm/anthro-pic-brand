@@ -1,0 +1,21 @@
+{
+  "nombre": "Resumen del semestre en datos",
+  "notas": "Pieza de datos: sin Clawd. Todas las cifras son de ejemplo y el copy lo dice; reemplazarlas por las reales antes de publicar.",
+  "fondo": "greige",
+  "escenas": [
+    {"tipo": "titular", "duracion": 3.0,
+     "titulo": "Así nos fue este **semestre**",
+     "subtitulo": "Cifras de ejemplo, de agosto a diciembre."},
+    {"tipo": "trazo", "duracion": 3.0, "forma": "lazo",
+     "titulo": "12 talleres y un **hackathon**",
+     "subtitulo": "Uno cada semana, sin contar exámenes."},
+    {"tipo": "notificaciones", "duracion": 4.0,
+     "titulo": "En **números**",
+     "tarjetas": [
+       {"titulo": "Registros", "texto": "Más de 600 en los talleres.", "hora": "ejemplo"},
+       {"titulo": "Proyectos", "texto": "34 equipos entregaron algo que funciona.", "hora": "ejemplo"},
+       {"titulo": "Staff", "texto": "25 personas organizando cada semana.", "hora": "ejemplo"}
+     ]},
+    {"tipo": "cierre", "duracion": 4.5, "frase": "Gracias por este **semestre**"}
+  ]
+}

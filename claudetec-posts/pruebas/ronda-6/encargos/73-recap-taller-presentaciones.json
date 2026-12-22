@@ -1,0 +1,81 @@
+{
+ "carrusel": true,
+ "fondo": "marfil",
+ "foto_fondo": "assets/fotos/libres/09-grupo-celebrando-luz-calida.jpg",
+ "laminas": [
+  {
+   "tipo": "collage",
+   "titulo": "Así se vivió el taller de **presentaciones**",
+   "texto": "Una tarde armando diapositivas con Claude, de la idea a la versión final.",
+   "medios": [
+    "assets/fotos/libres/01-estudiantes-laptops-mesa.jpg",
+    "assets/fotos/libres/03-post-its-plumon.jpg",
+    "assets/videos-prueba/sala.mp4",
+    "assets/fotos/libres/05-laptop-cafe-escritorio.jpg"
+   ],
+   "disposicion": "mosaico",
+   "focos": [
+    "xMidYMid",
+    "xMidYMid",
+    "xMidYMax",
+    "xMidYMid"
+   ],
+   "logo": true
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Lo que salió del **taller**",
+   "carpeta": "Taller de noviembre",
+   "anchos": [
+    0.65,
+    0.35
+   ],
+   "resaltar_columna": 1,
+   "filas": [
+    [
+     "Qué",
+     "Cuántos"
+    ],
+    [
+     "Asistentes",
+     "40"
+    ],
+    [
+     "Presentaciones terminadas",
+     "31"
+    ],
+    [
+     "Mentores en sala",
+     "6"
+    ]
+   ],
+   "fuente": "Datos de ejemplo. Registro del taller de noviembre."
+  },
+  {
+   "tipo": "resultado",
+   "titulo": "La mayoría se fue con su **presentación** lista",
+   "texto": "Presentaciones terminadas por cada 40 asistentes. Datos de ejemplo.",
+   "opciones": [
+    {
+     "nombre": "Terminaron en el taller",
+     "valor": 31,
+     "de": 40,
+     "propia": true
+    },
+    {
+     "nombre": "La terminaron en casa",
+     "valor": 6,
+     "de": 40,
+     "propia": false
+    }
+   ],
+   "fuente": "Datos de ejemplo. Encuesta de salida del taller."
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Nos vemos en el próximo taller",
+   "enlace": "claudetec.mx/talleres",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

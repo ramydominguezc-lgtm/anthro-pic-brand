@@ -1,0 +1,23 @@
+{
+  "nombre": "Convocatoria a voluntariado para la feria de proyectos",
+  "notas": "Contenido inventado: la feria, los puestos, la duración y la fecha límite son de ejemplo. Clawd con bandera parado en la primera tarjeta, como en la tarjeta de hackathon de Claude.",
+  "fondo": "crema",
+  "escenas": [
+    {"tipo": "titular", "duracion": 3.0, "alineacion": "izquierda",
+     "titulo": "Se buscan **voluntarios** para la feria de proyectos",
+     "subtitulo": "Un sábado por la mañana, sin experiencia previa."},
+    {"tipo": "notificaciones", "duracion": 4.2,
+     "titulo": "Elige dónde **ayudar**",
+     "clawd": {"pose": "bandera", "posicion": "repisa", "ancho": 0.2},
+     "tarjetas": [
+       {"titulo": "Registro", "texto": "Recibe a los equipos y entrega gafetes.", "hora": ""},
+       {"titulo": "Mesas de demo", "texto": "Ayuda a montar pantallas y cables.", "hora": ""},
+       {"titulo": "Tiempos", "texto": "Lleva el reloj de cada presentación.", "hora": ""}
+     ]},
+    {"tipo": "foto", "duracion": 3.0,
+     "foto": "claudetec-posts/assets/fotos/libres/07-hackathon-sala-equipos-laptops.jpg", "foco_x": 0.55,
+     "texto": "Conoce lo que construyen otros **equipos**",
+     "pildora": "Registro abierto hasta el 9 de enero"},
+    {"tipo": "cierre", "duracion": 4.4, "frase": "Apúntate con el enlace de la **bio**"}
+  ]
+}

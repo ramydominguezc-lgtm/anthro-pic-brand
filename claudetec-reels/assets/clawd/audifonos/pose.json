@@ -1,0 +1,17 @@
+{
+  "pose": "audifonos",
+  "ancho": 504,
+  "alto": 441,
+  "celda": 21,
+  "cuerpo": [
+    0,
+    5,
+    24,
+    16
+  ],
+  "fps": 0,
+  "cuadros": 0,
+  "bucle": false,
+  "fuente": "anthro-pic-brand/assets/clawd/clawd-headphones.svg",
+  "nota": "Otro dibujo (el de la skill de marca): no mezclar con las demás en una misma pieza."
+}

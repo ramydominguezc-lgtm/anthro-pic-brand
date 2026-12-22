@@ -1,0 +1,31 @@
+{
+ "nombre": "Pasos · nodos",
+ "fondo": "greige",
+ "notas": "Prueba de estilo de lista con el contenido de los pasos del ejemplo 19. Muestras inventadas.",
+ "escenas": [
+  {
+   "tipo": "pasos",
+   "estilo": "nodos",
+   "duracion": 14.0,
+   "titulo": "Un experimento",
+   "pasos": [
+    {
+     "titulo": "Haz una **pregunta** que se pueda medir",
+     "texto": "No si la música sirve, sino cuánto cambia tu calificación."
+    },
+    {
+     "titulo": "Cambia **una** sola cosa",
+     "texto": "Si cambias dos a la vez, no sabrás cuál funcionó."
+    },
+    {
+     "titulo": "Ten un grupo de **control**",
+     "texto": "Gente parecida, sin el cambio, para comparar."
+    },
+    {
+     "titulo": "Decide **antes** qué vas a medir",
+     "texto": "Así no eliges el resultado que te conviene."
+    }
+   ]
+  }
+ ]
+}

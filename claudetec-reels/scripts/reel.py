@@ -2712,7 +2712,7 @@ class Hallazgos(Escena):
         d = self.d
         self.estilo = d.get("estilo", "indice")
         if self.estilo not in ("indice", "entradilla"):
-            raise SystemExit(f"Escena hallazgos: estilo «{self.estilo}» desconocido (indice o entradilla).")
+            raise SystemExit(f"Escena hallazgos: estilo «{self.estilo}» desconocido (indice, entradilla o tarjetas).")
         self.tit = (Bloque(d["titulo"], "serif", int(d.get("tamano", 84)), 880, alinear="izquierda", x0=MARGEN,
                            max_lineas=3) if d.get("titulo") else None)
         self.fte = (Bloque(d["fuente"], "mono", 23, W - 2 * MARGEN, interlinea=1.35, alinear="izquierda", x0=MARGEN,
@@ -2836,9 +2836,773 @@ class Hallazgos(Escena):
         return s
 
 
+# ---------------------------------------------------------------- listas con capas (pasos y hallazgos con «estilo»)
+# Estilos nuevos de `pasos` (demo, nodos, diagonal, tareas) y de `hallazgos` (tarjetas). Salen de la investigación
+# «tanda 2» y serios §2.4: tarjetas de UI flotantes con sombra, cursor, trazos a mano y «atenuada + foco» (lo base
+# apagado en gris, lo relevante blanco y levantado). El estilo «pantalla» (clase Pasos) sigue siendo el de por defecto.
+
+def tarjeta_svg(x, y, w, h, ctx, fill=BLANCO, rx=40, sombra=0.10, dy_sombra=16, borde=None, opacidad=1.0, extra=""):
+    """Tarjeta redondeada con sombra suave (la sombra se apaga con `sombra`=0)."""
+    s = ""
+    if sombra > 0.002:
+        s += (f'<rect x="{x + 10:.1f}" y="{y + dy_sombra:.1f}" width="{max(0, w - 20):.1f}" height="{h:.1f}" rx="{rx}" '
+              f'fill="{TINTA}" opacity="{sombra * opacidad:.3f}" filter="url(#{ctx.sombra()})"/>')
+    b = f' stroke="{borde}" stroke-width="2"' if borde else ""
+    s += (f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" fill="{fill}"{b} '
+          f'opacity="{opacidad:.3f}"{extra}/>')
+    return s
+
+
+def cursor_flecha(x, y, op=1.0, escala=3.3, presion=0.0):
+    """Puntero de flecha dibujado (punta en x, y): tinta con borde blanco. `presion` 0–1 lo achica un poco (clic)."""
+    pts = [(0, 0), (0, 17), (4.2, 13.2), (7, 19.6), (9.6, 18.5), (6.9, 12.3), (12.4, 12.3)]
+    k = escala * (1 - 0.12 * presion)
+    d = "M" + " L".join(f"{x + px * k:.1f} {y + py * k:.1f}" for px, py in pts) + " Z"
+    return (f'<path d="{d}" fill="{TINTA}" stroke="{BLANCO}" stroke-width="2.6" stroke-linejoin="round" '
+            f'opacity="{op:.3f}"/>')
+
+
+def lineas_bloque(b):
+    """Texto de cada línea de un Bloque, con la x de su primera palabra."""
+    out = []
+    for li in range(b.n_lineas):
+        pal = [p for p in b.palabras if p[3] == li]
+        out.append((" ".join(p[0] for p in pal), pal[0][2], b.base(li)))
+    return out
+
+
+def escribir_svg(b, n, color, fam, peso, cursor=True, t=0.0, terminado=False, op=1.0, dy=0.0):
+    """Los primeros `n` caracteres de un Bloque, con cursor de barra al final (sólido al escribir, parpadeo al acabar)."""
+    s, quedan, cx, cy = "", n, None, None
+    for txt, x, base in lineas_bloque(b):
+        if quedan <= 0 and cx is not None:
+            break
+        parte = txt[:max(0, quedan)]
+        if parte:
+            s += texto_svg(x, base + dy, parte, fam, peso, b.px, color, op)
+        cx, cy = x + medir(parte, fam, peso, b.px), base + dy
+        quedan -= len(txt) + 1
+    if cursor and cx is not None and (not terminado or (t % 1.0) < 0.5):
+        s += (f'<rect x="{cx + 4:.1f}" y="{cy - b.px * 0.82:.1f}" width="3.5" height="{b.px * 1.02:.1f}" '
+              f'fill="{color}" opacity="{op:.3f}"/>')
+    return s
+
+
+def subrayado_svg(b, p, color, grosor=6, dy=0.0, semilla=0):
+    """Trazo a mano bajo las palabras en negrita de la primera línea que las tenga (se dibuja con p 0–1)."""
+    neg = [w for w in b.palabras if w[1]]
+    if not neg or p <= 0:
+        return ""
+    li = neg[0][3]
+    ws = [w for w in neg if w[3] == li]
+    x1, x2 = ws[0][2] - 6, ws[-1][2] + ws[-1][4] + 8
+    y = b.base(li) + b.px * 0.16 + dy
+    pts = [(x1, y + 4), (x1 + (x2 - x1) * 0.35, y - 1), (x1 + (x2 - x1) * 0.7, y + 3), (x2, y - 3)]
+    P = Trazo._catmull(pts, 12)
+    d = "M" + " L".join(f"{a:.1f} {c:.1f}" for a, c in P)
+    largo = sum(math.dist(P[i], P[i + 1]) for i in range(len(P) - 1))
+    return trazo_parcial(d, largo, p, color, grosor)
+
+
+class _ListaCapas(Escena):
+    """Base de los estilos con capas de `pasos`: cabecera fija (etiqueta sans, contador mono «02 / 04» y filete que
+    se llena), tiempos por paso y el registro para la revisión (n, S, ts)."""
+    zoom_total = 0.02
+    CABECERA = True
+    FINAL = 0.0          # segundos al final para el resumen
+
+    def duracion_def(self, d):
+        return 0.4 + 3.6 * len(d["pasos"][:6]) + self.FINAL
+
+    def armar(self):
+        d = self.d
+        self.items = d["pasos"][:6]
+        self.n = len(self.items)
+        if self.n < 2:
+            raise SystemExit("Escena pasos: hacen falta al menos 2 pasos.")
+        self.etq = d.get("titulo", "")
+        self.y_etq = ZONA_SUP + 84
+        self.y_filete = ZONA_SUP + 122
+        if self.CABECERA:
+            self.caja(MARGEN, ZONA_SUP + 50, W - 2 * MARGEN, 80, self.etq or "cabecera de pasos", False)
+        self.c_regla = mezcla(self.tinta, self.fondo, 0.2)
+        self.c_atenuado = mezcla(BLANCO, self.fondo, 0.42)
+        self.inicio_pasos()
+        self.armar_estilo()
+
+    def inicio_pasos(self, ini=None):
+        ini = self.t0 if ini is None else ini
+        self.S = (self.dur - ini - self.FINAL) / self.n
+        self.ts = [ini + i * self.S for i in range(self.n)]
+        self.t_final = self.dur - self.FINAL
+
+    def armar_estilo(self):
+        pass
+
+    def actual(self, t):
+        return max(i for i in range(self.n) if t >= self.ts[i]) if t >= self.ts[0] else 0
+
+    def momentos(self):
+        return [(self.ts[0] + 0.6, 1)] + [(ti + self.S * 0.8, 0) for ti in self.ts]
+
+    def fijo(self, t, ctx):
+        if not self.CABECERA:
+            return ""
+        op = prog(t, self.t0, 0.5)
+        s = f'<g opacity="{op:.3f}">'
+        if self.etq:
+            s += texto_svg(MARGEN, self.y_etq, self.etq, "sans", 500, 34, self.tinta)
+        for j in range(self.n):
+            a = prog(t, self.ts[j] - 0.05, 0.35) if j > 0 else 1.0
+            b = prog(t, self.ts[j + 1] - 0.05, 0.35) if j + 1 < self.n else 0.0
+            vis = a * (1 - b)
+            if vis > 0.001:
+                dy = 12 * (1 - a) - 12 * b
+                s += texto_svg(W - MARGEN, self.y_etq + dy, f"{j + 1:02d} / {self.n:02d}", "mono", 400, 32,
+                               self.muted, vis, "end")
+        x1, x2 = MARGEN, W - MARGEN
+        s += f'<line x1="{x1}" y1="{self.y_filete}" x2="{x2}" y2="{self.y_filete}" stroke="{self.c_regla}" stroke-width="2"/>'
+        lleno = 0.0
+        for j in range(self.n):
+            lleno += prog(t, self.ts[j] + (0.1 if j else 0.3), 0.7)
+        if lleno > 0.001:
+            s += (f'<line x1="{x1}" y1="{self.y_filete}" x2="{x1 + (x2 - x1) * lleno / self.n:.1f}" y2="{self.y_filete}" '
+                  f'stroke="{self.tinta}" stroke-width="2.5"/>')
+        return s + "</g>"
+
+
+class PasosDemo(_ListaCapas):
+    """Una idea por pantalla con la muestra de la acción: titular serif con un trazo a mano bajo la palabra clave y,
+    debajo, una tarjeta blanca flotante (con dos hojas atenuadas detrás) donde se escribe solo el ejemplo: una pregunta
+    con su etiqueta o una caja de prompt estilo Claude con botón de enviar. Abajo, la línea sans del paso."""
+    zoom_total = 0.0
+    EMPUJE = 0.45
+    CW = W - 2 * MARGEN
+
+    def armar_estilo(self):
+        d = self.d
+        arriba, abajo = self.y_filete + 70, ZONA_INF - 40
+        self.ps = []
+        for it in self.items:
+            tit = Bloque(it["titulo"], "serif", int(d.get("tamano", 90)), 880, alinear="izquierda", x0=MARGEN,
+                         max_lineas=3, px_min=60)
+            txt = (Bloque(it["texto"], "sans", 42, 860, interlinea=1.35, alinear="izquierda", x0=MARGEN + 2,
+                          max_lineas=3, px_min=32) if it.get("texto") else None)
+            m = it.get("muestra")
+            card = None
+            if m:
+                prompt = m.get("tipo") == "prompt"
+                px = 48 if prompt else 54
+                cuerpo = Bloque(m["texto"], "sans", px, self.CW - 112, interlinea=1.32, alinear="izquierda",
+                                x0=MARGEN + 56, max_lineas=4, px_min=34)
+                if prompt:
+                    h = 56 + cuerpo.alto + 40 + 72 + 36
+                else:
+                    h = 56 + 44 + 30 + cuerpo.alto + 60
+                card = {"prompt": prompt, "etq": m.get("etiqueta", ""), "cuerpo": cuerpo, "h": h,
+                        "chars": sum(len(l[0]) + 1 for l in lineas_bloque(cuerpo))}
+            alto = tit.alto + ((70 + card["h"] + 72) if card else 0) + ((48 + txt.alto) if txt else 0)
+            top = max(arriba, (arriba + abajo) / 2 - alto / 2 - 10)
+            if top + alto > abajo + 1:
+                raise SystemExit(f"Escena pasos (demo): «{it['titulo']}» no cabe; acorta el título o la muestra.")
+            tit.colocar_arriba(top)
+            self.caja(*tit.caja(), it["titulo"], False)
+            y = tit.bottom
+            if card:
+                card["y"] = y + 70
+                self.otros.append(("tarjeta", MARGEN, card["y"], self.CW, card["h"] + 72, "muestra", False))
+                if card["prompt"]:
+                    card["cuerpo"].colocar_arriba(card["y"] + 56)
+                else:
+                    card["y_etq"] = card["y"] + 56 + 30
+                    card["cuerpo"].colocar_arriba(card["y"] + 56 + 44 + 30)
+                self.caja(*card["cuerpo"].caja(), m["texto"], False)
+                y = card["y"] + card["h"] + 72
+            if txt:
+                txt.colocar_arriba(y + 48)
+                self.caja(*txt.caja(), it["texto"], False)
+            self.ps.append((tit, card, txt))
+
+    def muestra(self, card, t, ti, ctx):
+        p = prog(t, ti + 0.45, 0.6)
+        if p <= 0.001:
+            return ""
+        x, w, h = MARGEN, self.CW, card["h"]
+        dy = 50 * (1 - p)
+        y = card["y"] + dy
+        s = ""
+        # dos hojas atenuadas detrás: la muestra es la de arriba de un montón
+        for k, (ins, baja, a) in enumerate(((64, 68, 0.28), (32, 34, 0.6))):
+            q = prog(t, ti + 0.55 + 0.08 * (1 - k), 0.6)
+            s += tarjeta_svg(x + ins, y + baja * q, w - 2 * ins, h, ctx, mezcla(BLANCO, self.fondo, a), rx=40,
+                             sombra=0.0, opacidad=p)
+        s += tarjeta_svg(x, y, w, h, ctx, BLANCO, rx=40, sombra=0.12, dy_sombra=22, opacidad=p,
+                         borde=LINEA if card["prompt"] else None)
+        cuerpo = card["cuerpo"]
+        t_esc = ti + 0.95
+        dur_esc = min(1.6, card["chars"] * 0.032)
+        n = int(card["chars"] * clamp((t - t_esc) / dur_esc)) if t >= t_esc else 0
+        terminado = t >= t_esc + dur_esc
+        if card["prompt"]:
+            if n == 0:
+                s += texto_svg(x + 56, cuerpo.base(0) + dy, "Escribe a Claude", "sans", 400, cuerpo.px,
+                               mezcla(MUTED, BLANCO, 0.55), p)
+            s += escribir_svg(cuerpo, n, TINTA, "sans", 400, True, t, terminado, p, dy)
+            yb = y + h - 36 - 72
+            # fila inferior: «+», el modelo y el botón cuadrado de enviar
+            s += (f'<circle cx="{x + 56 + 30:.1f}" cy="{yb + 36:.1f}" r="30" fill="none" stroke="{LINEA}" '
+                  f'stroke-width="2.5" opacity="{p:.3f}"/>'
+                  f'<path d="M{x + 86:.1f} {yb + 22:.1f} V{yb + 50:.1f} M{x + 72:.1f} {yb + 36:.1f} H{x + 100:.1f}" '
+                  f'stroke="{MUTED}" stroke-width="3" stroke-linecap="round" opacity="{p:.3f}"/>')
+            bx = x + w - 56 - 72
+            s += texto_svg(bx - 28, yb + 46, "Claude", "sans", 500, 30, MUTED, p, "end")
+            pulsa = prog(t, t_esc + dur_esc + 0.35, 0.15) * (1 - prog(t, t_esc + dur_esc + 0.5, 0.3))
+            k = 1 - 0.1 * pulsa
+            cx, cy = bx + 36, yb + 36
+            col = mezcla(NARANJA, TINTA, 1 - 0.25 * pulsa)
+            s += (f'<g transform="translate({cx:.1f} {cy:.1f}) scale({k:.3f})" opacity="{p:.3f}">'
+                  f'<rect x="-36" y="-36" width="72" height="72" rx="16" fill="{col}"/>'
+                  f'<path d="M0 15 V-15 M-12 -3 L0 -15 L12 -3" fill="none" stroke="{BLANCO}" stroke-width="4.5" '
+                  f'stroke-linecap="round" stroke-linejoin="round"/></g>')
+        else:
+            q = prog(t, ti + 0.7, 0.4)
+            ye = card["y_etq"] + dy
+            s += (f'<circle cx="{x + 56 + 9:.1f}" cy="{ye - 10:.1f}" r="9" fill="none" stroke="{MUTED}" '
+                  f'stroke-width="3" opacity="{p * q:.3f}"/>')
+            s += texto_svg(x + 56 + 32, ye, card["etq"], "sans", 600, 32, MUTED, p * q)
+            s += escribir_svg(cuerpo, n, TINTA, "sans", 400, True, t, terminado, p, dy)
+        return s
+
+    def paso(self, i, t, ctx):
+        tit, card, txt = self.ps[i]
+        ti = self.ts[i]
+        ini = ti + (0.2 if i == 0 else 0.3)
+        s = tit.svg(t, ini, 0.1, self.tinta, ctx)
+        fin = tit.fin(ini, 0.1)
+        s += subrayado_svg(tit, prog(t, fin - 0.1, 0.7, SUAVE), self.acento, 6)
+        if card:
+            s += self.muestra(card, t, ti, ctx)
+        if txt:
+            s += txt.svg(t, max(fin, ti + 1.25), 0.04, self.muted, ctx, dur=0.4, desenfoque=4, subir=8)
+        return s
+
+    def contenido(self, t, ctx):
+        k = self.actual(t)
+        if k > 0 and t < self.ts[k] + self.EMPUJE:
+            p = EASE((t - self.ts[k]) / self.EMPUJE)
+            mb = 12 * math.sin(math.pi * p)
+            f = f' filter="url(#{ctx.blur(mb, True)})"' if mb >= 0.5 else ""
+            return (f'<g transform="translate({-p * W:.1f} 0)"{f}>{self.paso(k - 1, t, ctx)}</g>'
+                    f'<g transform="translate({(1 - p) * W:.1f} 0)"{f}>{self.paso(k, t, ctx)}</g>')
+        return self.paso(k, t, ctx)
+
+
+class PasosNodos(_ListaCapas):
+    """Diagrama de nodos: cada paso es una tarjeta-nodo con su chip mono «01», en columna y alternando a izquierda y
+    derecha, unidos por flechas a mano que se dibujan. El nodo actual va blanco, levantado y abierto con su texto; los
+    anteriores se atenúan y su chip pasa a palomita; los que faltan se ven punteados. Al final, todo como resumen."""
+    FINAL = 1.3
+    NW = 830
+    GAP = 88
+
+    def armar_estilo(self):
+        d = self.d
+        self.arriba, self.abajo = self.y_filete + 60, ZONA_INF - 40
+        self.nodos = []
+        for i, it in enumerate(self.items):
+            x = MARGEN if i % 2 == 0 else W - MARGEN - self.NW
+            tit = Bloque(it["titulo"], "serif", int(d.get("tamano_item", 52)), self.NW - 180, alinear="izquierda",
+                         x0=x + 138, max_lineas=2, px_min=38).colocar_arriba(0)
+            txt = (Bloque(it["texto"], "sans", 36, self.NW - 180, interlinea=1.32, alinear="izquierda", x0=x + 140,
+                          max_lineas=3, px_min=28).colocar_arriba(0) if it.get("texto") else None)
+            hc = 50 + tit.alto + 44
+            he = hc + ((18 + txt.alto) if txt else 0)
+            self.nodos.append({"x": x, "tit": tit, "txt": txt, "hc": max(hc, 136), "he": max(he, 136)})
+        total = sum(nd["hc"] for nd in self.nodos) + max(nd["he"] - nd["hc"] for nd in self.nodos) + self.GAP * (self.n - 1)
+        if total > self.abajo - self.arriba:
+            raise SystemExit("Escena pasos (nodos): los nodos no caben; usa menos pasos o textos más cortos.")
+        # caja de la columna (lo más alto que llega a ocupar)
+        top = (self.arriba + self.abajo) / 2 - total / 2
+        self.caja(MARGEN, top - 10, W - 2 * MARGEN, total + 20, "columna de nodos")
+        self.inicio_pasos(self.t0 + 0.4)
+
+    def momentos(self):
+        return [(self.ts[0] + 0.6, 1)] + [(ti + self.S * 0.8, 0) for ti in self.ts] + [(self.dur - 0.3, 0)]
+
+    def estado(self, i, t):
+        ti = self.ts[i]
+        sig = self.ts[i + 1] if i + 1 < self.n else self.t_final
+        ap = prog(t, ti, 0.6)
+        ex = prog(t, ti + 0.1, 0.55) * (1 - prog(t, sig, 0.5))
+        fin = prog(t, self.t_final, 0.6)
+        at = prog(t, sig, 0.5) * (1 - fin) if i + 1 < self.n else 0.0
+        hecho = prog(t, sig - 0.05, 0.45, SUAVE)
+        return ap, ex, at, hecho
+
+    def contenido(self, t, ctx):
+        est = [self.estado(i, t) for i in range(self.n)]
+        hs = [nd["hc"] + (nd["he"] - nd["hc"]) * e[1] for nd, e in zip(self.nodos, est)]
+        total = sum(hs) + self.GAP * (self.n - 1)
+        y = (self.arriba + self.abajo) / 2 - total / 2
+        ys = []
+        for h in hs:
+            ys.append(y)
+            y += h + self.GAP
+        s = ""
+        c_flecha = mezcla(self.tinta, self.fondo, 0.55)
+        aparece = prog(t, self.t0, 0.5)
+        # nodos que faltan: contorno punteado tenue (se sabe cuánto queda)
+        for i, nd in enumerate(self.nodos):
+            ap = est[i][0]
+            if ap < 0.999:
+                op = 0.55 * aparece * (1 - ap)
+                s += (f'<rect x="{nd["x"]:.1f}" y="{ys[i]:.1f}" width="{self.NW}" height="{hs[i]:.1f}" rx="36" '
+                      f'fill="none" stroke="{c_flecha}" stroke-width="2.5" stroke-dasharray="10 12" opacity="{op:.3f}"/>')
+                s += texto_svg(nd["x"] + 52, ys[i] + hs[i] / 2 + 11, f"{i + 1:02d}", "mono", 400, 30, c_flecha, op)
+        # flechas a mano entre chips
+        for i in range(self.n - 1):
+            p = prog(t, self.ts[i + 1] - 0.55, 0.6, SUAVE)
+            a, b = self.nodos[i], self.nodos[i + 1]
+            sx, sy = a["x"] + 72, ys[i] + hs[i] + 12
+            ex_, ey = b["x"] + 72, ys[i + 1] - 14
+            dy = ey - sy
+            sgn = 1 if b["x"] > a["x"] else -1
+            pts = [(sx, sy), (sx + sgn * 6, sy + dy * 0.35), (ex_ - sgn * 10, sy + dy * 0.62), (ex_, ey)]
+            P = Trazo._catmull(pts, 10)
+            dd = "M" + " L".join(f"{u:.1f} {v:.1f}" for u, v in P)
+            largo = sum(math.dist(P[k], P[k + 1]) for k in range(len(P) - 1))
+            if p > 0:
+                s += trazo_parcial(dd, largo, p, c_flecha, 4)
+            q = prog(t, self.ts[i + 1] - 0.05, 0.25)
+            if q > 0:
+                ux, uy = P[-1][0] - P[-3][0], P[-1][1] - P[-3][1]
+                L = math.hypot(ux, uy) or 1
+                ux, uy = ux / L, uy / L
+                for ang in (0.55, -0.55):
+                    c, si = math.cos(ang), math.sin(ang)
+                    hx = ex_ - 18 * (ux * c - uy * si)
+                    hy = ey - 18 * (ux * si + uy * c)
+                    s += (f'<line x1="{ex_:.1f}" y1="{ey:.1f}" x2="{hx:.1f}" y2="{hy:.1f}" stroke="{c_flecha}" '
+                          f'stroke-width="4" stroke-linecap="round" opacity="{q:.3f}"/>')
+        # nodos
+        for i, nd in enumerate(self.nodos):
+            ap, ex, at, hecho = est[i]
+            if ap <= 0.001:
+                continue
+            x, y, h = nd["x"], ys[i], hs[i]
+            lev = ex
+            dx = (-30 if i % 2 == 0 else 30) * (1 - ap)
+            y_l = y - 8 * lev + 30 * (1 - ap)
+            fill = mezcla(BLANCO, self.fondo, 1 - 0.58 * at)
+            g = [f'<g opacity="{ap:.3f}" transform="translate({dx:.1f} 0)">',
+                 tarjeta_svg(x, y_l, self.NW, h, ctx, fill, rx=36, sombra=0.04 + 0.11 * lev - 0.04 * at,
+                             dy_sombra=12 + 10 * lev)]
+            # chip mono: tinta mientras es el actual, palomita cuando quedó hecho
+            cx, cy = x + 72, y_l + 50 + nd["tit"].px * 0.45
+            if hecho < 0.5 or i == self.n - 1 and t < self.t_final:
+                col = mezcla(self.tinta, fill, 1 - 0.0 * at)
+                g.append(f'<rect x="{cx - 38:.1f}" y="{cy - 24:.1f}" width="76" height="48" rx="24" fill="{TINTA}" '
+                         f'opacity="{1 - 0.6 * at:.3f}"/>')
+                g.append(texto_svg(cx, cy + 10, f"{i + 1:02d}", "mono", 500, 28, BLANCO, 1 - 0.3 * at, "middle"))
+            else:
+                g.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="24" fill="none" stroke="{mezcla(TINTA, fill, 0.5)}" '
+                         f'stroke-width="2.5"/>')
+                g.append(palomita(cx, cy, 22, clamp((hecho - 0.5) * 2), self.acento, 5))
+            ct = mezcla(TINTA, MUTED, at)
+            tit = nd["tit"]
+            g.append(f'<g transform="translate(0 {y_l + 50:.1f})">'
+                     + tit.svg(t, self.ts[i] + 0.15, 0.06, ct, ctx) + '</g>')
+            if nd["txt"] and ex > 0.4:
+                g.append(f'<g transform="translate(0 {y_l + 50 + tit.alto + 18:.1f})" opacity="{clamp((ex - 0.4) / 0.6):.3f}">'
+                         + nd["txt"].svg(t, self.ts[i] + 0.55, 0.035, MUTED, ctx, dur=0.4, desenfoque=4, subir=8) + '</g>')
+            g.append("</g>")
+            s += "".join(g)
+        return s
+
+
+class PasosDiagonal(_ListaCapas):
+    """Pasos apilados como documentos («historieta en una sola imagen»): titular serif arriba y cada paso como una
+    tarjeta blanca que entra desde la derecha con un giro leve y se asienta encima de la anterior, corrida en diagonal
+    hacia abajo. La nueva tapa el texto de la anterior, que queda como pestaña con su chip y su título. La de arriba
+    lleva el chip en naranja."""
+    CABECERA = False
+    FINAL = 1.2
+    CW = 760
+    Y_CHIP = 30
+    ROT = [-1.4, 1.0, -0.8, 1.2, -1.0, 0.8]
+
+    def armar_estilo(self):
+        d = self.d
+        self.tit = Bloque(d.get("titulo") or "Paso a paso", "serif", int(d.get("tamano", 84)), 880,
+                          alinear="izquierda", x0=MARGEN, max_lineas=2)
+        self.tit.colocar_arriba(ZONA_SUP + 40)
+        self.caja(*self.tit.caja(), d.get("titulo") or "Paso a paso")
+        self.dx = (W - 2 * MARGEN - self.CW) / max(1, self.n - 1)
+        self.cards = []
+        for i, it in enumerate(self.items):
+            x = MARGEN + i * self.dx
+            tt = Bloque(it["titulo"], "serif", int(d.get("tamano_item", 48)), self.CW - 100, alinear="izquierda",
+                        x0=x + 50, max_lineas=2, px_min=38)
+            tx = (Bloque(it["texto"], "sans", 36, self.CW - 100, interlinea=1.34, alinear="izquierda", x0=x + 52,
+                         max_lineas=3, px_min=28) if it.get("texto") else None)
+            self.cards.append({"x": x, "tit": tt, "txt": tx})
+        self.pest = max(self.Y_CHIP + 50 + 20 + c["tit"].alto for c in self.cards) + 14
+        self.ch = max(self.pest, max(self.Y_CHIP + 50 + 20 + c["tit"].alto + ((22 + c["txt"].alto) if c["txt"] else 0)
+                                     for c in self.cards) + 48)
+        arriba = self.tit.bottom + 50
+        total = self.pest * (self.n - 1) + self.ch
+        abajo = ZONA_INF - 40
+        if arriba + total > abajo:
+            raise SystemExit("Escena pasos (diagonal): la escalera no cabe; usa menos pasos o textos más cortos.")
+        y0 = arriba + (abajo - arriba - total) * 0.4
+        for i, c in enumerate(self.cards):
+            c["y"] = y0 + i * self.pest
+            c["tit"].colocar_arriba(c["y"] + self.Y_CHIP + 50 + 20)
+            if c["txt"]:
+                c["txt"].colocar_arriba(c["tit"].bottom + 22)
+            self.otros.append(("tarjeta", c["x"], c["y"] - 6, self.CW, self.ch + 12, f"hoja {i + 1}", True))
+            self.caja(*c["tit"].caja(), self.items[i]["titulo"])
+        self.inicio_pasos(self.tit.fin(self.t0, 0.12) - 0.1)
+
+    def momentos(self):
+        return [(self.ts[0] + 0.45, 1)] + [(ti + self.S * 0.8, 0) for ti in self.ts]
+
+    def contenido(self, t, ctx):
+        s = self.tit.svg(t, self.t0, 0.12, self.tinta, ctx)
+        fin = prog(t, self.t_final, 0.6)
+        for i, c in enumerate(self.cards):
+            ti = self.ts[i]
+            p = prog(t, ti, 0.8)
+            if p <= 0.001:
+                continue
+            tapada = prog(t, self.ts[i + 1] + 0.35, 0.5) if i + 1 < self.n else 0.0
+            x, y = c["x"], c["y"]
+            dx = 720 * (1 - p)
+            rot = self.ROT[i % 6] + 6 * (1 - p)
+            cx, cy = x + self.CW / 2, y + self.ch / 2
+            fill = mezcla(BLANCO, self.fondo, 1 - 0.12 * tapada * (1 - fin))
+            g = [f'<g transform="translate({dx:.1f} {-20 * (1 - p):.1f}) rotate({rot:.2f} {cx:.1f} {cy:.1f})">',
+                 tarjeta_svg(x, y, self.CW, self.ch, ctx, fill, rx=38, sombra=0.13 - 0.04 * tapada, dy_sombra=18)]
+            # pestaña: chip mono y la etiqueta del paso; la hoja de arriba lleva el chip en naranja
+            arriba = i == self.n - 1 or t < self.ts[i + 1] + 0.3
+            ny, nx = y + self.Y_CHIP, x + 50
+            if arriba:
+                q = prog(t, ti + 0.45, 0.35)
+                col = mezcla(NARANJA, TINTA, q) if i else NARANJA
+                g.append(f'<rect x="{nx}" y="{ny}" width="80" height="50" rx="25" fill="{NARANJA}" opacity="{q:.3f}"/>'
+                         f'<rect x="{nx}" y="{ny}" width="80" height="50" rx="25" fill="none" stroke="{TINTA}" '
+                         f'stroke-width="2.5" opacity="{1 - q:.3f}"/>')
+                g.append(texto_svg(nx + 40, ny + 35, f"{i + 1:02d}", "mono", 500, 28, mezcla(BLANCO, TINTA, q), 1, "middle"))
+            else:
+                g.append(f'<rect x="{nx}" y="{ny}" width="80" height="50" rx="25" fill="none" stroke="{TINTA}" '
+                         f'stroke-width="2.5"/>')
+                g.append(texto_svg(nx + 40, ny + 35, f"{i + 1:02d}", "mono", 500, 28, TINTA, 1, "middle"))
+            g.append(texto_svg(nx + 104, ny + 35, f"Paso {i + 1} de {self.n}", "sans", 500, 28, MUTED, prog(t, ti + 0.5, 0.4)))
+            # puntos de documento a la derecha de la pestaña
+            for k in range(3):
+                g.append(f'<circle cx="{x + self.CW - 60 + k * 16:.1f}" cy="{ny + 25:.1f}" r="4" fill="{LINEA}"/>')
+            g.append(c["tit"].svg(t, ti + 0.6, 0.08, mezcla(TINTA, MUTED, 0.5 * tapada * (1 - fin)), ctx))
+            if c["txt"]:
+                # la hoja nueva tapa el texto: se apaga para que no asome por el canto
+                g.append(c["txt"].svg(t, c["tit"].fin(ti + 0.6, 0.08) + 0.05, 0.035, MUTED, ctx, dur=0.4,
+                                      desenfoque=4, subir=8, opacidad=1 - prog(t, self.ts[i + 1] + 0.1, 0.4)
+                                      if i + 1 < self.n else 1.0))
+            g.append("</g>")
+            s += "".join(g)
+        return s
+
+
+class PasosTareas(_ListaCapas):
+    """Panel de tareas tipo app sobre una ventana atenuada: cabecera (título sans 600 y contador mono «1/4 hechas»
+    que sube) y una fila por paso con casilla redonda y título serif. La fila actual se abre con fondo tenue y su
+    texto; un cursor llega a la casilla, hace clic, la casilla se llena con su palomita, el título pasa a gris y la
+    fila se cierra mientras se abre la siguiente."""
+    CABECERA = False
+    FINAL = 1.0
+    PX, PW = 200, 820
+
+    def armar_estilo(self):
+        d = self.d
+        self.rows = []
+        for it in self.items:
+            tt = Bloque(it["titulo"], "serif", int(d.get("tamano_item", 46)), self.PW - 200, alinear="izquierda",
+                        x0=self.PX + 128, max_lineas=2, px_min=38).colocar_arriba(0)
+            tx = (Bloque(it["texto"], "sans", 33, self.PW - 200, interlinea=1.32, alinear="izquierda",
+                         x0=self.PX + 130, max_lineas=3, px_min=28).colocar_arriba(0) if it.get("texto") else None)
+            hc = 50 + tt.alto + 34
+            he = hc + ((14 + tx.alto + 16) if tx else 0)
+            self.rows.append({"tit": tt, "txt": tx, "hc": hc, "he": he})
+        self.cab = 138
+        alto = self.cab + sum(r["hc"] for r in self.rows) + max(r["he"] - r["hc"] for r in self.rows) + 30
+        arriba, abajo = ZONA_SUP + 70, ZONA_INF - 60
+        if alto > abajo - arriba - 80:
+            raise SystemExit("Escena pasos (tareas): el panel no cabe; usa menos pasos o textos más cortos.")
+        self.PY = arriba + (abajo - arriba - alto) / 2 + 20
+        self.alto = alto
+        # ventana base atenuada (detrás, más grande)
+        self.base = (60, arriba - 20, 860, abajo - arriba + 20)
+        self.otros.append(("tarjeta", *self.base, "ventana atenuada", True))
+        self.otros.append(("tarjeta", self.PX, self.PY, self.PW, alto, "panel de tareas", True))
+        self.caja(self.PX + 50, self.PY + 40, self.PW - 100, 60, d.get("titulo") or "Tareas")
+        self.inicio_pasos(self.t0 + 0.9)
+
+    def momentos(self):
+        return [(self.t0 + 0.5, 1)] + [(ti + self.S * 0.86, 0) for ti in self.ts]
+
+    def estado(self, i, t):
+        ti = self.ts[i]
+        sig = self.ts[i + 1] if i + 1 < self.n else self.dur + 9
+        ex = prog(t, ti, 0.5) * (1 - prog(t, sig, 0.5))
+        clic = ti + self.S - 0.85
+        return ex, clic
+
+    def contenido(self, t, ctx):
+        s = ""
+        ap = prog(t, self.t0, 0.7)
+        bx, by, bw, bh = self.base
+        cb = mezcla(BLANCO, self.fondo, 0.42)
+        lin = mezcla(TINTA, cb, 0.10)
+        g = [f'<g opacity="{ap:.3f}" transform="translate(0 {30 * (1 - ap):.1f})">',
+             tarjeta_svg(bx, by, bw, bh, ctx, cb, rx=34, sombra=0.05, dy_sombra=10)]
+        # barra lateral de la ventana base: búsqueda y renglones grises
+        g.append(f'<rect x="{bx + 26}" y="{by + 30}" width="170" height="40" rx="12" fill="{lin}"/>')
+        for k in range(9):
+            w_ = [120, 96, 140, 84, 112, 130, 76, 104, 90][k]
+            yk = by + 120 + k * 58 + (40 if k > 4 else 0)
+            g.append(f'<rect x="{bx + 34}" y="{yk}" width="22" height="22" rx="6" fill="{lin}"/>'
+                     f'<rect x="{bx + 68}" y="{yk + 5}" width="{w_}" height="12" rx="6" fill="{lin}"/>')
+        g.append("</g>")
+        s += "".join(g)
+        # panel de tareas
+        est = [self.estado(i, t) for i in range(self.n)]
+        hs = [r["hc"] + (r["he"] - r["hc"]) * e[0] for r, e in zip(self.rows, est)]
+        alto = self.cab + sum(hs) + 30
+        p = prog(t, self.t0 + 0.2, 0.7)
+        if p <= 0.001:
+            return s
+        x, y = self.PX, self.PY + 50 * (1 - p)
+        hechas = sum(1 for i in range(self.n) if t >= est[i][1] + 0.35)
+        g = [f'<g opacity="{p:.3f}">', tarjeta_svg(x, y, self.PW, alto, ctx, BLANCO, rx=40, sombra=0.13, dy_sombra=22)]
+        g.append(texto_svg(x + 50, y + 82, self.d.get("titulo") or "Tareas", "sans", 600, 40, TINTA))
+        # contador: el número nuevo sube con un fundido corto
+        for j in range(self.n + 1):
+            a = 1.0 if j == 0 else prog(t, est[j - 1][1] + 0.35, 0.35)
+            b = prog(t, est[j][1] + 0.35, 0.35) if j < self.n else 0.0
+            vis = a * (1 - b)
+            if vis > 0.001:
+                g.append(texto_svg(x + self.PW - 50, y + 80 + 12 * (1 - a) - 12 * b, f"{j}/{self.n} hechas", "mono",
+                                   400, 30, MUTED, vis, "end"))
+        g.append(f'<line x1="{x + 50}" y1="{y + self.cab - 10:.1f}" x2="{x + self.PW - 50}" y2="{y + self.cab - 10:.1f}" '
+                 f'stroke="{LINEA}" stroke-width="2"/>')
+        yr = y + self.cab
+        cur = None
+        for i, r in enumerate(self.rows):
+            ex, clic = est[i]
+            h = hs[i]
+            entra = prog(t, self.t0 + 0.45 + 0.1 * i, 0.5)
+            if ex > 0.001:
+                g.append(f'<rect x="{x + 22}" y="{yr - 4:.1f}" width="{self.PW - 44}" height="{h - 6:.1f}" rx="24" '
+                         f'fill="#f4f1ea" opacity="{ex:.3f}"/>')
+            cx, cy = x + 76, yr + 46 + r["tit"].px * 0.42
+            lleno = prog(t, clic + 0.08, 0.25)
+            marca = prog(t, clic + 0.2, 0.35, SUAVE)
+            g.append(f'<g opacity="{entra:.3f}">')
+            g.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="22" fill="none" stroke="{mezcla(TINTA, BLANCO, 0.55)}" '
+                     f'stroke-width="3"/>')
+            if lleno > 0.001:
+                g.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{22 * lleno:.1f}" fill="{TINTA}"/>')
+                g.append(palomita(cx, cy, 18, marca, BLANCO, 4))
+            onda = prog(t, clic, 0.5)
+            if 0.001 < onda < 0.999:
+                g.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{22 + 26 * onda:.1f}" fill="none" stroke="{LINEA}" '
+                         f'stroke-width="3" opacity="{1 - onda:.3f}"/>')
+            gris = prog(t, clic + 0.3, 0.4)
+            g.append(f'<g transform="translate(0 {yr + 46:.1f})">'
+                     + r["tit"].svg(t, self.t0 + 0.5 + 0.1 * i, 0.05, mezcla(MUTED, TINTA, gris), ctx, desenfoque=4)
+                     + '</g>')
+            if r["txt"] and ex > 0.35:
+                g.append(f'<g transform="translate(0 {yr + 46 + r["tit"].alto + 14:.1f})" opacity="{clamp((ex - 0.35) / 0.65):.3f}">'
+                         + r["txt"].svg(t, self.ts[i] + 0.3, 0.035, MUTED, ctx, dur=0.4, desenfoque=4, subir=8) + '</g>')
+            g.append("</g>")
+            if i + 1 < self.n:
+                g.append(f'<line x1="{x + 50}" y1="{yr + h:.1f}" x2="{x + self.PW - 50}" y2="{yr + h:.1f}" '
+                         f'stroke="#efece5" stroke-width="2" opacity="{1 - max(ex, est[i + 1][0]):.3f}"/>')
+            # el cursor va a la casilla de la fila actual
+            if self.ts[i] - 0.05 <= t < (self.ts[i + 1] if i + 1 < self.n else self.dur + 9):
+                cur = (i, cx, cy, clic)
+            yr += h
+        g.append("</g>")
+        s += "".join(g)
+        if cur:
+            i, cx, cy, clic = cur
+            if i == 0:
+                x0, y0 = x + self.PW - 120, y + alto - 40
+            else:
+                x0, y0 = cx + 6 - 64, cy - hs[i - 1] + 8 + 30
+            q = prog(t, clic - 0.65, 0.6)
+            arco = 26 * math.sin(math.pi * q)
+            px_ = x0 + (cx + 6 - x0) * q + arco
+            py_ = y0 + (cy + 8 - y0) * q
+            sale = prog(t, clic + 0.3, 0.6)
+            px_ -= 64 * sale            # se hace a un lado (al margen del panel) para que se vea la palomita
+            py_ += 30 * sale
+            pres = prog(t, clic, 0.08) * (1 - prog(t, clic + 0.12, 0.15))
+            op = prog(t, self.ts[0] - 0.2, 0.4) if i == 0 else 1.0
+            s += cursor_flecha(px_, py_, op, presion=pres)
+        return s
+
+
+class HallazgosTarjetas(Escena):
+    """`hallazgos` con estilo «tarjetas»: rejilla de tarjetas blancas con sombra (2×2, 1×3, 2×3) que entran
+    escalonadas; cada una con chip mono, título serif y línea sans. Después, la que se está leyendo se levanta y las
+    demás se atenúan; al final, todas iguales."""
+    zoom_total = 0.015
+    GAP = 28
+
+    def duracion_def(self, d):
+        return 2.6 + 1.3 * len(d["items"][:6])
+
+    def armar(self):
+        d = self.d
+        self.items = d["items"][:6]
+        n = self.n = len(self.items)
+        if n < 2:
+            raise SystemExit("Escena hallazgos (tarjetas): hacen falta al menos 2 elementos.")
+        self.tit = (Bloque(d["titulo"], "serif", int(d.get("tamano", 84)), 880, alinear="izquierda", x0=MARGEN,
+                           max_lineas=2) if d.get("titulo") else None)
+        self.fte = (Bloque(d["fuente"], "mono", 23, W - 2 * MARGEN, interlinea=1.35, alinear="izquierda", x0=MARGEN,
+                           max_lineas=2, px_min=20) if d.get("fuente") else None)
+        cols = 1 if n == 3 else 2
+        filas = math.ceil(n / cols)
+        arriba, abajo = ZONA_SUP + 40, ZONA_INF - 40
+        if self.fte:
+            self.fte.colocar_abajo(abajo)
+            self.caja(*self.fte.caja(), d["fuente"])
+            abajo = self.fte.top - 40
+        alto_tit = (self.tit.alto + 70) if self.tit else 0
+        cw = (W - 2 * MARGEN - self.GAP * (cols - 1)) / cols
+        disp = abajo - arriba - alto_tit
+        chmax = (disp - self.GAP * (filas - 1)) / filas
+        px_t = int(d.get("tamano_item", 50 if cols == 2 else 58))
+        self.cards = []
+        for k, it in enumerate(self.items):
+            tt = Bloque(it["titulo"], "serif", px_t, cw - 84, alinear="izquierda", x0=0, max_lineas=3, px_min=38)
+            tx = (Bloque(it["texto"], "sans", 33 if cols == 2 else 35, cw - 84, interlinea=1.32, alinear="izquierda",
+                         x0=2, max_lineas=3, px_min=26) if it.get("texto") else None)
+            self.cards.append({"tit": tt, "txt": tx, "num": f"{k + 1:02d}"})
+        # alto: lo que pida el texto más largo, con aire, sin pasar de lo disponible
+        necesita = max(40 + 50 + 90 + c["tit"].alto + ((14 + c["txt"].alto) if c["txt"] else 0) + 40 for c in self.cards)
+        self.chh = min(chmax, max(necesita, 470 if cols == 2 else 280))
+        if necesita > chmax + 1:
+            raise SystemExit("Escena hallazgos (tarjetas): no cabe; usa menos elementos o textos más cortos.")
+        total = alto_tit + filas * self.chh + self.GAP * (filas - 1)
+        y = arriba + (abajo - arriba - total) * 0.45
+        if self.tit:
+            self.tit.colocar_arriba(y)
+            self.caja(*self.tit.caja(), d["titulo"])
+            y = self.tit.bottom + 70
+        for k, c in enumerate(self.cards):
+            fila, col = divmod(k, cols)
+            c["x"] = MARGEN + col * (cw + self.GAP)
+            c["y"] = y + fila * (self.chh + self.GAP)
+            c["w"] = cw
+            # el texto va abajo de la tarjeta (como las tarjetas de anthropic.com): chip arriba, título y línea abajo
+            fondo_txt = c["y"] + self.chh - 40
+            alto_txt = c["tit"].alto + ((14 + c["txt"].alto) if c["txt"] else 0)
+            c["tit"].colocar_arriba(fondo_txt - alto_txt)
+            c["dx"] = c["x"] + 42
+            if c["txt"]:
+                c["txt"].colocar_arriba(c["tit"].bottom + 14)
+            self.otros.append(("tarjeta", c["x"], c["y"], cw, self.chh, f"tarjeta {c['num']}", True))
+            b = c["tit"].caja()
+            self.caja(c["dx"] + b[0], b[1], b[2], b[3], self.items[k]["titulo"])
+        ini = (self.tit.fin(self.t0, 0.12) - 0.2) if self.tit else self.t0
+        self.te = [ini + k * 0.14 for k in range(n)]
+        lect = self.te[-1] + 0.9
+        self.S = clamp((self.dur - lect - 1.2) / n, 0.8, 2.2)
+        self.tl = [lect + k * self.S for k in range(n)]
+        self.t_final = self.tl[-1] + self.S
+
+    def momentos(self):
+        return [(self.te[-1] + 0.3, 1), (self.tl[min(1, self.n - 1)] + 0.6, 0), (self.dur - 0.3, 0)]
+
+    def contenido(self, t, ctx):
+        s = self.tit.svg(t, self.t0, 0.12, self.tinta, ctx) if self.tit else ""
+        fin = prog(t, self.t_final, 0.5)
+        for k, c in enumerate(self.cards):
+            p = prog(t, self.te[k], 0.65)
+            if p <= 0.001:
+                continue
+            foco = prog(t, self.tl[k], 0.4) * (1 - prog(t, self.tl[k] + self.S, 0.4))
+            lectura = prog(t, self.tl[0] - 0.1, 0.4) * (1 - fin)
+            at = lectura * (1 - foco)
+            x, y, w, h = c["x"], c["y"] + 40 * (1 - p) - 10 * foco, c["w"], self.chh
+            fill = mezcla(BLANCO, self.fondo, 1 - 0.55 * at)
+            g = [f'<g opacity="{p:.3f}">',
+                 tarjeta_svg(x, y, w, h, ctx, fill, rx=36, sombra=0.08 + 0.08 * foco - 0.06 * at, dy_sombra=14 + 10 * foco)]
+            # chip mono arriba a la izquierda (tinta mientras se lee) y flechita de enlace arriba a la derecha
+            nx, ny = x + 42, y + 40
+            g.append(f'<rect x="{nx}" y="{ny:.1f}" width="80" height="50" rx="25" fill="{TINTA}" opacity="{foco:.3f}"/>'
+                     f'<rect x="{nx}" y="{ny:.1f}" width="80" height="50" rx="25" fill="none" '
+                     f'stroke="{mezcla(TINTA, fill, 0.5 + 0.5 * (1 - at))}" stroke-width="2.5" opacity="{1 - foco:.3f}"/>')
+            g.append(texto_svg(nx + 40, ny + 35, c["num"], "mono", 500, 28, mezcla(BLANCO, mezcla(TINTA, MUTED, at), foco),
+                               1, "middle"))
+            ax, ay = x + w - 60, y + 65
+            g.append(f'<path d="M{ax - 12:.1f} {ay + 12:.1f} L{ax + 12:.1f} {ay - 12:.1f} M{ax - 6:.1f} {ay - 12:.1f} '
+                     f'L{ax + 12:.1f} {ay - 12:.1f} L{ax + 12:.1f} {ay + 6:.1f}" fill="none" '
+                     f'stroke="{mezcla(MUTED, fill, 0.8 - 0.3 * at)}" stroke-width="3" stroke-linecap="round" '
+                     f'stroke-linejoin="round"/>')
+            ct = mezcla(TINTA, MUTED, at)
+            dy = -10 * foco + 40 * (1 - p)
+            g.append(f'<g transform="translate({c["dx"]:.1f} {dy:.1f})">'
+                     + c["tit"].svg(t, self.te[k] + 0.2, 0.06, ct, ctx, desenfoque=4))
+            if c["txt"]:
+                g.append(c["txt"].svg(t, self.te[k] + 0.45, 0.03, MUTED, ctx, dur=0.4, desenfoque=3, subir=6,
+                                      opacidad=1 - 0.4 * at))
+            g.append("</g>")
+            # trazo a mano bajo el título de la tarjeta que se lee
+            if foco > 0.01:
+                g.append(f'<g transform="translate({c["dx"]:.1f} {dy:.1f})">'
+                         + subrayado_svg(_negrita_todo(c["tit"]), prog(t, self.tl[k] + 0.15, 0.55, SUAVE)
+                                         * (1 - prog(t, self.tl[k] + self.S, 0.3)), self.acento, 5) + '</g>')
+            g.append("</g>")
+            s += "".join(g)
+        if self.fte:
+            s += self.fte.svg(t, self.te[-1] + 0.6, 0.0, self.muted, ctx, dur=0.45, desenfoque=0, subir=6)
+        return s
+
+
+def _negrita_todo(b):
+    """Copia ligera de un Bloque con su primera línea marcada como negrita (para subrayarla)."""
+    import copy
+    c = copy.copy(b)
+    neg = [w for w in b.palabras if w[1]]
+    if neg:
+        return b
+    c.palabras = [(w, li == 0, x, li, an) for (w, _, x, li, an) in b.palabras]
+    return c
+
+
+ESTILOS_PASOS = {"pantalla": None, "demo": PasosDemo, "nodos": PasosNodos, "diagonal": PasosDiagonal,
+                 "tareas": PasosTareas}
+
+
+def _escena_pasos(d, fondo, t0):
+    estilo = d.get("estilo", "pantalla")
+    if estilo not in ESTILOS_PASOS:
+        raise SystemExit(f"Escena pasos: estilo «{estilo}» desconocido ({', '.join(ESTILOS_PASOS)}).")
+    return (ESTILOS_PASOS[estilo] or Pasos)(d, fondo, t0)
+
+
+def _escena_hallazgos(d, fondo, t0):
+    if d.get("estilo") == "tarjetas":
+        return HallazgosTarjetas(d, fondo, t0)
+    return Hallazgos(d, fondo, t0)
+
+
 TIPOS = {"titular": Titular, "trazo": Trazo, "foto": Foto, "notificaciones": Notificaciones,
-         "codigo": Codigo, "cierre": Cierre, "pasos": Pasos, "carpetas": Carpetas, "camino": Camino,
-         "pila": Pila, "ventana": Ventana, "grafica": Grafica, "hallazgos": Hallazgos, "postal": Postal}
+         "codigo": Codigo, "cierre": Cierre, "pasos": _escena_pasos, "carpetas": Carpetas, "camino": Camino,
+         "pila": Pila, "ventana": Ventana, "grafica": Grafica, "hallazgos": _escena_hallazgos, "postal": Postal}
 
 
 # ---------------------------------------------------------------- reel

@@ -83,13 +83,13 @@ No hace falta navegador.
 | `codigo` | `lineas` (hasta 5), `titulo`?, `estilo` (`terminal`/`plano`) | Texto mono que se escribe solo con cursor de bloque; lo que va antes de `: ` sale en gris, como clave. Las líneas largas se parten solas (ver «Código legible»). |
 | `trazo` | `titulo`, `subtitulo`?, `forma` (`lazo`/`circulo`) | Línea naranja a mano que se dibuja sola: un lazo que cruza el cuadro bajo la frase, o un círculo alrededor de la palabra en negrita. |
 | `cierre` | `frase`, `legal`? | Dos tiempos: frase serif (~2 s) y luego el logo de ClaudeTec con la línea legal. Funde a fondo en los últimos 0.5 s para que el bucle no corte. |
-| `pasos` | `titulo`? (etiqueta de la guía), `pasos`: 2–6 × {`titulo`, `texto`?}, `numeral`? | Un paso por pantalla. Ver «Listas numeradas». |
+| `pasos` | `titulo`? (etiqueta de la guía), `pasos`: 2–6 × {`titulo`, `texto`?, `muestra`?}, `estilo`? (`pantalla`/`demo`/`nodos`/`diagonal`/`tareas`), `numeral`? | Un paso por pantalla, o con capas: muestra en tarjeta, nodos con flechas, hojas en diagonal o panel de tareas. Ver «Listas numeradas». |
 | `carpetas` | `titulo`?, `carpetas`: 2–5 × {`pestana`, `titulo`, `texto`?, `nivel`? 0–4}, `etiqueta_nivel`? | Cada elemento es una carpeta con pestaña que pasa al frente. Ver «Listas numeradas». |
 | `camino` | `titulo`?, `modo` (`camino`/`lista`), `items`: hasta 6 × {`titulo`, `texto`?, `dato`?} | Línea de tiempo con estaciones, o lista que se va palomeando. Ver «Listas numeradas». |
 | `pila` | `titulo`?, `hojas`: hasta 7 × {`etiqueta`, `lineas`? 2–3}, `marco`?, `desborde`?, `capacidad`? | Hojas blancas que caen y se apilan dentro de un marco punteado con su etiqueta en mono. Con `desborde`, cuando ya no cabe una, la de abajo (la más vieja) sale por la izquierda y las demás bajan. Para explicar cosas que se acumulan (contexto, entregas, pendientes). |
 | `ventana` | `medio` (foto o clip), `titulo`?, `texto`?, `proporcion` (`4:5`, `1:1`, `3:4`, `3:2`, `16:9`), `foco_x`/`foco_y`, `inicio_video`? | La foto o el clip dentro de una tarjeta redondeada con sombra suave que sube y se asienta; adentro, zoom lento. Es la forma de meter clips horizontales sin estirarlos. |
 | `grafica` | `titulo`, `subtitulo`?, `forma` (`lineas`/`barras_h`/`barras_v`/`puntos`), datos, `figura`?, `hallazgo`?, `descripcion`?, `fuente`?, `anotacion`?, `referencia`?, `bandas`? | Figura de datos vertical con el sistema de Anthropic: marco greige, tarjeta marfil, una serie resaltada y pie en dos niveles. Ver «Figuras y hallazgos». |
-| `hallazgos` | `titulo`?, `estilo` (`indice`/`entradilla`), `items` (≤5) o `grupos` (≤2 × 3), `fuente`? | Resultados uno por uno sin «1. 2. 3.»: índice mono 01 02 03 con filetes, o entrada en negrita + frase. Ver «Figuras y hallazgos». |
+| `hallazgos` | `titulo`?, `estilo` (`indice`/`entradilla`/`tarjetas`), `items` (≤5; ≤6 en `tarjetas`) o `grupos` (≤2 × 3), `fuente`? | Resultados uno por uno sin «1. 2. 3.»: índice mono 01 02 03 con filetes, entrada en negrita + frase, o rejilla de tarjetas. Ver «Figuras y hallazgos». |
 | `postal` | `titulo`, `bajada`?, `motivo` (`regalo`/`clawd`), `archivo`? | Solo con `tema` navidad: el regalo dibujado a mano que se abre (tarjeta) o la ventana de terminal con el regalo en braille o Clawd con gorro. Ver «Navidad». |
 
 Las fotos se citan con ruta relativa a la raíz del repo y no se copian:
@@ -125,7 +125,7 @@ o menos: se leen de un vistazo y no se parten. Ejemplo: 25 (comando de instalaci
 Duraciones por defecto: titular 3, foto 3, trazo 3, notificaciones 4, código 4,
 cierre 4.5, camino 6.5, pila 6.5, ventana 4, grafica 7, postal 6 s; pasos 3.6 s
 por paso, carpetas 3.6 s por carpeta (más la entrada) y hallazgos 1.6 s más
-1.7 s por elemento. Si una escena lleva Clawd, dale 0.5–1 s más para que se vea
+1.7 s por elemento (`tarjetas`: 2.6 s más 1.3 s). Si una escena lleva Clawd, dale 0.5–1 s más para que se vea
 moverse (entra cuando el titular ya está).
 
 
@@ -148,6 +148,37 @@ rebota y los títulos entran palabra por palabra.
   contenido; el riel no se mueve). Cada paso dura `(duracion - 0.4) / pasos`;
   manténlo entre 2.8 y 5 s (3.6–3.8 va bien).
 - `"numeral": false` quita el número grande (queda solo el riel).
+
+**`pasos` con `estilo`: listas con capas.** El estilo de arriba es
+`"pantalla"` (por defecto; se lee como documento). Para que la lista llene la
+pantalla con objetos y movimiento, como los posts de Claude (tarjetas de UI con
+sombra, cursor, trazos a mano, «atenuada + foco»), hay cuatro más. Mismo
+formato de `pasos`; 14 s para 4 pasos va bien. Pruebas en `pruebas/listas/`.
+
+- `"demo"`: una idea por pantalla con la acción a la vista. Cabecera fija
+  (etiqueta, «02 / 04» en mono, filete que se llena), titular serif con un
+  trazo a mano bajo la palabra en negrita y una tarjeta blanca flotante (dos
+  hojas atenuadas detrás) donde se escribe solo el ejemplo, con cursor. Por paso,
+  `muestra`: `{"etiqueta": "Pregunta", "texto": "…"}` o
+  `{"tipo": "prompt", "texto": "…"}` (caja de prompt de Claude con «+» y botón
+  naranja de enviar que se oprime). Sin `muestra`, no hay tarjeta. Muestras de
+  14 palabras o menos. Empuje horizontal entre pasos.
+- `"nodos"`: diagrama de nodos. Todos los pasos en columna, alternando un poco
+  a izquierda y derecha, unidos por flechas a mano que se dibujan; los que
+  faltan se ven punteados. El actual va blanco, levantado y abierto con su
+  texto; los anteriores se atenúan y su chip «01» pasa a palomita. El último
+  1.3 s todos vuelven a pleno como resumen.
+- `"diagonal"`: «historieta en una sola imagen». Titular serif arriba; cada paso
+  es una hoja blanca que entra desde la derecha con un giro leve y se asienta
+  sobre la anterior, corrida en diagonal; la anterior queda como pestaña (chip,
+  «Paso 1 de 4» y título). La de arriba lleva el chip naranja. Títulos de 2
+  líneas como máximo; con más de 4 pasos la escalera no cabe.
+- `"tareas"`: panel de tareas sobre una ventana atenuada. Cabecera con el
+  `titulo` y «1/4 hechas» en mono; una fila por paso con casilla redonda. La
+  fila actual se abre con fondo tenue y su texto, el cursor llega a la casilla,
+  hace clic, se dibuja la palomita, el título pasa a gris y la fila se cierra.
+  Es el más cercano a la UI real de Claude: úsalo cuando los pasos son cosas
+  que se hacen y se palomean.
 
 **`carpetas`: una carpeta por elemento.** Para hábitos, áreas, opciones: cosas
 paralelas que se comparan. Sale del carrusel «Elegir modelo» de Claude.
@@ -187,6 +218,9 @@ si hace falta una lista corta aparte):
 | Lo que cuentas | Escena | Por qué |
 |---|---|---|
 | Pasos con orden (instalar, entregar, pedir algo) | `pasos` | Un plano por paso; el riel dice cuánto falta |
+| Pasos que se muestran con un ejemplo (qué escribir, qué preguntar) | `pasos` `demo` | La tarjeta enseña la acción, no solo la nombra |
+| Un proceso donde un paso lleva al otro | `pasos` `nodos` o `diagonal` | Las flechas o la escalera dicen que hay secuencia |
+| Pendientes que se cumplen («antes de entregar») en un reel de guía | `pasos` `tareas` | El cursor palomea; se ve como app |
 | 3–5 cosas paralelas que merecen su propio plano (hábitos, áreas, propósitos) | `carpetas` | Las pestañas son el índice y el número va grande en la esquina |
 | Fechas u horas (agenda, el año en 4 momentos) | `camino` | La línea a mano une las estaciones; el dato va en mono |
 | Requisitos, pendientes, «antes de…» | `camino` modo `lista` | Se palomea uno por uno; lo hecho pasa a gris |
@@ -252,6 +286,12 @@ atenúan: al final se lee la lista completa.
   tinta y luego se aclara, el número en mono gris (`01`, `02`), el título en sans
   negrita y una línea serif gris; `cifra` pone un número serif grande a la
   derecha. Es la forma de numerar de anthropic.com.
+- `"estilo": "tarjetas"`: rejilla de tarjetas blancas con sombra (2 o 4 → 2
+  columnas; 3 → una columna de 3; 5–6 → 2×3) que entran escalonadas; cada una
+  con chip mono arriba, flechita de enlace y, abajo, título serif y línea sans
+  (como las tarjetas de anthropic.com). Luego cada tarjeta se levanta por turno
+  con su título subrayado a mano y las demás se atenúan; al final, todas
+  iguales. Llena la pantalla: úsalo cuando `indice` se ve vacío. ~8 s para 4.
 - `"estilo": "entradilla"`: «**Entrada en negrita.** Una frase.» en serif. Con
   `grupos` [{`nombre`, `items`}] (máximo 2 de 3) se contraponen dos bloques
   («Lo que funciona» / «Lo que no»), cada uno con su nombre y una rayita naranja
@@ -487,10 +527,9 @@ Están en `scripts/reel.py`; el brief no las cambia.
 - Audio: el MP4 sale sin pista. La música se agrega en Instagram.
 - Clawd que cruza la pantalla, poses nuevas o disfraces: eso se dibuja con la
   skill `clawd-animaciones` y luego se agrega con `preparar_clawd.py`.
-- Partículas (fuera de la nieve de pixel art), 3D con profundidad o paneles que
-  se expanden.
-- Gráficas de pastel, barras 3D, degradados, leyendas separadas, diagramas de
-  nodos o tablas (los diagramas y tablas están en las láminas de
-  `claudetec-posts`).
+- Partículas (fuera de la nieve de pixel art) o 3D con profundidad.
+- Gráficas de pastel, barras 3D, degradados, leyendas separadas o tablas (las
+  tablas están en las láminas de `claudetec-posts`). Diagramas de nodos, solo los
+  de `pasos` `nodos`.
 - Montaje de video: mete clips dentro de `foto` o `ventana`, pero no corta,
   no sincroniza con música ni mezcla audio.

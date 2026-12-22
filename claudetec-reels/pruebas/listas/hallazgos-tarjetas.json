@@ -1,0 +1,30 @@
+{
+ "nombre": "Hallazgos · tarjetas",
+ "fondo": "greige",
+ "notas": "Prueba de estilo con el contenido «Dónde corre» del ejemplo 25.",
+ "escenas": [
+  {
+   "tipo": "hallazgos",
+   "estilo": "tarjetas",
+   "duracion": 8.0,
+   "titulo": "Dónde **corre**",
+   "items": [
+    {
+     "titulo": "En la terminal",
+     "texto": "macOS, Linux, WSL y Windows."
+    },
+    {
+     "titulo": "En tu editor",
+     "texto": "Extensiones para VS Code y JetBrains."
+    },
+    {
+     "titulo": "En la app de escritorio"
+    },
+    {
+     "titulo": "En el navegador",
+     "texto": "En claude.ai/code."
+    }
+   ]
+  }
+ ]
+}

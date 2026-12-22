@@ -1,0 +1,95 @@
+{
+ "carrusel": true,
+ "fondo": "lavanda",
+ "animar": true,
+ "laminas": [
+  {
+   "tipo": "portada",
+   "titulo": "Un proyecto por **materia**, cero contexto repetido",
+   "bajada": "Una guía corta para ordenar tu semestre con Projects.",
+   "flecha": true,
+   "carpetas": [
+    [
+     "Termodinámica",
+     "marfil"
+    ],
+    [
+     "Cálculo",
+     "salvia"
+    ],
+    [
+     "Química",
+     "arcilla"
+    ],
+    [
+     "Estática",
+     "azul"
+    ]
+   ],
+   "bucle": "barajar"
+  },
+  {
+   "tipo": "paso",
+   "titulo": "Qué es un **proyecto**",
+   "texto": "Un espacio de trabajo con sus propios chats y su propia base de conocimiento. Lo que pasa ahí se queda ahí.",
+   "ui": {
+    "encabezado": "Termodinámica",
+    "sub": "Proyecto",
+    "filas": [
+     [
+      "Chats",
+      "Solo de esta materia"
+     ],
+     [
+      "Conocimiento",
+      "El material que subes"
+     ],
+     [
+      "Instrucciones",
+      "Cómo quieres que te responda"
+     ]
+    ]
+   },
+   "flecha": true
+  },
+  {
+   "tipo": "paso",
+   "foto": "assets/fotos/libres/08-biblioteca-estantes-focos.jpg",
+   "pildora": "Documentos, texto, código u otros archivos",
+   "titulo": "Sube el temario y tus apuntes: Claude los usa en **cada chat**"
+  },
+  {
+   "tipo": "paso",
+   "texto_arriba": false,
+   "titulo": "Escribe las **instrucciones** una sola vez",
+   "texto": "Cada proyecto puede tener las suyas.",
+   "rotulo": "Instrucciones del proyecto",
+   "prompt": "Explícame como si fuera mi primer curso de termodinámica y pregúntame antes de darme la respuesta."
+  },
+  {
+   "tipo": "texto",
+   "texto": "Los proyectos están disponibles para todos, incluido el plan Free, donde puedes crear hasta cinco. Compartirlos con otras personas es solo para Team y Enterprise.",
+   "marcar": "incluido el plan Free"
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Tu tarea de hoy",
+   "enlace": "claude.ai",
+   "pasos": [
+    "Crea un proyecto para la materia que más te cuesta",
+    "Sube el temario",
+    "Escribe tres líneas de **instrucciones**"
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Guarda este post para el inicio de semestre",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey.",
+   "enlace": "claude.ai",
+   "clawd": {
+    "pose": "cafe",
+    "posicion": "esquina-inf-der"
+   }
+  }
+ ]
+}

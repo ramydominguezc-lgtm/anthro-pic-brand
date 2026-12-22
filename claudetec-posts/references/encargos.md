@@ -29,7 +29,7 @@ El motor es `scripts/laminas.py`. Un encargo es un JSON: una lámina suelta o un
 |---|---|---|
 | `portada` | Primera lámina de un carrusel | `titulo` (≤10 palabras, con `**clave**`), `bajada`, `serie` (píldora "Nombre · Ep. 2"), y una demostración: `prompt` (+ `pasos` o `respuesta`), `notificaciones` [[título, texto]×2–3] o `carpetas` [[nombre, color]×3–4]. `foto` (foto o video): tarjeta de ~50 % del alto bajo el titular que se sale por abajo; el `prompt` o las `notificaciones` montan sobre su canto (con foto el logo sube y la `flecha` va apagada; con bloque LiFE la foto termina arriba de él). `flecha` (true), `logo` (true). Con `notificaciones`: cada una [título, texto] o [título, texto, hora] (la hora va gris a la derecha, p. ej. «Abierta»); `notif_x` [x por tarjeta] para moverlas (por defecto una se sale por la izquierda) |
 | `paso` | Una idea por lámina; el titular alterna arriba y abajo | `titulo` (≤14), `texto`, y un objeto: `ui` {encabezado, sub, filas [[nombre, desc]]} (se sale por abajo; `flecha` señala la primera fila), `prompt` (+ `respuesta`), `notificaciones`, o `foto` (media lámina) con `pildora`, `notificacion` [título, texto], `hora`. `texto_arriba` fuerza el lado |
-| `pasos` | "Empieza en 3 pasos" | `titulo`, `enlace`, `pasos` [3]. La lista sale como índice (01 02 03 en mono gris, filete arriba de cada paso), no «1. 2. 3.»; 44 px si cada paso cabe en dos renglones. Con `estilo` (`demo`, `nodos`, `diagonal`, `tareas`, `tarjetas`) sale con los estilos de los reels: ver «`pasos` con estilo» abajo |
+| `pasos` | "Empieza en 3 pasos" | `titulo`, `enlace`, `pasos` [3]. La lista sale como índice (01 02 03 en mono gris, filete arriba de cada paso), no «1. 2. 3.»; 44 px si cada paso cabe en dos renglones. Con `estilo` (`demo`, `nodos`, `diagonal`, `tareas`, `tarjetas` y la familia `demo_ventana`, `demo_foto`, `demo_antes_despues`, `demo_anotado`, `demo_pila`) sale con los estilos de los reels: ver «`pasos` con estilo» abajo |
 | `nivel` | Una opción dentro de una carpeta con puntos de nivel | `pestana`, `color` (marfil, salvia, lavanda, arcilla, azul, greige), `para`, `nivel` (1–4), `nombre`, `texto`, `lista` [3], `etiqueta_lista` |
 | `tabla` | Resumen o comparación | `titulo`, `filas` (la primera es encabezado), `anchos`, `resaltar_columna` o `resaltar_fila` (índice; se tiñe de salvia), `carpeta` (nombre de la pestaña, opcional), `fuente`. Con 2 a 4 filas de datos el encabezado es bajo (110 px), la letra crece un escalón (hasta 57/40 px, sin pasar de dos renglones por celda) y las filas reparten el alto: no hace falta rellenar con filas de más |
 | `resultado` | Datos como resultado tangible | `titulo` (dice la conclusión), `texto`, `opciones` [{nombre, valor, de, propia, nota}], `fuente` |
@@ -39,6 +39,7 @@ El motor es `scripts/laminas.py`. Un encargo es un JSON: una lámina suelta o un
 | `evento` | Taller, charla, hackathon | `titulo`, `subtitulo`, `datos` [[icono, texto]], `agenda` [[lugar o tema, cuándo]], `foto`, `foco` (`xMidYMax` por defecto: muestra la parte de abajo de la foto, donde suele estar la gente; `xMidYMid` o `xMidYMin` si lo importante está arriba) |
 | `texto` | Solo información, sin imagen | `texto` (1–3 frases), `marcar` (2–4 palabras exactas del texto), `pie`, `logo` |
 | `collage` | Varias fotos o videos: recap de un evento, ganadores, una semana de talleres | `titulo` (≤10, con `**clave**`), `texto`, `medios` [2–4 rutas de foto o video], `disposicion`: `mosaico` (una grande y las demás en columna, se sale por abajo o, si hay `pie` o LiFE, por la derecha), `tira` (3–4 piezas altas lado a lado que se salen por izquierda y derecha) o `pila` (tarjetas apiladas como documentos, en abanico de 5 a 6° con las de atrás corridas ~90 px para que se vean, la de enfrente derecha y la más grande; titular centrado. La última de `medios` va enfrente: pon ahí la toma que se entiende sola y un video atrás, que corre asomado). `focos` [uno por medio], `pie` (pie de foto sans), `logo` (false), `inicio_video` (número o lista) |
+| `vacante` | Convocatoria de puestos (coordinaciones, staff, voluntariado) como carrusel completo | `diseno` y `parte`: ver «Lámina `vacante`» abajo |
 | `cierre` | Última lámina | `frase` (≤10), `enlace`, `aviso` (obligatorio: "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."), `datos` [[icono, texto]] (píldoras con contorno bajo el enlace, p. ej. la fecha de cierre) |
 
 ## Lámina `codigo`: enseñar un prompt o un fragmento de código
@@ -70,6 +71,37 @@ esa lámina corre más rápido en vez de cortar lo último (también en `pasos` 
 En el texto de código (`codigo`, `subrayar`, `lineas`, `pedido`) la revisión no marca « / »
 como separador. Evita palabras de 5 o más mayúsculas (p. ej. `README`): cuentan como vicio.
 
+## Lámina `vacante`: convocatoria de puestos
+
+Cinco direcciones de diseño, cada una con sus cuatro partes de carrusel (dic 2026: la convocatoria
+de directores con `notificaciones`, `tareas` y `diagonal` se veía simple). Viven en
+`scripts/laminas_convocatoria.py`. Ejemplo completo de cada diseño (5 láminas: portada, dos
+puestos, postula y cierre) en `pruebas/convocatoria-v3/encargos/`. `parte: "cierre"` lleva el
+bloque LiFE como el tipo `cierre`. Clawd va en portada, postula o cierre, nunca en `puesto`.
+
+| `diseno` | Qué se ve | Fondo que le va |
+|---|---|---|
+| `foto` | Editorial: foto real a sangre y tarjetas de UI montadas sobre su canto (tarjetas de puesto en la portada, ficha del puesto con etiquetas sobre la foto, navegador con el formulario de postulación, foto de grupo en el cierre) | `marfil` |
+| `chat` | Cada parte es una conversación en claude.ai: inicio atenuado con la caja del prompt en foco, la respuesta de Claude con su frase subrayada y el documento con las tareas, notas a mano en el margen | `arcilla` |
+| `antes_despues` | Hoja de apuntes girada y atenuada («Sin este rol», preguntas sin dueño) → ficha blanca del puesto, con flecha a mano; calendario con el día encerrado → página de postulación; lugares vacíos «¿Tú?» en el cierre | `salvia` |
+| `anotado` | El texto partido en partes con marcatexto pastel y una llave con su etiqueta a la derecha (convocatoria, tareas del puesto, cómo postularse); frase del cierre con marcatexto | `lavanda` |
+| `expediente` | Carpetas y fichas con pestaña apiladas en diagonal: la oferta completa (chips, tareas, botón con cursor) con la otra vacante asomando atrás; ficha de postulación; carpeta del equipo en el cierre | `azul` |
+
+| `parte` | Campos |
+|---|---|
+| `portada` | `titulo`, `texto`, `estado` (píldora con punto verde), `puestos` [{`nombre`, `resumen`, `icono`, `pestana`}]; `foto` (foto); `pregunta`, `respuesta`, `frase`, `saludo` (chat); `antes`, `titulo_antes`, `fecha` (antes_despues); `partes` [{`texto`, `etiqueta`, `color`}] y `encabezado` (anotado) |
+| `puesto` | `titulo`, `puesto`, `sub`, `icono`, `color` (cuadro del icono: salvia, azul, lavanda, arena, rosa), `descripcion`, `tareas` [{`texto`, `icono`, `etiqueta`}], `rotulo` («Qué harás»); `foto`, `alto_foto` (foto); `pregunta`, `previo`, `respuesta`, `frase`, `notas` [{`texto`, `a`: pregunta, respuesta o tareas}] (chat); `texto`, `antes` [preguntas], `pie` (antes_despues); `tip`, `tip_rotulo` (anotado); `pestana`, `chip_n`, `otra`, `otra_n`, `fecha`, `enlace` (expediente) |
+| `postula` | `titulo`, `texto`, `enlace`, `fecha`, `bio`, `puestos` (para el formulario); `foto` (foto); `pregunta`, `respuesta`, `frase`, `nota` (chat); `nota`, `etiqueta_antes`, `etiqueta_despues` (antes_despues; el calendario sale de `anio`, `mes`, `dia`); `partes` (anotado) |
+| `cierre` | `titulo`, `enlace`, `fecha`, `aviso`, `clawd`; `foto` (foto); `pregunta` (chat: lo que se escribe en la caja); `puestos` (antes_despues); `nota`, `marca` (anotado); `pestana` (expediente) |
+
+Iconos de línea propios para `icono` y `tareas`: `llave`, `codigo`, `soporte`, `hoja`, `brote`,
+`grafica`, `maletin`, `enlace`, `chispa`, `mas`, además de los de siempre (`calendario`, `globo`…).
+Los nombres de UI («Convocatoria de directores», «Elige la coordinación», «Postularme») son
+etiquetas ilustrativas: no escribas en ellas datos que la convocatoria no dé (horas, requisitos).
+Animación: titular por palabras, tarjetas y ventanas que suben, prompts que se escriben, cursor
+que hace clic en enviar o en «Postularme», marcatexto que barre, llaves, flechas y subrayados que
+se dibujan; el reloj se acelera si la escena no cabe en 7 s (como en `codigo`).
+
 ## `pasos` con estilo
 
 Los estilos de lista de los reels en una sola lámina 4:5. `pasos` lleva cadenas o
@@ -84,6 +116,30 @@ Ejemplos: `pruebas/listas-laminas/encargos/`.
 | `diagonal` | Tarjetas apiladas en diagonal como documentos, con pestaña (chip mono, «Paso 1 de 4», tres puntos); la de arriba con chip naranja. Si caben, todas muestran su texto; si no, las de atrás solo su pestaña | `rotulo_paso` («Paso {k} de {n}») |
 | `tareas` | Ventana atenuada de base y panel de tareas tipo app: casillas hechas, la actual con fondo tenue y cursor, las demás abiertas | `panel` (nombre del panel), `contador` (por defecto «2/4 hechas»), `foco` (cuántas van hechas) |
 | `tarjetas` | Rejilla de tarjetas (2×2, 1×3, 2×3) con chip mono, flecha ↗, la `muestra` en chico (terminal, editor, app, navegador o prompt), título serif y línea sans; la `foco` blanca, levantada y subrayada. Para listas que no son secuencia | `foco`, `muestra` |
+| `demo_ventana` | El paso actual como chat de claude.ai: titular del paso arriba; la ventana trae los pasos como pestañas (la actual abierta con su número, las hechas con palomita), la ruta «Título › Paso 2 de 4», el prompt que se escribe, la respuesta de Claude con su `frase` en marcatexto, el documento que entrega y la caja para responder que se sale por abajo | `foco` (por defecto 0), `inicial` |
+| `demo_foto` | Foto real a sangre arriba (48 % del alto) con los pasos como etiquetas encima; sobre su canto el prompt que se escribe y el cursor hace clic, la respuesta corrida; abajo «Título · Paso 3 de 4», el titular del paso y el pie «Sigue: siguiente paso →» | `foto` (en la lámina o en cada paso), `foco_foto` (`xMidYMid`…), `alto_foto`, `sigue` (false quita el pie) |
+| `demo_antes_despues` | El paso como transformación: «Antes» en hoja girada y atenuada (`antes`), «Le pides» (`prompt`) abajo a la izquierda y «Después» en tarjeta blanca que se sale por la derecha con la respuesta de Claude y el resultado; flechas a mano; abajo la línea de avance con todos los pasos | `foco`, `etiqueta_antes`, `etiqueta_prompt`, `etiqueta_despues`, `rotulo_entrega` |
+| `demo_anotado` | Todos los pasos en un solo prompt: cada paso es una parte (`parte`) con marcatexto pastel y una llave a mano con su número y su titular; debajo la respuesta de Claude corrida y la ficha «Tip:». Titular de la lámina arriba | `respuesta`, `frase` (de la respuesta), `tip`, `foco` (opcional: atenúa las demás partes) |
+| `demo_pila` | El paso actual en una tarjeta grande (chip, titular subrayado, conversación y documento) y detrás, asomando por arriba, los pasos que siguen con su número, titular y «Sigue»; los hechos en una fila «Listo:» con palomitas | `foco` (por defecto 0), `rotulo_paso` |
+
+**Familia `demo_*` (dic 2026).** Ramses vio la comparativa de estilos y solo le vio potencial a `demo`
+(cada paso muestra la acción real), pero la tarjeta se veía sola. Estos cinco demuestran cada paso
+con algo concreto. Cada paso puede traer `nombre` (corto, para pestañas, etiquetas y la línea de
+avance; si no, la palabra en negrita del titular) y una `muestra` con lo que el estudiante le pide a
+Claude y lo que sale:
+
+```json
+{"titulo": "Haz una **pregunta** que se pueda medir", "texto": "...", "nombre": "Pregunta",
+ "muestra": {"prompt": "...", "respuesta": "...", "frase": "palabras exactas de la respuesta",
+             "antes": "lo que harías sin pensarlo", "despues": {"titulo": "...", "texto": "..."},
+             "parte": "el trozo del prompt único (demo_anotado)"}}
+```
+
+Cada diseño usa lo suyo y omite lo que falte: `ventana` y `pila` usan prompt, respuesta, frase y
+`despues` (como documento); `foto`, prompt, respuesta y frase; `antes_despues`, todo menos `parte`;
+`anotado`, solo `parte`. Las respuestas inventadas deben sonar a Claude (concretas, cortas, con una
+pregunta de vuelta cuando toca). Nada de «1. 2. 3.» ni numerales grandes. Ejemplos (dos encargos por
+diseño): `pruebas/listas-demo/encargos/`.
 
 ## Clawd (opcional)
 
@@ -92,6 +148,12 @@ Ejemplos: `pruebas/listas-laminas/encargos/`.
 
 - `pose`: `base`, `audifonos` (fijas), `bandera`, `caminando`, `saltando`, `confeti`
   (animadas: en la lámina fija sale su `estatico.png`; en el video, su bucle de cuadros).
+  Poses de comunidad (animadas): `durmiendo` (vacaciones, descanso, «nos vemos en
+  enero»), `saludando` (bienvenidas, hola/adiós), `programando` (Clawd en su laptop:
+  proyectos, finales, hackathon), `pensando` (con foco: glosario, skills, «¿sabías
+  que…?» en portada o cierre), `cafe` (desvelos, semana de finales, coworking) y
+  `navidad` (gorro de Santa, saluda: diciembre). De dónde sale cada una y su licencia:
+  `assets/clawd/FUENTES.md`.
 - `posicion`: `esquina-inf-der`, `esquina-inf-izq`, `repisa` (parado en el canto de
   arriba de la tarjeta o foto principal: la foto de la convocatoria o el evento, la
   tarjeta del prompt, la tarjeta de enfrente de la pila, la píldora del enlace del
@@ -156,6 +218,7 @@ mezclar imágenes y videos en un mismo carrusel.
 | `paso` + `ui` | El panel sube, las filas aparecen en orden y cada interruptor se enciende; la flecha curva se dibuja |
 | `paso` + `prompt` | La tarjeta mono sube y el prompt se escribe con cursor de bloque que parpadea; la respuesta aparece y la flecha se dibuja |
 | `paso` + `notificaciones` / `foto` | Notificaciones apiladas; la foto aparece y se acerca despacio, luego la píldora y la notificación |
+| `pasos` `demo_*` | `ventana`: la ventana sube, las pestañas aparecen en orden, el prompt se escribe en su burbuja, la respuesta de Claude sale por palabras y se marca su frase, el documento sube; `foto`: la foto aparece, las etiquetas caen, el prompt se escribe y el cursor hace clic en enviar, la respuesta y el pie «Sigue» con su flecha; `antes_despues`: la línea de avance se barre, la hoja de antes sube, la flecha se dibuja, el prompt se escribe, la tarjeta de después sube con la respuesta y el resultado; `anotado`: cada parte se escribe con su marcatexto, su llave y su etiqueta, luego la respuesta y el tip; `pila`: las tarjetas de atrás caen una por una, la del paso sube, el titular se subraya y la conversación se escribe |
 | `pasos` con `estilo` | `demo`: la cabecera y la tira, el titular por palabras, la tarjeta sube y su muestra se escribe; `nodos`: cada nodo entra de su lado y la flecha se dibuja antes; `diagonal`: cada hoja entra desde la derecha girada y se asienta; `tareas`: la ventana y el panel suben, filas en orden, el cursor llega a la casilla; `tarjetas`: entran escalonadas y se subraya la de foco |
 | `pasos` | La tarjeta de enlace entra desde la derecha; el cursor llega, hace clic y la tarjeta se levanta; la lista aparece paso por paso |
 | `nivel` | La carpeta entra deslizándose; los puntos de nivel se rellenan uno por uno; nombre, texto y lista |

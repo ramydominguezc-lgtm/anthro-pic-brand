@@ -1,0 +1,74 @@
+{
+ "fondo": "lavanda",
+ "tipo": "pasos",
+ "estilo": "demo_foto",
+ "titulo": "Prepara tu examen con Claude",
+ "pasos": [
+  {
+   "titulo": "Sube tus **apuntes** a un proyecto",
+   "texto": "Así cada pregunta sale de lo que viste en clase.",
+   "nombre": "Apuntes",
+   "muestra": {
+    "prompt": "Te subí mis apuntes de bioquímica, unidades 3 y 4. El examen es el jueves.",
+    "respuesta": "Ya los leí. Son cuatro temas: glucólisis, ciclo de Krebs, cadena de electrones y fermentación. ¿Empezamos por el que más te cuesta?",
+    "frase": "¿Empezamos por el que más te cuesta?",
+    "antes": "Tres cuadernos y doce fotos del pizarrón",
+    "despues": {
+     "titulo": "Proyecto Bioquímica",
+     "texto": "Unidades 3 y 4, las presentaciones del profe y la guía del examen."
+    },
+    "parte": "Te subí al proyecto mis apuntes de las unidades 3 y 4."
+   }
+  },
+  {
+   "titulo": "Pídele **una** pregunta a la vez",
+   "texto": "Contestas tú antes de ver la siguiente.",
+   "nombre": "Preguntas",
+   "muestra": {
+    "prompt": "Hazme 10 preguntas de opción múltiple, una a la vez, y espera mi respuesta.",
+    "respuesta": "Va la primera, de 10. ¿Dónde ocurre la glucólisis? En la mitocondria, en el citoplasma o en el núcleo.",
+    "frase": "¿Dónde ocurre la glucólisis?",
+    "antes": "Releer los apuntes tres veces",
+    "despues": {
+     "titulo": "Pregunta 1 de 10",
+     "texto": "¿Dónde ocurre la glucólisis? Mitocondria, citoplasma o núcleo."
+    },
+    "parte": "Hazme 10 preguntas de opción múltiple, una a la vez."
+   }
+  },
+  {
+   "titulo": "Repasa lo que **fallaste**",
+   "texto": "Que te explique por qué, no solo cuál era.",
+   "nombre": "Errores",
+   "muestra": {
+    "prompt": "Fallé la 4 y la 7. Explícame por qué, sin darme otra vez las respuestas.",
+    "respuesta": "En la 4 confundiste dónde se hace más energía: casi todo el ATP sale de la cadena de electrones, no de la glucólisis. ¿Qué crees que pasó en la 7?",
+    "frase": "casi todo el ATP sale de la cadena de electrones",
+    "antes": "Ver la calificación y seguir",
+    "despues": {
+     "titulo": "Lo que fallaste",
+     "texto": "Pregunta 4: dónde se hace más ATP. Pregunta 7: qué pasa sin oxígeno."
+    },
+    "parte": "Cuando falle, explícame por qué antes de seguir."
+   }
+  },
+  {
+   "titulo": "Cierra con un **resumen** de una página",
+   "texto": "Lo que fallaste va primero.",
+   "nombre": "Resumen",
+   "muestra": {
+    "prompt": "Hazme un resumen de una página para el jueves, empezando por lo que fallé.",
+    "respuesta": "Listo: una página con tus dos temas débiles arriba, cuatro ideas clave y tres preguntas para repasar en el camión.",
+    "frase": "tus dos temas débiles arriba",
+    "antes": "Cuarenta páginas de apuntes",
+    "despues": {
+     "titulo": "Repaso para el jueves",
+     "texto": "Tus dos temas débiles arriba, cuatro ideas clave y tres preguntas de práctica."
+    },
+    "parte": "Al final, arma un resumen de una página con lo que fallé arriba."
+   }
+  }
+ ],
+ "foco": 0,
+ "foto": "assets/fotos/libres/05-laptop-cafe-escritorio.jpg"
+}

@@ -48,12 +48,15 @@ bienvenidas y cierres; el motor busca dónde no pise texto ni logos. Ver
 ## Tipos de lámina
 
 `portada`, `paso`, `pasos`, `nivel`, `tabla`, `resultado`, `practica`, `codigo`,
-`convocatoria`, `evento`, `texto`, `collage`, `cierre`. Qué lleva cada uno y cómo se ve está
+`convocatoria`, `evento`, `texto`, `collage`, `cierre`, `vacante`. Qué lleva cada uno y cómo se ve está
 en `references/encargos.md`; un ejemplo de cada uno en `ejemplos/carruseles/`.
 
 **Prompt o código (`codigo`)**: diez diseños con `diseno` (`conversacion`, `editor`, `terminal`,
 `contraste`, `foco`, `diagonal`, `anotado`, `foto`, `antes_despues`, `plantilla`). Úsalos en vez de
 un `paso` con una sola tarjeta de prompt: una lámina de una tarjeta y una flecha se ve vacía.
+**Convocatorias de puestos (`vacante`)**: cinco diseños de carrusel completo (`foto`, `chat`,
+`antes_despues`, `anotado`, `expediente`), cada uno con `parte` `portada`, `puesto`, `postula` y
+`cierre`. Úsalos en vez de `convocatoria` + `pasos` cuando hay varios puestos que explicar.
 **Listas**: `pasos` con `estilo` (`demo`, `nodos`, `diagonal`, `tareas`, `tarjetas`) en vez del
 índice 01 02 03. Si la lámina es de una función de la app, usa una captura real (`captura`), no un
 panel con interruptores inventado.

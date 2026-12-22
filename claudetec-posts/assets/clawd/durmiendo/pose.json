@@ -1,0 +1,16 @@
+{
+  "pose": "durmiendo",
+  "ancho": 494,
+  "alto": 437,
+  "celda": 19,
+  "cuerpo": [
+    9,
+    10,
+    24,
+    16
+  ],
+  "fps": 12.5,
+  "cuadros": 47,
+  "bucle": true,
+  "fuente": "jin3107/pixel-pet docs/media/sleep.gif (MIT, © 2026 Jinn), cuadros 3–16"
+}

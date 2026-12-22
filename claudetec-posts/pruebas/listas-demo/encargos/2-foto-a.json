@@ -1,0 +1,74 @@
+{
+ "fondo": "greige",
+ "tipo": "pasos",
+ "estilo": "demo_foto",
+ "titulo": "Un experimento",
+ "pasos": [
+  {
+   "titulo": "Haz una **pregunta** que se pueda medir",
+   "texto": "No si la música sirve, sino cuánto cambia tu calificación.",
+   "nombre": "Pregunta",
+   "muestra": {
+    "prompt": "Quiero saber si estudiar con música me ayuda. ¿Cómo lo convierto en algo que pueda medir?",
+    "respuesta": "Mide un número: cuántos aciertos sacas en un quiz de 10 preguntas después de 30 minutos de estudio, con música y sin música.",
+    "frase": "cuántos aciertos sacas",
+    "antes": "¿La música me ayuda a estudiar?",
+    "despues": {
+     "titulo": "Pregunta medible",
+     "texto": "¿Cuántos aciertos de 10 cambian si estudio 30 minutos con música?"
+    },
+    "parte": "Quiero saber cuántos aciertos de 10 cambian si estudio con música."
+   }
+  },
+  {
+   "titulo": "Cambia **una** sola cosa",
+   "texto": "Si cambias dos a la vez, no sabrás cuál funcionó.",
+   "nombre": "Una variable",
+   "muestra": {
+    "prompt": "Voy a probar con música, en la biblioteca y en la mañana. ¿Está bien así?",
+    "respuesta": "Cambia solo la música. Si también cambias el lugar y la hora, no sabrás cuál de las tres movió tu calificación.",
+    "frase": "Cambia solo la música.",
+    "antes": "Música, biblioteca y en la mañana, todo a la vez",
+    "despues": {
+     "titulo": "Lo único que cambia",
+     "texto": "Con música o sin música. Mismo lugar, misma hora, 30 minutos."
+    },
+    "parte": "Solo cambio la música: mismo lugar, misma hora, 30 minutos."
+   }
+  },
+  {
+   "titulo": "Ten un grupo de **control**",
+   "texto": "Gente parecida, sin el cambio, para comparar.",
+   "nombre": "Control",
+   "muestra": {
+    "prompt": "¿Contra quién comparo mis resultados?",
+    "respuesta": "Pide a 6 compañeros de tu grupo que estudien el mismo tema en silencio. Ellos son tu control: misma clase, mismo quiz.",
+    "frase": "Ellos son tu control",
+    "antes": "Solo yo, con música",
+    "despues": {
+     "titulo": "Dos grupos",
+     "texto": "Grupo A estudia con música. Grupo B, en silencio. Mismo tema y mismo quiz."
+    },
+    "parte": "Un grupo de compañeros estudia lo mismo en silencio, para comparar."
+   }
+  },
+  {
+   "titulo": "Decide **antes** qué vas a medir",
+   "texto": "Así no eliges el resultado que te conviene.",
+   "nombre": "Medición",
+   "muestra": {
+    "prompt": "Antes de empezar, ayúdame a definir qué voy a medir y cómo.",
+    "respuesta": "Escribe hoy la regla: aciertos en el quiz de 10, el viernes, igual para los dos grupos. Si el resultado no te gusta, la regla no cambia.",
+    "frase": "la regla no cambia",
+    "antes": "Ya veré qué mido al final",
+    "despues": {
+     "titulo": "Regla escrita hoy",
+     "texto": "Aciertos de 10 en el mismo quiz, el viernes. No se cambia después."
+    },
+    "parte": "Antes de empezar, ayúdame a escribir qué voy a medir y cómo."
+   }
+  }
+ ],
+ "foco": 2,
+ "foto": "assets/fotos/libres/03-post-its-plumon.jpg"
+}

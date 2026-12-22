@@ -25,6 +25,18 @@ python3 claudetec-reels/scripts/preparar_clawd.py <clawd-biblioteca> assets/claw
 | `saltando/` | animada, 21 cuadros, 12 fps, bucle | 408×510, celda 17 | `clawd-biblioteca/saltando` | Celebraciones, anuncios alegres |
 | `confeti/` | animada, 8 cuadros, 8 fps, bucle | 494×455, celda 13 | `clawd-biblioteca/confeti` | Ganadores, resultados de un reto, aniversarios |
 | `audifonos/` | fija | 504×441, celda 21 | `anthro-pic-brand/assets/clawd/clawd-headphones.svg` | Sesiones de estudio, coworking |
+| `durmiendo/` | animada, 47 cuadros, 12.5 fps, bucle | 494×437, celda 19 | jin3107/pixel-pet `sleep` (MIT) | Vacaciones, descanso, «nos vemos en enero» |
+| `saludando/` | animada, 28 cuadros, 12.5 fps, bucle | 504×441, celda 21 | jin3107/pixel-pet `wave` (MIT) | Bienvenidas, hola y adiós, cierres |
+| `programando/` | animada, 20 cuadros, 12.5 fps, bucle | 504×252, celda 18 | jin3107/pixel-pet `code` (MIT), solo el tecleo | Proyectos, finales, hackathon |
+| `pensando/` | animada, 45 cuadros, 12.5 fps, bucle | 320×496, celda 16 | jin3107/pixel-pet `think` (MIT) | Glosarios, skills, «¿sabías que…?» en portada o cierre |
+| `cafe/` | animada, 18 cuadros, 6 fps, bucle | 486×414, celda 18 | dibujada en `scripts/clawd_poses.py` | Desvelos, semana de finales, coworking. Solo fondo claro |
+| `navidad/` | animada, 42 cuadros, 12.5 fps, bucle | 504×504, celda 21 | jin3107/pixel-pet `noel` (MIT) | Diciembre, vacaciones |
+
+Licencias, autores y qué se tomó de cada repositorio: `FUENTES.md`. Las seis poses nuevas
+(dic 2026) están solo en `claudetec-posts`; aún no se copian a `claudetec-reels/assets/clawd/`.
+Se regeneran con `scripts/clawd_poses.py` (`importar <gif> <pose>` o `dibujar cafe`). El Clawd
+de pixel-pet es la misma figura de 12 × 8 celdas que el de `clawd-biblioteca`, así que las poses
+conviven en un mismo carrusel (una por lámina).
 
 Cada carpeta trae `estatico.png` (transparente, pixel art subido con vecino más
 cercano a unos 512 px de lado largo) y `pose.json`

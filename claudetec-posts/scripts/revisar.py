@@ -155,12 +155,13 @@ def vicios_clawd(enc):
     if not d:
         return v
     pose = d if isinstance(d, str) else d.get("pose", "base")
-    if enc["tipo"] in SIN_CLAWD:
+    if enc["tipo"] in SIN_CLAWD or (enc["tipo"] == "vacante" and enc.get("parte", "puesto") == "puesto"):
         v.append(f"Clawd en una lámina «{enc['tipo']}»: va en eventos, convocatorias, celebraciones, bienvenidas "
                  "y cierres, nunca en datos, comparativas ni pasos.")
     fondo = enc.get("fondo") or enc.get("_fondo")
-    if pose == "bandera" and (enc.get("foto_fondo") or fondo in OSCUROS or _oscuro(fondo)):
-        v.append("Clawd con bandera sobre fondo oscuro: el asta y el damero negros se pierden. Usa fondo claro u otra pose.")
+    if pose in ("bandera", "cafe") and (enc.get("foto_fondo") or fondo in OSCUROS or _oscuro(fondo)):
+        que = "el asta y el damero negros" if pose == "bandera" else "el contorno de la taza"
+        v.append(f"Clawd ({pose}) sobre fondo oscuro: {que} se pierden. Usa fondo claro u otra pose.")
     if isinstance(fondo, str) and fondo.lower() in ("#d97757", "naranja", "coral"):
         v.append("Clawd sobre fondo naranja: desaparece.")
     return v

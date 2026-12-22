@@ -1,0 +1,17 @@
+{
+  "pose": "cafe",
+  "ancho": 486,
+  "alto": 414,
+  "celda": 18,
+  "cuerpo": [
+    0,
+    7,
+    24,
+    16
+  ],
+  "fps": 6.0,
+  "cuadros": 18,
+  "bucle": true,
+  "fuente": "dibujado en claudetec-posts/scripts/clawd_poses.py sobre assets/clawd/base",
+  "nota": "Taza y vapor propios; idea de la escena tomada solo como referencia de ItzSkyeYT/clawd-pet (arte con todos los derechos reservados, no se copió)."
+}

@@ -1,0 +1,70 @@
+{
+ "carrusel": true,
+ "fondo": "lavanda",
+ "laminas": [
+  {
+   "tipo": "portada",
+   "titulo": "Así se ve tu **semana de finales** con Claude",
+   "bajada": "Una semana cualquiera de diciembre, en tres momentos.",
+   "clawd": {
+    "pose": "cafe",
+    "posicion": "esquina-inf-izq",
+    "ancho": 240
+   },
+   "notificaciones": [
+    [
+     "Examen de Cálculo",
+     "Lunes a las 9:00"
+    ],
+    [
+     "Proyecto final",
+     "Se entrega el miércoles a las 23:59"
+    ],
+    [
+     "Último examen",
+     "Viernes a las 11:00"
+    ]
+   ]
+  },
+  {
+   "tipo": "texto",
+   "texto": "Lunes. En vez de releer todo, le pides a Claude que te haga preguntas del temario.",
+   "marcar": "te haga preguntas",
+   "clawd": {
+    "pose": "pensando",
+    "posicion": "esquina-inf-der"
+   },
+   "pie": "Prueba: «Hazme cinco preguntas del tema 3 y corrígeme»"
+  },
+  {
+   "tipo": "texto",
+   "texto": "Miércoles. Antes de entregar el proyecto final, le pides a Claude Code que lo revise contigo.",
+   "marcar": "lo revise contigo",
+   "clawd": {
+    "pose": "programando",
+    "posicion": "esquina-inf-der"
+   },
+   "pie": "Claude Code lee tu código y te propone cambios; tú decides"
+  },
+  {
+   "tipo": "texto",
+   "texto": "Viernes. Entregas el último examen y duermes doce horas seguidas.",
+   "marcar": "duermes doce horas",
+   "clawd": {
+    "pose": "durmiendo",
+    "posicion": "esquina-inf-der"
+   },
+   "pie": "Este paso no necesita prompt"
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Ánimo con tus finales",
+   "enlace": "claude.ai",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey.",
+   "clawd": {
+    "pose": "saludando",
+    "posicion": "esquina-inf-der"
+   }
+  }
+ ]
+}

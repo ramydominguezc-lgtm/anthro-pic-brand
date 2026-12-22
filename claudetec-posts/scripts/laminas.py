@@ -1716,6 +1716,9 @@ def _serios(encargo, lam):
     if lam["tipo"] == "codigo" and "codigo" not in TIPOS:
         import laminas_codigo                       # lámina de prompt o código (diez diseños)
         TIPOS.update(laminas_codigo.TIPOS_CODIGO)
+    if lam["tipo"] == "vacante" and "vacante" not in TIPOS:
+        import laminas_convocatoria                 # convocatoria de puestos (cinco diseños)
+        TIPOS.update(laminas_convocatoria.TIPOS_VACANTE)
     if _SERIOS is None and (lam["tipo"] not in TIPOS or encargo.get("tema") or lam.get("tema")):
         import laminas_serios
         TIPOS.update(laminas_serios.TIPOS_SERIOS)
@@ -1743,9 +1746,9 @@ def bloque_life(L, ruta, ctx, lam):
     ancho_l = 200   # siempre menor que el logo del grupo (270 cuando hay LiFE)
     alto_l = ancho_l * ih / iw
     x, y = w - m - ancho_l, h - m * 0.85 - alto_l
-    if lam["tipo"] in ("convocatoria", "evento") and lam.get("foto"):
+    if (lam["tipo"] in ("convocatoria", "evento") and lam.get("foto")) or ctx.get("life_izq"):
         # la foto ocupa la esquina derecha: el bloque se pasa a la izquierda, sobre fondo liso,
-        # para no tapar a nadie ni necesitar placa
+        # para no tapar a nadie ni necesitar placa (una lámina puede pedirlo con ctx["life_izq"])
         x = m
     b64 = base64.b64encode(open(ruta, "rb").read()).decode()
     L.capas.append(f'<image x="{x:.1f}" y="{y:.1f}" width="{ancho_l}" height="{alto_l:.1f}" '
@@ -1754,7 +1757,7 @@ def bloque_life(L, ruta, ctx, lam):
 
 # ---------------------------------------------------------------- Clawd
 
-TIPOS_CLAWD = ("portada", "convocatoria", "evento", "cierre", "texto", "collage")
+TIPOS_CLAWD = ("portada", "convocatoria", "evento", "cierre", "texto", "collage", "vacante")
 POSICIONES_CLAWD = ("esquina-inf-der", "esquina-inf-izq", "repisa", "junto-fecha")
 _SITIOS_CLAWD = {}
 
@@ -1822,7 +1825,7 @@ def _sitio_clawd(L, lam, ctx, d):
         from PIL import Image as _Im
         lw, lh = _Im.open(ctx["life"] if os.path.isabs(ctx["life"]) else os.path.join(RAIZ, ctx["life"])).size
         al = 200 * lh / lw
-        lx = m if (lam["tipo"] in ("convocatoria", "evento") and lam.get("foto")) else w - m - 200
+        lx = m if ((lam["tipo"] in ("convocatoria", "evento") and lam.get("foto")) or ctx.get("life_izq")) else w - m - 200
         ly = h - m * 0.85 - al
         fijo[int(ly):int(ly + al), int(lx):int(lx + 200)] = 1
     ii_c = np.pad(cont.cumsum(0).cumsum(1), ((1, 0), (1, 0)))
@@ -1978,7 +1981,8 @@ def armar_lamina(encargo, i, t=None, total=None):
                               f'stroke-dashoffset="{-s0:.1f}" ', 1)
             L.capas.append("</g>")
     # en un carrusel, el bloque va en la primera lámina y en el cierre
-    life = lam.get("life") or (encargo.get("life") if (n == 1 or i == 0 or lam["tipo"] == "cierre") else None)
+    cierre = lam["tipo"] == "cierre" or lam.get("parte") == "cierre"
+    life = lam.get("life") or (encargo.get("life") if (n == 1 or i == 0 or cierre) else None)
     ctx = {"w": w, "h": h, "m": margen(w), "i": i, "n": n, "sobre_foto": bool(foto_fondo), "life": life, **tema}
     TIPOS[lam["tipo"]](L, lam, ctx)
     with L.fijo():                       # el bloque LiFE nunca se anima ni se transparenta
@@ -2021,7 +2025,7 @@ def animar_lamina(encargo, i, base, vista=False, cuadros=True):
     # 7 s, el reloj corre más rápido (k > 1) en vez de cortar lo último (notas, flechas).
     lam = laminas_de(encargo)[i]
     k = 1.0
-    if (lam["tipo"] == "codigo" or (lam["tipo"] == "pasos" and lam.get("estilo"))) and fin > 4.2:
+    if (lam["tipo"] in ("codigo", "vacante") or (lam["tipo"] == "pasos" and lam.get("estilo"))) and fin > 4.2:
         k = fin / 4.2
         fin = 4.2
     total = duracion(fin)

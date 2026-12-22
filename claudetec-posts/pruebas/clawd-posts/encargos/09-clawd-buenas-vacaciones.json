@@ -1,0 +1,60 @@
+{
+ "carrusel": true,
+ "fondo": "azul",
+ "laminas": [
+  {
+   "tipo": "portada",
+   "titulo": "**Clawd** te desea buenas vacaciones",
+   "bajada": "Unos días sin entregas, de parte de ClaudeTec.",
+   "clawd": {
+    "pose": "navidad",
+    "posicion": "esquina-inf-izq",
+    "ancho": 240
+   },
+   "notificaciones": [
+    [
+     "Calendario",
+     "Sin clases hasta enero",
+     "Hoy"
+    ],
+    [
+     "Entregas pendientes",
+     "Ninguna por ahora"
+    ],
+    [
+     "ClaudeTec",
+     "Volvemos en enero"
+    ]
+   ]
+  },
+  {
+   "tipo": "texto",
+   "texto": "Cierra la laptop un rato. Tus proyectos van a seguir ahí en enero.",
+   "marcar": "Cierra la laptop",
+   "clawd": {
+    "pose": "durmiendo",
+    "posicion": "esquina-inf-der"
+   },
+   "pie": "Consejo de Clawd para diciembre"
+  },
+  {
+   "tipo": "texto",
+   "texto": "Si algo te da curiosidad, pregúntale a Claude por gusto, sin rúbrica ni fecha de entrega.",
+   "marcar": "por gusto",
+   "clawd": {
+    "pose": "pensando",
+    "posicion": "esquina-inf-der"
+   },
+   "pie": "Ideas: un idioma, una receta, cómo funciona un motor"
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Nos vemos en enero",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey.",
+   "clawd": {
+    "pose": "saludando",
+    "posicion": "esquina-inf-izq"
+   }
+  }
+ ]
+}

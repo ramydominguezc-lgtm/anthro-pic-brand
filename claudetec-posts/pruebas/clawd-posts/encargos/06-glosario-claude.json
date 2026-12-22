@@ -1,0 +1,105 @@
+{
+ "carrusel": true,
+ "fondo": "salvia",
+ "laminas": [
+  {
+   "tipo": "portada",
+   "titulo": "Cuatro palabras para entender a **Claude**",
+   "bajada": "Token, contexto, prompt y agente, según Anthropic.",
+   "flecha": true,
+   "carpetas": [
+    [
+     "Token",
+     "marfil"
+    ],
+    [
+     "Contexto",
+     "lavanda"
+    ],
+    [
+     "Prompt",
+     "arcilla"
+    ],
+    [
+     "Agente",
+     "azul"
+    ]
+   ]
+  },
+  {
+   "tipo": "nivel",
+   "pestana": "Glosario",
+   "color": "marfil",
+   "para": "Palabra 1 de 4",
+   "nivel": 1,
+   "nombre": "Token",
+   "texto": "Las unidades más pequeñas de un modelo de lenguaje.",
+   "etiqueta_lista": "Pueden ser",
+   "lista": [
+    "Palabras o partes de palabras",
+    "Caracteres",
+    "Incluso bytes"
+   ]
+  },
+  {
+   "tipo": "nivel",
+   "pestana": "Glosario",
+   "color": "lavanda",
+   "para": "Palabra 2 de 4",
+   "nivel": 2,
+   "nombre": "Contexto",
+   "texto": "La ventana de contexto es la cantidad de texto que el modelo puede revisar para responder. Funciona como su memoria de trabajo.",
+   "etiqueta_lista": "Cuenta todo",
+   "lista": [
+    "Tus mensajes",
+    "Los archivos",
+    "La propia respuesta"
+   ]
+  },
+  {
+   "tipo": "texto",
+   "texto": "Más contexto no siempre es mejor. Cuando crecen los tokens, la precisión y el recuerdo bajan: a eso se le llama context rot. Dale solo lo que necesita.",
+   "marcar": "context rot"
+  },
+  {
+   "tipo": "nivel",
+   "pestana": "Glosario",
+   "color": "arcilla",
+   "para": "Palabra 3 de 4",
+   "nivel": 3,
+   "nombre": "Prompt",
+   "texto": "Lo que le escribes a Claude.",
+   "etiqueta_lista": "Puede ir desde",
+   "lista": [
+    "Una pregunta simple",
+    "Un proyecto de varios pasos",
+    "Un análisis o una tarea de programación"
+   ]
+  },
+  {
+   "tipo": "nivel",
+   "pestana": "Glosario",
+   "color": "azul",
+   "para": "Palabra 4 de 4",
+   "nivel": 4,
+   "nombre": "Agente",
+   "texto": "Para Anthropic, un sistema donde el modelo dirige por sí mismo sus pasos y el uso de herramientas.",
+   "etiqueta_lista": "Un ejemplo, Claude Code",
+   "lista": [
+    "Lee archivos",
+    "Edita código",
+    "Corre comandos"
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Guárdalo para explicárselo a tu equipo",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey.",
+   "enlace": "platform.claude.com",
+   "clawd": {
+    "pose": "pensando",
+    "posicion": "esquina-inf-der"
+   }
+  }
+ ]
+}

@@ -22,7 +22,8 @@ contra las publicaciones de Claude.
    SVG editable por lámina).
 4. **Revisa:** `python3 scripts/ronda_laminas.py carpeta_de_encargos/ salida/`
    compone y revisa todo, lámina por lámina, y arma una hoja de contactos. Pasa
-   con 8 de 9 métricas dentro del rango de Claude y cero vicios.
+   con 8 de 9 métricas dentro del rango de Claude y cero vicios. Un encargo que no se
+   puede componer sale en la tabla como «NO SE COMPUSO» con el motivo; la ronda sigue.
 5. **Mírala tú.** Abre la hoja. Las métricas no ven todo: texto encimado, una foto
    mal recortada (usa `foco`), una lámina que se siente vacía. Prueba del logo:
    tápalo; ¿se sigue viendo de la familia de Claude?
@@ -53,7 +54,7 @@ en `references/encargos.md`; un ejemplo de cada uno en `ejemplos/carruseles/`.
 **Posts serios** (ciencia, datos, investigación, como el Science Blog y el Índice Económico de
 Anthropic): `grafica` (líneas, barras, puntos, con marco greige, tarjeta marfil y pie
 «FIGURA 1» + hallazgo), `hallazgos` (índice 01 02 en mono, entradilla o ranking; nunca
-«1. 2. 3.»), `paper`, `cifra_contexto`, `diagrama` (regiones o apilado) y `titulo_partido`
+«1. 2. 3.», tampoco en `pasos`, que ya sale como índice), `paper`, `cifra_contexto`, `diagrama` (regiones o apilado) y `titulo_partido`
 (portada sans + serif con un collage de archivo y un solo punto resaltado). Un color de dato
 por lámina: naranja de datos para lo protagonista, azul para comparar, grises para lo demás.
 **Temporada:** `"tema": "navidad"` con `"variante": "tarjeta"` o `"terminal"` y el tipo

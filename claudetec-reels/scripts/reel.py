@@ -12,7 +12,10 @@ de cuadros (<salida>-cuadros.png) para revisar el reel de un vistazo.
 Tipos de escena: titular, foto, notificaciones, codigo, trazo, cierre, y las listas
 y recursos de los reels largos: pasos (un paso por pantalla), carpetas (una carpeta
 con pestaña por elemento), camino (línea de tiempo o lista que se palomea), pila
-(hojas que se apilan en un marco) y ventana (foto o clip en una tarjeta).
+(hojas que se apilan en un marco) y ventana (foto o clip en una tarjeta); para piezas serias,
+grafica (figura de datos con marco greige, tarjeta marfil y pie en dos niveles) y hallazgos
+(resultados sin «1. 2. 3.»); y postal, la felicitación del tema navidad.
+El brief acepta "tema": "navidad" con "variante" tarjeta o terminal (sin nieve).
 Cualquier escena acepta "clawd" (la mascota en pixel art, con su animación por
 cuadros y, en temporada, "accesorio": "gorro") y "nieve"; el brief acepta "life"
 (el bloque LiFE, fijo en el cierre). foto y ventana aceptan clips de video.
@@ -47,6 +50,16 @@ FONDOS = {
     "greige": "#e3dad0", "arcilla": "#ebc9b9", "lavanda": "#cdcada", "salvia": "#bcd3cb",
     "marfil": "#f8f6f1", "azul": "#c5d3de", "crema": CREMA, "tinta": TINTA,
 }
+# figuras de datos (Índice Económico y blog de Ciencia de Anthropic, 2026; investigacion/serios.md)
+MARCO_FIG, TARJETA_FIG = "#e8e5dc", "#faf9f5"
+EJE, TXT_EJE, REJILLA, BANDA = "#73726d", "#63625e", "#e6e4dd", "#efebe3"
+DATO, DATO_2, DATO_GRIS, DATO_TENUE, ERROR = "#eb6834", "#4a8fde", "#73726d", "#cfcbc2", "#3d3d3a"
+FONDOS["figura"] = MARCO_FIG
+# temporada (felicitación de dic 2025 y «gift.txt» / «santa-clawd» de Claude)
+NAV_SALVIA, NAV_ONDA, NAV_TARJETA = "#728a5a", "#86a06d", "#f6f6f0"
+TERM_FONDO, TERM_BARRA, TERM_TITULO, TERM_TENUE = "#1e1e1c", "#3d3d3b", "#8a877f", "#a9a69d"
+NAV_VERDE, NAV_VERDE_CLARO, NAV_ROSA = "#427260", "#6fa58c", "#b86a80"
+ESCALA_TARJETA = 0.9
 LEGAL = "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
 
 FAMILIA = {"serif": "Claudetec Serif", "sans": "Claudetec Sans", "mono": "Claudetec Mono"}
@@ -627,15 +640,30 @@ class Escena:
         self.tipo = d["tipo"]
         self.dur = float(d.get("duracion") or self.duracion_def(d))
         self.nieve = bool(d.get("nieve"))
-        self.fondo = FONDOS.get(d.get("fondo", fondo), FONDOS["greige"])
-        self.oscuro = self.fondo == TINTA
+        # tema de temporada (ver «Navidad» en SKILL.md): cambia el fondo de toda escena menos «foto»
+        self.variante = None
+        if d.get("tema") == "navidad" and self.tipo != "foto":
+            self.variante = d.get("variante", "tarjeta")
+            if self.variante not in ("tarjeta", "terminal"):
+                raise SystemExit(f"tema navidad: variante «{self.variante}» desconocida (tarjeta o terminal).")
+        if self.variante == "tarjeta":
+            self.fondo = NAV_TARJETA
+        elif self.variante == "terminal":
+            self.fondo = TERM_FONDO
+        else:
+            self.fondo = FONDOS.get(d.get("fondo", fondo), FONDOS["greige"])
+        self.oscuro = self.fondo in (TINTA, TERM_FONDO)
         self.tinta = CREMA if self.oscuro else TINTA
         self.muted = "#a8a59c" if self.oscuro else MUTED
+        # color de los trazos a mano y las palomitas: naranja de marca, o el acento del tema
+        self.acento = {"tarjeta": NAV_SALVIA, "terminal": NAV_ROSA}.get(self.variante, NARANJA)
+        # en la tarjeta, todo lo de encima se encoge un 10 % hacia el centro para dejar aire dentro de la tarjeta
+        self.escala = ESCALA_TARJETA if self.variante == "tarjeta" else 1.0
         self.t0 = t0
         self.cajas = []     # cajas de texto en coordenadas del lienzo, sin zoom: (x, y, w, h, texto, con_zoom)
         self.otros = []     # lo demás que no puede caer en zona tapada: (clase, x, y, w, h, etiqueta, con_zoom)
         self.armar()
-        self.clawd = Clawd(d["clawd"], self) if d.get("clawd") else None
+        self.clawd = Clawd(self.d["clawd"], self) if self.d.get("clawd") else None
         if self.clawd:
             self.otros.append(("clawd", *self.clawd.caja(), f"Clawd {self.clawd.pose}", False))
 
@@ -647,9 +675,12 @@ class Escena:
         return [(min(0.9, self.dur * 0.3), 1), (self.dur * 0.82, 0)]
 
     def fondo_svg(self, t):
-        """Fondo plano; con «nieve», unos copos de pixel art que caen despacio (detrás de todo)."""
+        """Fondo plano; con «nieve», unos copos de pixel art que caen despacio (detrás de todo). Con el tema
+        navidad, el marco de la variante (tarjeta marfil sobre salvia con ondas, o terminal con borde punteado)."""
         if MASCARA:
             return ""
+        if self.variante:
+            return fondo_navidad(self.variante, t, self.dur)
         return f'<rect width="{W}" height="{H}" fill="{self.fondo}"/>' + (nieve_svg(t, self.oscuro) if self.nieve else "")
 
     # dónde va Clawd si el brief no lo dice
@@ -670,11 +701,20 @@ class Escena:
         return CENTRO_Y
 
     def encima(self, t, ctx):
-        """Capa fija encima de todo: Clawd (y el bloque LiFE en el cierre)."""
+        """Capa fija encima de todo: Clawd."""
         return self.clawd.svg(t) if self.clawd else ""
 
+    def encima_fijo(self, t, ctx):
+        """Lo que no se encoge con el tema (el bloque LiFE del cierre)."""
+        return ""
+
     def dibujar_todo(self, t, ctx):
-        return self.dibujar(t, ctx) + self.encima(t, ctx)
+        if self.escala == 1.0:
+            return self.dibujar(t, ctx) + self.encima(t, ctx) + self.encima_fijo(t, ctx)
+        s = self.escala
+        tr = f"translate({W / 2:.1f} {CENTRO_Y:.1f}) scale({s:.4f}) translate({-W / 2:.1f} {-CENTRO_Y:.1f})"
+        return (self.fondo_svg(t) + f'<g transform="{tr}">{self.capa(t, ctx)}{self.encima(t, ctx)}</g>'
+                + self.encima_fijo(t, ctx))
 
     def armar(self):
         pass
@@ -691,10 +731,14 @@ class Escena:
         """Capa que no lleva el zoom lento (texto sobre foto, por ejemplo)."""
         return ""
 
-    def dibujar(self, t, ctx):
+    def capa(self, t, ctx):
+        """Todo lo que va sobre el fondo: el contenido con su zoom lento y la capa fija."""
         z = self.zoom(t)
         tr = f"translate({W / 2:.1f} {CENTRO_Y:.1f}) scale({z:.5f}) translate({-W / 2:.1f} {-CENTRO_Y:.1f})"
-        return self.fondo_svg(t) + f'<g transform="{tr}">{self.contenido(t, ctx)}</g>{self.fijo(t, ctx)}'
+        return f'<g transform="{tr}">{self.contenido(t, ctx)}</g>{self.fijo(t, ctx)}'
+
+    def dibujar(self, t, ctx):
+        return self.fondo_svg(t) + self.capa(t, ctx)
 
     def caja(self, x, y, w, h, texto, con_zoom=True):
         self.cajas.append((x, y, w, h, texto, con_zoom))
@@ -750,6 +794,8 @@ class Trazo(Escena):
             # la palabra clave va sola en su línea para que el círculo no pise a sus vecinas
             a = titulo.index("**")
             b = titulo.index("**", a + 2) + 2
+            while b < len(titulo) and titulo[b] in ",.;:!?)»":    # «**engaña**?»: el signo va con la palabra
+                b += 1
             titulo = "\n".join(p for p in (titulo[:a].strip(), titulo[a:b], titulo[b:].strip()) if p)
         self.tit = Bloque(titulo, "serif", int(d.get("tamano", 112)), 880, max_lineas=4,
                           interlinea=1.3 if self.forma == "circulo" else 1.12)
@@ -784,7 +830,7 @@ class Trazo(Escena):
 
     def _lazo(self):
         # entra por la izquierda bajo la frase, hace un rizo y sale por la derecha
-        y = self.tit.bottom + 120
+        y = self.tit.bottom + 170          # el rizo sube ~140 px: así no toca la última línea de la frase
         pts = [(-60, y + 40), (150, y + 10), (330, y + 40), (500, y + 30), (640, y - 20), (700, y - 95),
                (650, y - 140), (585, y - 95), (600, y - 10), (700, y + 45), (860, y + 40), (1000, y - 5), (1150, y - 60)]
         return self._catmull(pts)
@@ -815,7 +861,7 @@ class Trazo(Escena):
         trazo = ""
         if p > 0:
             off = self.largo * (1 - p)
-            trazo = (f'<path d="{self.d_path}" fill="none" stroke="{NARANJA}" stroke-width="10" stroke-linecap="round" '
+            trazo = (f'<path d="{self.d_path}" fill="none" stroke="{self.acento}" stroke-width="10" stroke-linecap="round" '
                      f'stroke-linejoin="round" stroke-dasharray="{self.largo:.1f} {self.largo + 10:.1f}" '
                      f'stroke-dashoffset="{off:.1f}"/>')
         ini_txt = self.t0 + (0.55 if self.forma == "lazo" else -0.1)
@@ -825,7 +871,7 @@ class Trazo(Escena):
             p = prog(t, self.tit.fin(self.t0, 0.14) + 0.05, 0.9, SUAVE)
             off = self.largo * (1 - p)
             trazo = "" if p <= 0 else (
-                f'<path d="{self.d_path}" fill="none" stroke="{NARANJA}" stroke-width="8" stroke-linecap="round" '
+                f'<path d="{self.d_path}" fill="none" stroke="{self.acento}" stroke-width="8" stroke-linecap="round" '
                 f'stroke-linejoin="round" stroke-dasharray="{self.largo:.1f} {self.largo + 10:.1f}" stroke-dashoffset="{off:.1f}"/>')
         s = trazo + self.tit.svg(t, ini_txt, 0.14, self.tinta, ctx)
         if self.sub:
@@ -1030,6 +1076,8 @@ class Codigo(Escena):
         term = self.estilo == "terminal"
         col_txt = CREMA if term else self.tinta
         col_clave = "#9c978c" if term else self.muted
+        if self.variante == "terminal":
+            col_clave = NAV_VERDE_CLARO      # tema navidad, terminal: la clave en verde apagado, como «gift.txt»
         g = [f'<g opacity="{p:.3f}" transform="translate(0 {dy:.1f})">']
         if term:
             g.append(f'<rect x="{self.tx + 10}" y="{self.ty + 18:.1f}" width="{self.tw - 20}" height="{self.th}" rx="32" '
@@ -1113,8 +1161,8 @@ class Cierre(Escena):
         # Clawd se va con la frase: no comparte cuadro con el logo del grupo
         return self.t_b - 0.3
 
-    def encima(self, t, ctx):
-        s = super().encima(t, ctx)
+    def encima_fijo(self, t, ctx):
+        s = ""
         if self.life:
             if self.life_placa:
                 s += (f'<rect x="{self.life_x - 22}" y="{self.life_y - 22}" width="{self.life_w + 44}" '
@@ -1545,7 +1593,7 @@ class Camino(Escena):
             L = max(L, self.Ls[i - 1] + (self.Ls[i] - self.Ls[i - 1]) * prog(t, self.ti[i] - 0.8, 0.75, SUAVE))
         s = ""
         if L > 0:
-            s += trazo_parcial(self.d_path, self.largo, L / self.largo, NARANJA, 8)
+            s += trazo_parcial(self.d_path, self.largo, L / self.largo, self.acento, 8)
         aparece = prog(t, self.t0 + 0.2, 0.5)
         final = prog(t, self.dur - 1.2, 0.6) if n >= 3 else 0.0
         for i, e in enumerate(self.els):
@@ -1573,7 +1621,7 @@ class Camino(Escena):
             cx, cy = self.x_est, e["y_est"] + dy
             s += (f'<rect x="{cx - 23}" y="{cy - 23:.1f}" width="46" height="46" rx="10" fill="none" '
                   f'stroke="{self.tinta}" stroke-width="3" opacity="{a * (1 - 0.4 * hecho):.3f}"/>')
-            s += palomita(cx + 4, cy - 4, 30, prog(t, self.tk[i], 0.4, SUAVE), NARANJA, 7)
+            s += palomita(cx + 4, cy - 4, 30, prog(t, self.tk[i], 0.4, SUAVE), self.acento, 7)
             g = self.item(e, t, self.ta[i], op, self.tinta)
             s += f'<g transform="translate(0 {dy:.1f})">{g}</g>' if dy > 0.05 else g
         return s
@@ -1740,9 +1788,942 @@ class Ventana(Escena):
         return s
 
 
+# ---------------------------------------------------------------- tema navidad
+def _ondas(semilla=11):
+    """Líneas onduladas tenues del marco salvia (felicitación de dic 2025). Deterministas."""
+    import random
+    rnd = random.Random(semilla)
+    out = []
+    for k in range(7):
+        y = H * (0.05 + 0.15 * k) + rnd.uniform(-40, 40)
+        d = f"M-200 {y:.0f}"
+        x = -200
+        while x < W + 200:
+            dx = rnd.uniform(240, 360)
+            amp = rnd.uniform(50, 120) * (1 if (x // 300) % 2 else -1)
+            d += f" C{x + dx * 0.3:.0f} {y - amp:.0f} {x + dx * 0.7:.0f} {y + amp:.0f} {x + dx:.0f} {y + rnd.uniform(-20, 20):.0f}"
+            x += dx
+        out.append(d)
+    return out
+
+
+ONDAS = _ondas()
+TARJETA_NAV = (64, 150)           # márgenes de la tarjeta marfil sobre el marco salvia (x, y)
+
+
+def fondo_navidad(variante, t, dur, borde=True):
+    """Fondo del tema navidad. tarjeta: marco salvia con ondas que se desplazan despacio y tarjeta marfil casi a
+    sangre. terminal: fondo de terminal con borde punteado rosa viejo. Nada de nieve, pinos ni dorado."""
+    if variante == "tarjeta":
+        mx, my = TARJETA_NAV
+        dx = -6 * t
+        s = [f'<rect width="{W}" height="{H}" fill="{NAV_SALVIA}"/>', f'<g transform="translate({dx:.2f} 0)">']
+        s += [f'<path d="{d}" fill="none" stroke="{NAV_ONDA}" stroke-opacity="0.6" stroke-width="5" '
+              f'stroke-linecap="round"/>' for d in ONDAS]
+        s.append("</g>")
+        s.append(f'<rect x="{mx}" y="{my}" width="{W - 2 * mx}" height="{H - 2 * my}" rx="18" fill="{NAV_TARJETA}"/>')
+        return "".join(s)
+    s = f'<rect width="{W}" height="{H}" fill="{TERM_FONDO}"/>'
+    if borde:
+        s += (f'<rect x="40" y="40" width="{W - 80}" height="{H - 80}" rx="22" fill="none" stroke="{NAV_ROSA}" '
+              f'stroke-width="3" stroke-dasharray="10 10" opacity="0.85"/>')
+    return s
+
+
+def _tiembla(pts, semilla, amp=1.6):
+    import random
+    rnd = random.Random(semilla)
+    return [(x + rnd.uniform(-amp, amp), y + rnd.uniform(-amp, amp)) for x, y in pts]
+
+
+def _bez(p, n=24):
+    """Puntos de una cúbica (para medirla y dibujarla con stroke-dashoffset)."""
+    out = []
+    for k in range(n + 1):
+        s = k / n
+        out.append(tuple((1 - s) ** 3 * p[0][j] + 3 * (1 - s) ** 2 * s * p[1][j] + 3 * (1 - s) * s * s * p[2][j]
+                         + s ** 3 * p[3][j] for j in (0, 1)))
+    return out
+
+
+def _poli(pts):
+    d = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
+    return d, sum(math.dist(pts[i], pts[i + 1]) for i in range(len(pts) - 1))
+
+
+class Postal(Escena):
+    """Felicitación del tema navidad. tarjeta: un regalo dibujado a mano que se traza solo (~1.4 s), su tapa se
+    levanta una vez y salen tres rayitas; debajo, titular y bajada serif centrados. terminal: ventana de terminal
+    (barra con semáforo y nombre de archivo, borde punteado rosa) con un regalo en puntos braille que se imprime
+    por filas, o Clawd con gorro; el texto en mono con cursor de bloque."""
+
+    def duracion_def(self, d):
+        return 6.0
+
+    def fondo_svg(self, t):
+        if MASCARA:
+            return ""
+        if self.variante == "terminal":
+            return fondo_navidad("terminal", t, self.dur, borde=False)
+        return super().fondo_svg(t)
+
+    def posicion_clawd(self):
+        return "abajo-derecha"
+
+    def armar(self):
+        d = self.d
+        if not self.variante:
+            raise SystemExit("Escena postal: va con «tema»: «navidad» (en el brief o en la escena).")
+        self.motivo = d.get("motivo", "regalo")
+        if self.motivo not in ("regalo", "clawd"):
+            raise SystemExit(f"Escena postal: motivo «{self.motivo}» desconocido (regalo o clawd).")
+        if self.motivo == "clawd" and self.variante != "terminal":
+            raise SystemExit("Escena postal: Clawd con gorro va solo en la variante terminal (como «santa-clawd»).")
+        if self.variante == "tarjeta":
+            self.tit = Bloque(d["titulo"], "serif", int(d.get("tamano", 116)), 880, max_lineas=3)
+            self.baj = (Bloque(d["bajada"], "serif", 52, 820, interlinea=1.3, max_lineas=3, px_min=40)
+                        if d.get("bajada") else None)
+            self.s_ico = 400
+            alto = self.s_ico + 90 + self.tit.alto + ((40 + self.baj.alto) if self.baj else 0)
+            y = CENTRO_Y - alto / 2 - 20
+            self.ico_c = (W / 2, y + self.s_ico / 2 + 10)
+            self.caja(W / 2 - self.s_ico / 2 - 20, y - 40, self.s_ico + 40, self.s_ico + 50, "regalo")
+            self.tit.colocar_arriba(y + self.s_ico + 90)
+            self.caja(*self.tit.caja(), d["titulo"])
+            if self.baj:
+                self.baj.colocar_arriba(self.tit.bottom + 40)
+                self.caja(*self.baj.caja(), d["bajada"])
+            self.t_txt = self.t0 + 0.9          # el titular empieza mientras se termina de dibujar el regalo
+            return
+        # terminal
+        # la ventana deja aire a la zona segura: con el zoom lento (~3.6 % en 6 s) crece ~30 px hacia arriba
+        self.bar_y, self.bar_h = ZONA_SUP + 40, 78
+        self.win = (70, self.bar_y, W - 140, ZONA_INF - 44 - self.bar_y)
+        self.caja(70, self.bar_y, W - 140, self.bar_h, d.get("archivo", "regalo.txt"))
+        self.archivo = d.get("archivo", "regalo.txt")
+        self.tit = Bloque(d["titulo"], "mono", int(d.get("tamano", 60)), 820, peso=500, peso_neg=500,
+                          interlinea=1.3, max_lineas=3, px_min=40)
+        self.baj = (Bloque(d["bajada"], "mono", 38, 800, interlinea=1.45, max_lineas=3, px_min=30)
+                    if d.get("bajada") else None)
+        alto_txt = self.tit.alto + ((30 + self.baj.alto) if self.baj else 0)
+        if self.motivo == "clawd":
+            cd = d.get("clawd")
+            if not isinstance(cd, dict):
+                raise SystemExit("Escena postal con motivo clawd: falta «clawd» (por ejemplo {\"pose\": \"caminando\", "
+                                 "\"accesorio\": \"gorro\"}).")
+            cd = dict({"accesorio": "gorro", "ancho": 0.25}, **cd)
+            info, cuadros = pose_clawd(cd.get("pose", "base"), cd.get("accesorio"))
+            f = factor_clawd(info, float(cd["ancho"]))
+            cw, ch = cuadros[0].shape[1] * f, cuadros[0].shape[0] * f
+            alto_mot = ch
+        else:
+            self.braille_w = 600
+            alto_mot = 40 * (self.braille_w / (44 * 1.25)) * 1.1 + 40
+        arriba, abajo = self.bar_y + self.bar_h + 60, self.win[1] + self.win[3] - 60
+        y = arriba + max(0, (abajo - arriba - alto_mot - 100 - alto_txt) / 2)
+        if self.motivo == "clawd":
+            cd["x"], cd["y"] = round((W - cw) / 2), round(y)
+            self.d = dict(d, clawd=cd)
+            self.t_txt = self.t0 + 0.6          # gancho: a los 1.2 s ya hay texto
+        else:
+            self.braille_c = (W / 2, y + alto_mot / 2)
+            self.t_txt = self.t0 + 0.4 + 0.04 * 40 + 0.15
+        self.tit.colocar_arriba(y + alto_mot + 100)
+        self.caja(*self.tit.caja(), d["titulo"])
+        if self.baj:
+            self.baj.colocar_arriba(self.tit.bottom + 30)
+            self.caja(*self.baj.caja(), d["bajada"])
+
+    def entrada_clawd(self):
+        return self.t0 + 0.4
+
+    # --- regalo a mano (variante tarjeta)
+    def _regalo(self, t):
+        cx, cy = self.ico_c
+        k = self.s_ico / 120.0
+        P = lambda pts: [(cx + (x - 60) * k, cy + (y - 60) * k) for x, y in pts]
+        sw = 3.6 * k * 0.9
+        t0 = self.t0 + 0.1
+        caja = [_poli(P(_tiembla(p, s))) for p, s in (
+            ([(26, 58), (61, 57), (98, 59), (97, 86), (99, 113), (60, 112), (25, 114), (27, 86), (26, 58)], 1),
+            ([(61, 58), (60, 86), (62, 112)], 2))]
+        tapa = [_poli(P(_tiembla(p, s))) for p, s in (
+            ([(20, 45), (62, 43), (104, 46), (103, 58), (61, 59), (19, 58), (20, 45)], 3),
+            ([(61, 44), (62, 58)], 4))]
+        mono = [_poli(P(_bez(_tiembla(c, s, 1.2)))) for c, s in (
+            ([(61, 43), (50, 27), (32, 23), (34, 35)], 5), ([(34, 35), (36, 45), (52, 45), (61, 43)], 6),
+            ([(61, 43), (72, 26), (93, 23), (90, 35)], 7), ([(90, 35), (88, 45), (70, 46), (61, 43)], 8))]
+        # tiempos: caja, tapa y moño en 1.4 s, en ese orden
+        trazos = caja + tapa + mono
+        total = sum(L for _, L in trazos)
+        s, acum = "", 0.0
+        p = prog(t, t0, 1.4, SUAVE) * total
+        # la tapa (con moño) se levanta una vez y se asienta: sube 0.3 s y baja 0.5 s, sin pasarse
+        ts = t0 + 1.75
+        lift = -22 * k / 2.5 * (prog(t, ts, 0.3) - prog(t, ts + 0.3, 0.5, SUAVE))
+        g_caja, g_tapa = "", ""
+        for i, (dd, L) in enumerate(trazos):
+            q = clamp((p - acum) / L)
+            acum += L
+            if q > 0:
+                seg = trazo_parcial(dd, L, q, TINTA, f"{sw:.1f}")
+                if i < len(caja):
+                    g_caja += seg
+                else:
+                    g_tapa += seg
+        # etiqueta colgante
+        e = prog(t, t0 + 1.25, 0.35)
+        if e > 0:
+            pe = P(_tiembla([(14, 72), (40, 62), (47, 82), (22, 92)], 9, 1.0))
+            g_caja += (f'<path d="M{" L".join(f"{x:.1f} {y:.1f}" for x, y in pe)} Z" fill="#e3dccb" stroke="{TINTA}" '
+                       f'stroke-width="{sw:.1f}" stroke-linejoin="round" opacity="{e:.3f}"/>')
+            dd, L = _poli(P(_bez(_tiembla([(58, 60), (52, 64), (46, 66), (42, 68)], 10, 0.8))))
+            g_caja += trazo_parcial(dd, L, prog(t, t0 + 1.3, 0.4, SUAVE), TINTA, f"{sw * 0.8:.1f}")
+        s += g_caja + f'<g transform="translate(0 {lift:.2f})">{g_tapa}</g>'
+        # tres rayitas de brillo que salen de arriba del moño y se van
+        for j, (a, b) in enumerate((((50, 14), (45, 2)), ((63, 12), (64, 0)), ((76, 15), (84, 4)))):
+            ti = ts + 0.15 + 0.1 * j
+            q = prog(t, ti, 0.3, SUAVE)
+            sale = 1 - prog(t, ti + 0.9, 0.4)
+            if q > 0 and sale > 0:
+                (x1, y1), (x2, y2) = P([a, b])
+                x2, y2 = x1 + (x2 - x1) * q, y1 + (y2 - y1) * q
+                s += (f'<line x1="{x1:.1f}" y1="{y1:.1f}" x2="{x2:.1f}" y2="{y2:.1f}" stroke="{TINTA}" '
+                      f'stroke-width="{sw * 0.8:.1f}" stroke-linecap="round" opacity="{sale:.3f}"/>')
+        return s
+
+    # --- regalo en puntos braille (variante terminal, como «gift.txt»)
+    @staticmethod
+    @lru_cache(maxsize=None)
+    def _mascara(cols=44, filas=40):
+        out = {}
+        for i in range(filas):
+            for j in range(cols):
+                u, v = (j + 0.5) / cols, (i + 0.5) / filas
+                cinta = abs(u - 0.5) < 0.045
+                if 0.40 <= v < 0.47 and 0.06 <= u <= 0.94:
+                    out[(i, j)] = "r" if cinta or v < 0.425 else ("c" if i % 2 else "v")
+                elif 0.49 <= v <= 1.0 and 0.11 <= u <= 0.89:
+                    out[(i, j)] = "r" if cinta else ("c" if i % 2 else "v")
+                else:
+                    for cx in (0.34, 0.66):
+                        if 0.72 < math.hypot((u - cx) / 0.16, (v - 0.21) / 0.15) < 1.0:
+                            out[(i, j)] = "r"
+                    if math.hypot((u - 0.5) / 0.05, (v - 0.36) / 0.05) < 1:
+                        out[(i, j)] = "r"
+        return tuple(sorted(out.items()))
+
+    def _braille(self, t):
+        cols, filas = 44, 40
+        cx, cy = self.braille_c
+        a = self.braille_w
+        s_ = a / (cols * 1.25)
+        X = lambda j: cx - a / 2 + j * s_ + (j // 2) * s_ * 0.5
+        Y = lambda i: cy - filas * s_ * 1.1 / 2 + i * s_ + (i // 4) * s_ * 0.4
+        col = {"v": NAV_VERDE, "c": NAV_VERDE_CLARO, "r": NAV_ROSA}
+        r = s_ * 0.32
+        ini = self.t0 + 0.4
+        partes = []
+        for (i, j), c in self._mascara():
+            if t >= ini + 0.04 * i:
+                partes.append(f'<circle cx="{X(j):.1f}" cy="{Y(i):.1f}" r="{r:.2f}" fill="{col[c]}"/>')
+        return "".join(partes)
+
+    def _ventana(self, t):
+        p = prog(t, self.t0, 0.5)
+        if p <= 0.001:
+            return ""
+        x, y, w, h = self.win
+        bh = self.bar_h
+        s = [f'<g opacity="{p:.3f}">',
+             f'<path d="M{x} {y + bh} V{y + 18} Q{x} {y} {x + 18} {y} H{x + w - 18} Q{x + w} {y} {x + w} {y + 18} V{y + bh} Z" '
+             f'fill="{TERM_BARRA}"/>']
+        for k, c in enumerate(("#ed6a5e", "#f5bf4f", "#61c554")):
+            s.append(f'<circle cx="{x + 42 + 36 * k}" cy="{y + bh / 2}" r="11" fill="{c}"/>')
+        s.append(texto_svg(W / 2, y + bh / 2 + 10, self.archivo, "mono", 400, 30, TERM_TITULO, ancla="middle"))
+        s.append(f'<path d="M{x} {y + bh} V{y + h - 18} Q{x} {y + h} {x + 18} {y + h} H{x + w - 18} Q{x + w} {y + h} '
+                 f'{x + w} {y + h - 18} V{y + bh}" fill="none" stroke="{NAV_ROSA}" stroke-width="3" stroke-dasharray="10 10"/>')
+        s.append("</g>")
+        return "".join(s)
+
+    def contenido(self, t, ctx):
+        if self.variante == "tarjeta":
+            s = self._regalo(t)
+            s += self.tit.svg(t, self.t_txt, 0.12, self.tinta, ctx)
+            if self.baj:
+                s += self.baj.svg(t, self.tit.fin(self.t_txt, 0.12) + 0.1, 0.05, "#3a3935", ctx, dur=0.45,
+                                  desenfoque=4, subir=8)
+            return s
+        s = self._ventana(t)
+        if self.motivo == "regalo":
+            s += self._braille(t)
+        # en la terminal el texto aparece entero (como al imprimirse), no palabra por palabra
+        s += self.tit.svg(t, self.t_txt, 0.0, CREMA, ctx, dur=0.4, desenfoque=0, subir=6)
+        ult, px, t_fin = self.tit, self.tit.px, self.t_txt + 0.4
+        if self.baj:
+            s += self.baj.svg(t, self.t_txt + 0.3, 0.0, TERM_TENUE, ctx, dur=0.4, desenfoque=0, subir=6)
+            ult, px, t_fin = self.baj, self.baj.px, self.t_txt + 0.7
+        if t >= t_fin and ((t - t_fin) % 1.0) < 0.5:
+            li = ult.n_lineas - 1
+            xu = W / 2 + ult.ancho_lineas[li] / 2 + 10
+            s += (f'<rect x="{xu:.1f}" y="{ult.base(li) - px * 0.8:.1f}" width="{px * 0.6:.1f}" height="{px:.1f}" '
+                  f'fill="{TERM_TENUE}"/>')
+        return s
+
+
+# ---------------------------------------------------------------- figuras de datos
+def _fmt(v, dec=None, unidad=""):
+    if dec is None:
+        dec = 0 if abs(v - round(v)) < 1e-9 else 1
+    return f"{v:.{dec}f}{unidad}"
+
+
+def _paso_bonito(rango, n=4):
+    bruto = rango / max(1, n)
+    e = 10 ** math.floor(math.log10(bruto)) if bruto > 0 else 1
+    for k in (1, 2, 2.5, 5, 10):
+        if bruto <= k * e:
+            return k * e
+    return 10 * e
+
+
+def _escala(vals, cfg):
+    """(min, max, paso) del eje: lo que diga el brief o redondeado hacia afuera (el cero se ve, salvo que se pida)."""
+    lo, hi = cfg.get("min"), cfg.get("max")
+    vmin, vmax = min(vals), max(vals)
+    if lo is None:
+        lo = 0 if vmin >= 0 else vmin
+    if hi is None:
+        hi = vmax
+    paso = cfg.get("paso") or _paso_bonito(hi - lo)
+    if cfg.get("min") is None:
+        lo = math.floor(lo / paso) * paso
+    if cfg.get("max") is None:
+        hi = math.ceil(hi / paso - 1e-9) * paso
+    return lo, hi, paso
+
+
+def _ticks(lo, hi, paso):
+    out, v = [], lo
+    while v <= hi + paso * 1e-6:
+        out.append(round(v, 6))
+        v += paso
+    return out
+
+
+def _colores_series(series):
+    """Un color de dato por figura: la serie con «resaltar» en naranja de datos, «comparar» en azul, lo demás gris."""
+    if sum(1 for s in series if s.get("resaltar")) > 1:
+        raise SystemExit("grafica: solo una serie puede llevar «resaltar».")
+    if len(series) > 4:
+        raise SystemExit("grafica: máximo 4 series (en vertical, 2 o 3 se leen mejor).")
+    hay = any(s.get("resaltar") for s in series)
+    out, grises = [], 0
+    for k, s in enumerate(series):
+        if s.get("resaltar") or (not hay and k == 0):
+            out.append(DATO)
+        elif s.get("comparar"):
+            out.append(DATO_2)
+        else:
+            out.append(DATO_GRIS if grises == 0 else DATO_TENUE)
+            grises += 1
+    return out
+
+
+def _barra_h(x, y, largo, grueso, color, r=8):
+    if largo <= 0.5:
+        return ""
+    r = min(r, largo / 2, grueso / 2)
+    return (f'<path d="M{x:.1f} {y:.1f} H{x + largo - r:.1f} Q{x + largo:.1f} {y:.1f} {x + largo:.1f} {y + r:.1f} '
+            f'V{y + grueso - r:.1f} Q{x + largo:.1f} {y + grueso:.1f} {x + largo - r:.1f} {y + grueso:.1f} H{x:.1f} Z" '
+            f'fill="{color}"/>')
+
+
+def _barra_v(x, y_base, alto, grueso, color, r=8):
+    if alto <= 0.5:
+        return ""
+    r = min(r, alto / 2, grueso / 2)
+    top = y_base - alto
+    return (f'<path d="M{x:.1f} {y_base:.1f} V{top + r:.1f} Q{x:.1f} {top:.1f} {x + r:.1f} {top:.1f} '
+            f'H{x + grueso - r:.1f} Q{x + grueso:.1f} {top:.1f} {x + grueso:.1f} {top + r:.1f} V{y_base:.1f} Z" '
+            f'fill="{color}"/>')
+
+
+class Grafica(Escena):
+    """Figura de datos con el sistema de Anthropic de 2026, en vertical: marco greige (el fondo «figura»), título
+    corto en sans negrita, tarjeta marfil con la gráfica y pie de figura en dos niveles («Figura 1» en mono, el
+    hallazgo en una frase en sans negrita, método y fuente en gris). Movimiento: la tarjeta sube, los ejes
+    aparecen, las líneas se dibujan de izquierda a derecha (la serie resaltada al final), las barras crecen desde
+    el eje, los puntos aparecen uno por uno; las etiquetas van al final de cada línea y el pie entra al último."""
+    zoom_total = 0.015
+    FORMAS = ("lineas", "barras_h", "barras_v", "puntos")
+    PX_EJE, PX_ET = 30, 32
+
+    def __init__(self, d, fondo, t0):
+        if "fondo" not in d:
+            d = dict(d, fondo="figura")
+        super().__init__(d, fondo, t0)
+
+    def duracion_def(self, d):
+        return 7.0
+
+    def armar(self):
+        d = self.d
+        self.forma = d.get("forma", "lineas")
+        if self.forma not in self.FORMAS:
+            raise SystemExit(f"Escena grafica: forma «{self.forma}» desconocida ({', '.join(self.FORMAS)}).")
+        self.c_card = TARJETA_FIG if not self.oscuro else "#262624"
+        self.c_txt_eje = TXT_EJE if not self.oscuro else "#b9b6ad"
+        y = ZONA_SUP + 36
+        self.tit = Bloque(d["titulo"].replace("**", ""), "sans", int(d.get("tamano", 56)), 900, peso=600, peso_neg=600,
+                          max_lineas=2, px_min=44).colocar_arriba(y)
+        self.caja(*self.tit.caja(), d["titulo"])
+        y = self.tit.bottom
+        self.sub = None
+        if d.get("subtitulo"):
+            self.sub = Bloque(d["subtitulo"], "sans", 32, 880, peso=500, peso_neg=600, interlinea=1.3, max_lineas=2,
+                              px_min=26).colocar_arriba(y + 12)
+            self.caja(*self.sub.caja(), d["subtitulo"])
+            y = self.sub.bottom
+        # pie de figura, de abajo hacia arriba
+        A = W - 2 * MARGEN
+        izq = dict(alinear="izquierda", x0=MARGEN)
+        self.pie = []
+        if d.get("figura"):
+            self.pie.append(("figura", Bloque(d["figura"], "mono", 28, A, max_lineas=1, **izq)))
+        if d.get("hallazgo"):
+            self.pie.append(("hallazgo", Bloque(d["hallazgo"], "sans", 40, A, peso=600, peso_neg=600, interlinea=1.2,
+                                                max_lineas=3, px_min=32, **izq)))
+        if d.get("descripcion"):
+            self.pie.append(("descripcion", Bloque(d["descripcion"], "sans", 29, A, interlinea=1.35, max_lineas=3,
+                                                   px_min=24, **izq)))
+        if d.get("fuente"):
+            self.pie.append(("fuente", Bloque(d["fuente"], "mono", 23, A, interlinea=1.35, max_lineas=2, px_min=20, **izq)))
+        abajo = ZONA_INF - 36
+        for cual, b in reversed(self.pie):
+            b.colocar_abajo(abajo)
+            self.caja(*b.caja(), cual)
+            abajo = b.top - (10 if cual != "hallazgo" else 14)
+        top_pie = abajo
+        yc = y + 40
+        hc = top_pie - 40 - yc
+        if hc < 560:
+            raise SystemExit(f"Escena grafica: la tarjeta queda de {hc:.0f} px de alto (mínimo 560); acorta el título, "
+                             "el subtítulo o el pie.")
+        self.card = (60, yc, W - 120, hc)
+        self.caja(*self.card, "tarjeta de la gráfica")
+        # tiempos
+        self.t_card = self.t0 + 0.25
+        self.t_ejes = self.t_card + 0.35
+        self.t_datos = self.t_ejes + 0.35
+        getattr(self, "_armar_" + self.forma)()
+        necesita = self.fin_datos - self.t_datos
+        libre = self.dur - 2.7 - self.t_datos
+        self.k = clamp(libre / necesita if necesita > 0 else 1, 0.55, 1.25)
+        self.t_pie = self.t_datos + necesita * self.k + 0.25
+
+    def momentos(self):
+        return [(self.t_datos + (self.t_pie - self.t_datos) * 0.5, 1), (self.dur * 0.86, 0)]
+
+    def T(self, rel):
+        """Tiempo de la animación de datos, estirado o comprimido para que el pie entre a tiempo."""
+        return self.t_datos + rel * self.k
+
+    # ---- geometría común con ejes
+    def _area(self, ancho_y, der, eje_y_tit=False, eje_x_tit=False, abajo=72):
+        xc, yc, wc, hc = self.card
+        izq = 34 + ancho_y + 20 + (44 if eje_y_tit else 0)
+        arriba = 60
+        abajo += 46 if eje_x_tit else 0
+        self.area = (xc + izq, yc + arriba, wc - izq - der - 36, hc - arriba - abajo)
+        if self.area[2] < 420:
+            raise SystemExit("Escena grafica: no queda ancho para la gráfica; acorta los nombres de las series.")
+
+    def _eje_y_svg(self, ticks, lo, hi, dec, unidad, rejilla=True, titulo=None):
+        px0, py0, pw, ph = self.area
+        Y = lambda v: py0 + ph * (1 - (v - lo) / (hi - lo))
+        s = []
+        for v in ticks:
+            yy = Y(v)
+            if rejilla and abs(v - lo) > 1e-9:
+                s.append(f'<line x1="{px0}" y1="{yy:.1f}" x2="{px0 + pw}" y2="{yy:.1f}" stroke="{REJILLA}" stroke-width="2"/>')
+            s.append(f'<line x1="{px0 - 10}" y1="{yy:.1f}" x2="{px0}" y2="{yy:.1f}" stroke="{EJE}" stroke-width="2.5"/>')
+            s.append(texto_svg(px0 - 20, yy + 10, _fmt(v, dec, unidad), "sans", 400, self.PX_EJE, self.c_txt_eje,
+                               ancla="end"))
+        if titulo:
+            xt, yt = self.card[0] + 44, py0 + ph / 2
+            s.append(f'<text x="{xt:.1f}" y="{yt:.1f}" font-family="{FAMILIA["sans"]}" font-weight="500" font-size="28" '
+                     f'fill="{self.c_txt_eje}" text-anchor="middle" transform="rotate(-90 {xt:.1f} {yt:.1f})">'
+                     f'{escape(titulo)}</text>')
+        s.append(f'<line x1="{px0}" y1="{py0 - 8}" x2="{px0}" y2="{py0 + ph}" stroke="{EJE}" stroke-width="2.5"/>')
+        s.append(f'<line x1="{px0}" y1="{py0 + ph}" x2="{px0 + pw}" y2="{py0 + ph}" stroke="{EJE}" stroke-width="2.5"/>')
+        return "".join(s)
+
+    def _eje_x_tit(self):
+        t = (self.d.get("eje_x") or {}).get("titulo")
+        if not t:
+            return ""
+        px0, py0, pw, ph = self.area
+        return texto_svg(px0 + pw / 2, py0 + ph + 104, t, "sans", 500, 28, self.c_txt_eje, ancla="middle")
+
+    def _anotacion(self, t):
+        an = self.d.get("anotacion")
+        if not an:
+            return ""
+        q = prog(t, self.t_an, 0.45)
+        if q <= 0:
+            return ""
+        px0, py0, pw, ph = self.area
+        tw = medir(an["texto"], "sans", 500, 28)
+        bw, bh = tw + 40, 56
+        x = min(px0 + pw * float(an.get("x", 0.06)), px0 + pw - bw)
+        y = py0 + ph * (1 - float(an.get("y", 0.92))) + 8 * (1 - q)
+        return (f'<g opacity="{q:.3f}"><rect x="{x:.1f}" y="{y:.1f}" width="{bw:.1f}" height="{bh}" rx="14" '
+                f'fill="{self.c_card}" stroke="{EJE}" stroke-width="2.5"/>'
+                + texto_svg(x + 20, y + bh / 2 + 10, an["texto"], "sans", 500, 28, self.tinta) + "</g>")
+
+    def _referencia(self, t, Y):
+        ref = self.d.get("referencia")
+        if not ref or "valor" not in ref:
+            return ""
+        q = prog(t, self.t_ejes + 0.2, 0.5)
+        if q <= 0:
+            return ""
+        px0, py0, pw, ph = self.area
+        yy = Y(ref["valor"])
+        s = (f'<line x1="{px0}" y1="{yy:.1f}" x2="{px0 + pw * q:.1f}" y2="{yy:.1f}" stroke="{ERROR if not self.oscuro else CREMA}" '
+             f'stroke-width="2.5" stroke-dasharray="10 8"/>')
+        if ref.get("rotulo"):
+            s += texto_svg(px0 + pw - 6, yy - 14, ref["rotulo"], "sans", 500, 26, self.c_txt_eje, q, ancla="end")
+        return s
+
+    # ---- líneas
+    def _armar_lineas(self):
+        d = self.d
+        self.cats = d["categorias"]
+        self.series = d["series"]
+        self.cols = _colores_series(self.series)
+        vals = [v for s in self.series for v in s["valores"] if v is not None]
+        ey = d.get("eje_y") or {}
+        self.lo, self.hi, paso = _escala(vals, ey)
+        self.ticks = _ticks(self.lo, self.hi, paso)
+        self.unidad, self.dec = d.get("unidad", ""), d.get("decimales")
+        ancho_y = max(medir(_fmt(v, self.dec, self.unidad), "sans", 400, self.PX_EJE) for v in self.ticks)
+        ancho_et = max(medir(s["nombre"], "sans", 600, self.PX_ET) for s in self.series) + 22
+        self._area(ancho_y, ancho_et, bool(ey.get("titulo")), bool((d.get("eje_x") or {}).get("titulo")))
+        px0, py0, pw, ph = self.area
+        n = len(self.cats)
+        self.X = lambda i: px0 + 30 + (pw - 60) * (i / max(1, n - 1))
+        self.Y = lambda v: py0 + ph * (1 - (v - self.lo) / (self.hi - self.lo))
+        # la serie resaltada entra al final: es lo último que se mira
+        orden = sorted(range(len(self.series)), key=lambda k: 1 if self.cols[k] == DATO else 0)
+        self.trazos = {}
+        rel = 0.0
+        for j, k in enumerate(orden):
+            s = self.series[k]
+            pts = [(self.X(i), self.Y(v)) for i, v in enumerate(s["valores"]) if v is not None]
+            acum = [0.0]
+            for a, b in zip(pts, pts[1:]):
+                acum.append(acum[-1] + math.dist(a, b))
+            dd = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in pts)
+            self.trazos[k] = (pts, acum, dd, rel)
+            rel += 1.5 if self.cols[k] == DATO else 1.1
+        # etiquetas al final de cada línea, separadas si chocan
+        fin = []
+        for k, s in enumerate(self.series):
+            pts = self.trazos[k][0]
+            fin.append([pts[-1][1] + 10, k])
+        fin.sort()
+        for a, b in zip(fin, fin[1:]):
+            if b[0] - a[0] < 38:
+                b[0] = a[0] + 38
+        self.y_et = {k: y for y, k in fin}
+        self.fin_datos = self.t_datos + rel + 0.2
+        self.dur_linea = {k: (1.5 if self.cols[k] == DATO else 1.1) - 0.15 for k in self.trazos}
+
+    def _svg_lineas(self, t):
+        px0, py0, pw, ph = self.area
+        d = self.d
+        e = prog(t, self.t_ejes, 0.45)
+        s = ""
+        if e > 0:
+            g = []
+            for b in d.get("bandas", []):
+                xa, xb = max(px0, self.X(b["desde"]) - 20), min(px0 + pw, self.X(b["hasta"]) + 20)
+                g.append(f'<rect x="{xa:.1f}" y="{py0:.1f}" width="{xb - xa:.1f}" height="{ph:.1f}" fill="{BANDA}"/>')
+                if b.get("rotulo"):
+                    g.append(texto_svg((xa + xb) / 2, py0 + 34, b["rotulo"], "sans", 600, 24, self.c_txt_eje,
+                                       ancla="middle"))
+            g.append(self._eje_y_svg(self.ticks, self.lo, self.hi, self.dec, self.unidad,
+                                     titulo=(d.get("eje_y") or {}).get("titulo")))
+            n = len(self.cats)
+            cada = max(1, math.ceil(n / int(d.get("max_etiquetas_x", 6))))
+            for i, c in enumerate(self.cats):
+                if i % cada and i != n - 1:
+                    continue
+                x = self.X(i)
+                g.append(f'<line x1="{x:.1f}" y1="{py0 + ph}" x2="{x:.1f}" y2="{py0 + ph + 10}" stroke="{EJE}" stroke-width="2.5"/>')
+                for k, parte in enumerate(str(c).split("\n")):
+                    g.append(texto_svg(x, py0 + ph + 46 + 30 * k, parte, "sans", 400, self.PX_EJE, self.c_txt_eje,
+                                       ancla="middle"))
+            g.append(self._eje_x_tit())
+            s += f'<g opacity="{e:.3f}">{"".join(g)}</g>'
+        s += self._referencia(t, self.Y)
+        # las grises abajo, la resaltada encima
+        for k in sorted(self.trazos, key=lambda k: 1 if self.cols[k] == DATO else 0):
+            pts, acum, dd, rel = self.trazos[k]
+            col = self.cols[k]
+            p = prog(t, self.T(rel), self.dur_linea[k] * self.k, SUAVE)
+            if p <= 0:
+                continue
+            total = acum[-1]
+            grosor = 7 if col == DATO else 5
+            s += trazo_parcial(dd, total, p, col, grosor)
+            for (x, y), a in zip(pts, acum):
+                q = clamp((p * total - a + 1) / 40)
+                if q > 0:
+                    s += f'<circle cx="{x:.1f}" cy="{y:.1f}" r="{(9 if col == DATO else 7) * (0.5 + 0.5 * q):.1f}" fill="{col}" opacity="{q:.3f}"/>'
+            q = prog(t, self.T(rel) + self.dur_linea[k] * self.k - 0.1, 0.35)
+            if q > 0:
+                s += texto_svg(pts[-1][0] + 18, self.y_et[k], self.series[k]["nombre"], "sans", 600, self.PX_ET,
+                               col if col != DATO_TENUE else self.c_txt_eje, q)
+        return s + self._anotacion(t)
+
+    # ---- barras horizontales (ranking: etiqueta encima, valor al final, sin rejilla)
+    def _armar_barras_h(self):
+        d = self.d
+        items = d["barras"][:6]
+        if d.get("ordenar", True):
+            items = sorted(items, key=lambda it: -it["valor"])
+        self.items = items
+        hay = any(it.get("resaltar") for it in items)
+        self.cols = [DATO if (it.get("resaltar") or (not hay and k == 0)) else
+                     (DATO_TENUE if it.get("gris") else DATO_GRIS) for k, it in enumerate(items)]
+        self.unidad, self.dec = d.get("unidad", ""), d.get("decimales")
+        xc, yc, wc, hc = self.card
+        self.area = (xc + 48, yc + 56, wc - 96, hc - 100)
+        self.vmax = float((d.get("eje_y") or {}).get("max") or max(it["valor"] for it in items))
+        self.ancho_val = max(medir(_fmt(it["valor"], self.dec, self.unidad), "sans", 600, 32) for it in items) + 22
+        self.fin_datos = self.t_datos + 0.3 * (len(items) - 1) + 1.0
+
+    def _svg_barras_h(self, t):
+        px0, py0, pw, ph = self.area
+        n = len(self.items)
+        fila = min(ph / n, 220)
+        grueso = min(64, fila * 0.34)
+        y0 = py0 + (ph - fila * n) / 2          # con pocas barras, el bloque va centrado en la tarjeta
+        s = ""
+        e = prog(t, self.t_ejes, 0.45)
+        if e > 0:
+            s += (f'<line x1="{px0}" y1="{y0 - 6:.1f}" x2="{px0}" y2="{y0 + fila * n:.1f}" stroke="{EJE}" '
+                  f'stroke-width="2.5" opacity="{e:.3f}"/>')
+        for k, it in enumerate(self.items):
+            yy = y0 + fila * k + (fila - (52 + grueso)) / 2
+            ti = self.T(0.3 * k)
+            q = prog(t, ti, 0.4)
+            if q > 0:
+                gris = self.cols[k] == DATO_TENUE
+                s += texto_svg(px0 + 20, yy + 34 + 8 * (1 - q), it["etiqueta"], "sans", 600, 32,
+                               self.c_txt_eje if gris else self.tinta, q)
+            g = prog(t, ti + 0.1, 0.8 * self.k, SUAVE)
+            largo = (pw - 20 - self.ancho_val) * it["valor"] / self.vmax
+            s += _barra_h(px0, yy + 52, largo * g, grueso, self.cols[k])
+            v = prog(t, ti + 0.1 + 0.7 * self.k, 0.3)
+            if v > 0:
+                s += texto_svg(px0 + largo + 16, yy + 52 + grueso / 2 + 11, _fmt(it["valor"], self.dec, self.unidad),
+                               "sans", 600, 32, self.cols[k] if self.cols[k] == DATO else self.c_txt_eje, v)
+        return s + self._anotacion(t)
+
+    # ---- columnas (barras verticales con eje)
+    def _armar_barras_v(self):
+        d = self.d
+        self.items = d["barras"][:6]
+        hay = any(it.get("resaltar") for it in self.items)
+        self.cols = [DATO if (it.get("resaltar") or (not hay and k == len(self.items) - 1)) else
+                     (DATO_TENUE if it.get("gris") else DATO_GRIS) for k, it in enumerate(self.items)]
+        self.unidad, self.dec = d.get("unidad", ""), d.get("decimales")
+        ey = d.get("eje_y") or {}
+        self.lo, self.hi, paso = _escala([it["valor"] for it in self.items], ey)
+        self.ticks = _ticks(self.lo, self.hi, paso)
+        ancho_y = max(medir(_fmt(v, self.dec, self.unidad), "sans", 400, self.PX_EJE) for v in self.ticks)
+        self._area(ancho_y, 0, bool(ey.get("titulo")), bool((d.get("eje_x") or {}).get("titulo")),
+                   abajo=72 + 30 * (max(len(str(it["etiqueta"]).split("\n")) for it in self.items) - 1))
+        px0, py0, pw, ph = self.area
+        self.Y = lambda v: py0 + ph * (1 - (v - self.lo) / (self.hi - self.lo))
+        self.fin_datos = self.t_datos + 0.25 * (len(self.items) - 1) + 1.0
+
+    def _svg_barras_v(self, t):
+        px0, py0, pw, ph = self.area
+        d = self.d
+        n = len(self.items)
+        slot = pw / n
+        grueso = min(120, slot * 0.56)
+        s = ""
+        e = prog(t, self.t_ejes, 0.45)
+        if e > 0:
+            g = self._eje_y_svg(self.ticks, self.lo, self.hi, self.dec, self.unidad,
+                                titulo=(d.get("eje_y") or {}).get("titulo"))
+            for k, it in enumerate(self.items):
+                x = px0 + slot * (k + 0.5)
+                for j, parte in enumerate(str(it["etiqueta"]).split("\n")):
+                    g += texto_svg(x, py0 + ph + 46 + 30 * j, parte, "sans", 400, self.PX_EJE, self.c_txt_eje,
+                                   ancla="middle")
+            g += self._eje_x_tit()
+            s += f'<g opacity="{e:.3f}">{g}</g>'
+        s += self._referencia(t, self.Y)
+        base = self.Y(max(self.lo, 0))
+        for k, it in enumerate(self.items):
+            ti = self.T(0.25 * k)
+            g = prog(t, ti, 0.75 * self.k, SUAVE)
+            x = px0 + slot * (k + 0.5) - grueso / 2
+            alto = base - self.Y(it["valor"])
+            s += _barra_v(x, base, alto * g, grueso, self.cols[k])
+            v = prog(t, ti + 0.65 * self.k, 0.3)
+            if v > 0:
+                s += texto_svg(x + grueso / 2, base - alto - 16, _fmt(it["valor"], self.dec, self.unidad), "sans", 600,
+                               30, self.cols[k] if self.cols[k] == DATO else self.c_txt_eje, v, ancla="middle")
+        return s + self._anotacion(t)
+
+    # ---- puntos (dispersión)
+    def _armar_puntos(self):
+        d = self.d
+        self.series = d["series"]
+        cols = _colores_series(self.series)
+        self.cols = [DATO_TENUE if c == DATO_GRIS else c for c in cols]
+        xs = [p[0] for s in self.series for p in s["puntos"]]
+        ys = [p[1] for s in self.series for p in s["puntos"]]
+        ex, ey = d.get("eje_x") or {}, d.get("eje_y") or {}
+        self.xlo, self.xhi, xp = _escala(xs, ex)
+        self.lo, self.hi, yp = _escala(ys, ey)
+        self.xticks = _ticks(self.xlo, self.xhi, xp)
+        self.ticks = _ticks(self.lo, self.hi, yp)
+        self.unidad, self.dec = d.get("unidad", ""), d.get("decimales")
+        ancho_y = max(medir(_fmt(v, self.dec, self.unidad), "sans", 400, self.PX_EJE) for v in self.ticks)
+        self._area(ancho_y, 20, bool(ey.get("titulo")), bool(ex.get("titulo")))
+        px0, py0, pw, ph = self.area
+        self.X = lambda v: px0 + pw * (v - self.xlo) / (self.xhi - self.xlo)
+        self.Y = lambda v: py0 + ph * (1 - (v - self.lo) / (self.hi - self.lo))
+        orden = sorted(range(len(self.series)), key=lambda k: 1 if self.cols[k] == DATO else 0)
+        self.plan, rel = {}, 0.0
+        for k in orden:
+            pts = self.series[k]["puntos"]
+            dt = min(0.07, 1.1 / max(1, len(pts)))
+            self.plan[k] = (rel, dt)
+            rel += len(pts) * dt + (0.7 if self.series[k].get("tendencia") else 0.2)
+        self.fin_datos = self.t_datos + rel + 0.2
+
+    def _svg_puntos(self, t):
+        px0, py0, pw, ph = self.area
+        d = self.d
+        s = ""
+        e = prog(t, self.t_ejes, 0.45)
+        if e > 0:
+            g = self._eje_y_svg(self.ticks, self.lo, self.hi, self.dec, self.unidad,
+                                titulo=(d.get("eje_y") or {}).get("titulo"))
+            for v in self.xticks:
+                x = self.X(v)
+                g += f'<line x1="{x:.1f}" y1="{py0 + ph}" x2="{x:.1f}" y2="{py0 + ph + 10}" stroke="{EJE}" stroke-width="2.5"/>'
+                g += texto_svg(x, py0 + ph + 46, _fmt(v, self.dec), "sans", 400, self.PX_EJE, self.c_txt_eje, ancla="middle")
+            g += self._eje_x_tit()
+            s += f'<g opacity="{e:.3f}">{g}</g>'
+        s += self._referencia(t, self.Y)
+        for k in sorted(self.plan, key=lambda k: 1 if self.cols[k] == DATO else 0):
+            ser, col = self.series[k], self.cols[k]
+            rel, dt = self.plan[k]
+            pts = ser["puntos"]
+            for i, (vx, vy) in enumerate(pts):
+                q = prog(t, self.T(rel + i * dt), 0.3)
+                if q > 0:
+                    s += (f'<circle cx="{self.X(vx):.1f}" cy="{self.Y(vy):.1f}" r="{10 * (0.5 + 0.5 * q):.1f}" '
+                          f'fill="{col}" opacity="{q:.3f}"/>')
+            tf = self.T(rel + len(pts) * dt) + 0.1
+            if ser.get("tendencia") and len(pts) > 1:
+                mx = sum(p[0] for p in pts) / len(pts)
+                my = sum(p[1] for p in pts) / len(pts)
+                sxx = sum((p[0] - mx) ** 2 for p in pts) or 1
+                b1 = sum((p[0] - mx) * (p[1] - my) for p in pts) / sxx
+                x1, x2 = min(p[0] for p in pts), max(p[0] for p in pts)
+                q = prog(t, tf, 0.6, SUAVE)
+                if q > 0:
+                    xa, ya = self.X(x1), self.Y(my + b1 * (x1 - mx))
+                    xb, yb = self.X(x2), self.Y(my + b1 * (x2 - mx))
+                    s += (f'<line x1="{xa:.1f}" y1="{ya:.1f}" x2="{xa + (xb - xa) * q:.1f}" y2="{ya + (yb - ya) * q:.1f}" '
+                          f'stroke="{col if col != DATO_TENUE else DATO_GRIS}" stroke-width="4" stroke-dasharray="14 10"/>')
+            q = prog(t, tf + 0.4, 0.35)
+            if q > 0:
+                vx, vy = ser.get("rotulo_en") or max(pts, key=lambda p: p[0])
+                s += texto_svg(self.X(vx), self.Y(vy) - 24, ser["nombre"], "sans", 600, self.PX_ET,
+                               col if col != DATO_TENUE else self.c_txt_eje, q, ancla="end" if not ser.get("rotulo_en") else "middle")
+        return s + self._anotacion(t)
+
+    def contenido(self, t, ctx):
+        s = self.tit.svg(t, self.t0, 0.08, self.tinta, ctx)
+        if self.sub:
+            s += self.sub.svg(t, self.tit.fin(self.t0, 0.08) - 0.1, 0.04, self.muted, ctx, dur=0.4, desenfoque=4, subir=8)
+        p = prog(t, self.t_card, 0.55)
+        if p > 0.001:
+            x, y, w, h = self.card
+            dy = 30 * (1 - p)
+            s += f'<rect x="{x}" y="{y + dy:.1f}" width="{w}" height="{h:.1f}" rx="24" fill="{self.c_card}" opacity="{p:.3f}"/>'
+        self.t_an = self.t_pie - 0.15
+        s += getattr(self, "_svg_" + self.forma)(t)
+        # pie en dos tiempos: «Figura 1» y el hallazgo; luego método y fuente
+        ti = self.t_pie
+        for cual, b in self.pie:
+            if cual == "figura":
+                s += b.svg(t, ti, 0.0, self.muted, ctx, dur=0.4, desenfoque=0, subir=8)
+                ti += 0.2
+            elif cual == "hallazgo":
+                s += b.svg(t, ti, 0.07, self.tinta, ctx)
+                ti = b.fin(ti, 0.07) + 0.05
+            else:
+                s += b.svg(t, ti, 0.0, self.muted, ctx, dur=0.45, desenfoque=0, subir=6)
+                ti += 0.25
+        return s
+
+
+class Hallazgos(Escena):
+    """Varios resultados sin «1. 2. 3.», uno tras otro. estilo «indice»: 01 02 03 en mono gris con filetes finos
+    que se dibujan antes de cada fila (los índices de anthropic.com); título del hallazgo en sans negrita, línea
+    serif gris y, si se pide, una cifra serif a la derecha. estilo «entradilla»: una entrada en negrita y una frase,
+    en uno o dos grupos que se contraponen (con su nombre y una rayita de color)."""
+    zoom_total = 0.015
+
+    def duracion_def(self, d):
+        n = len(d.get("items") or [it for g in d.get("grupos", []) for it in g["items"]])
+        return 1.6 + 1.7 * n
+
+    def armar(self):
+        d = self.d
+        self.estilo = d.get("estilo", "indice")
+        if self.estilo not in ("indice", "entradilla"):
+            raise SystemExit(f"Escena hallazgos: estilo «{self.estilo}» desconocido (indice o entradilla).")
+        self.tit = (Bloque(d["titulo"], "serif", int(d.get("tamano", 84)), 880, alinear="izquierda", x0=MARGEN,
+                           max_lineas=3) if d.get("titulo") else None)
+        self.fte = (Bloque(d["fuente"], "mono", 23, W - 2 * MARGEN, interlinea=1.35, alinear="izquierda", x0=MARGEN,
+                           max_lineas=2, px_min=20) if d.get("fuente") else None)
+        self.c_regla = mezcla(self.tinta, self.fondo, 0.22)
+        arriba, abajo = ZONA_SUP + 40, ZONA_INF - 40
+        if self.fte:
+            self.fte.colocar_abajo(abajo)
+            self.caja(*self.fte.caja(), d["fuente"])
+            abajo = self.fte.top - 40
+        self.filas = []      # dict: num?, tit, txt?, cifra?, h, grupo?
+        if self.estilo == "indice":
+            items = d["items"][:5]
+            cifras = any(it.get("cifra") for it in items)
+            x_txt = MARGEN + 100
+            ancho = W - MARGEN - x_txt - (220 if cifras else 0)
+            for k, it in enumerate(items):
+                tt = Bloque(it["titulo"], "sans", int(d.get("tamano_item", 50)), ancho, peso=600, peso_neg=600,
+                            interlinea=1.2, alinear="izquierda", x0=x_txt, max_lineas=2, px_min=38)
+                tx = (Bloque(it["texto"], "serif", 42, ancho, interlinea=1.28, alinear="izquierda", x0=x_txt,
+                             max_lineas=3, px_min=32) if it.get("texto") else None)
+                self.filas.append({"num": f"{k + 1:02d}", "tit": tt, "txt": tx, "cifra": it.get("cifra"),
+                                   "h": tt.alto + ((12 + tx.alto) if tx else 0)})
+        else:
+            grupos = d.get("grupos") or [{"items": d["items"]}]
+            if len(grupos) > 2 or any(len(g["items"]) > 3 for g in grupos):
+                raise SystemExit("Escena hallazgos (entradilla): máximo 2 grupos de 3.")
+            for j, g in enumerate(grupos):
+                for q, it in enumerate(g["items"]):
+                    lead = it["titulo"].strip().rstrip(".") + "."
+                    texto = "**" + lead + "**" + ((" " + it["texto"]) if it.get("texto") else "")
+                    b = Bloque(texto, "serif", int(d.get("tamano_item", 64)), W - 2 * MARGEN, interlinea=1.2,
+                               alinear="izquierda", x0=MARGEN, max_lineas=4, px_min=44)
+                    self.filas.append({"tit": b, "txt": None, "h": b.alto,
+                                       "grupo": (j, g.get("nombre")) if q == 0 and g.get("nombre") else None,
+                                       "nuevo_grupo": q == 0 and j > 0})
+        n = len(self.filas)
+        cont = sum(f["h"] for f in self.filas) + sum(70 for f in self.filas if f.get("grupo"))
+        alto_tit = (self.tit.alto + 70) if self.tit else 0
+        libre = abajo - arriba - alto_tit - cont
+        extra = sum(1 for f in self.filas if f.get("nuevo_grupo"))
+        if self.estilo == "indice":
+            self.pad = clamp(libre / (2 * n + 1.5), 22, 64)
+            usado = cont + 2 * self.pad * n
+        else:
+            self.pad = clamp(libre / max(1, n - 1 + 1.6 * extra + 1.5), 34, 90)
+            usado = cont + self.pad * (n - 1 + 1.6 * extra)
+        if alto_tit + usado > abajo - arriba + 1:
+            raise SystemExit("Escena hallazgos: no cabe; usa menos elementos o textos más cortos.")
+        y = arriba + (abajo - arriba - alto_tit - usado) * 0.46
+        if self.tit:
+            self.tit.colocar_arriba(y)
+            self.caja(*self.tit.caja(), d["titulo"])
+            y = self.tit.bottom + 70
+        for f in self.filas:
+            if self.estilo == "indice":
+                f["y_regla"] = y
+                f["tit"].colocar_arriba(y + self.pad)
+                f["y_num"] = f["tit"].base(0)
+                self.caja(MARGEN, f["tit"].top, 70, f["tit"].px, f["num"])
+                if f["txt"]:
+                    f["txt"].colocar_arriba(f["tit"].bottom + 12)
+                    self.caja(*f["txt"].caja(), " ".join(p[0] for p in f["txt"].palabras))
+                if f["cifra"]:
+                    self.caja(W - MARGEN - 210, f["tit"].top - 10, 210, 90, f["cifra"])
+                y += f["h"] + 2 * self.pad
+            else:
+                if f.get("nuevo_grupo"):
+                    y += self.pad * 0.6
+                if f.get("grupo"):
+                    f["y_grupo"] = y
+                    self.caja(MARGEN, y, 400, 56, f["grupo"][1])
+                    y += 70
+                f["tit"].colocar_arriba(y)
+                y = f["tit"].bottom + self.pad
+            self.caja(*f["tit"].caja(), " ".join(p[0] for p in f["tit"].palabras))
+        self.y_fin = y
+        ini = (self.tit.fin(self.t0, 0.12) + 0.15) if self.tit else self.t0 + 0.2
+        self.S = clamp((self.dur - ini - 1.8) / n, 0.8, 2.4)
+        self.ti = [ini + k * self.S for k in range(n)]
+
+    def momentos(self):
+        return [(self.ti[min(1, len(self.ti) - 1)] + 0.5, 1), (self.dur * 0.86, 0)]
+
+    def contenido(self, t, ctx):
+        s = self.tit.svg(t, self.t0, 0.12, self.tinta, ctx) if self.tit else ""
+        for k, f in enumerate(self.filas):
+            ti = self.ti[k]
+            if self.estilo == "indice":
+                # el filete se dibuja en tinta y luego se aclara: marca la fila nueva sin otro color
+                p = prog(t, ti, 0.5, SUAVE)
+                if p > 0:
+                    osc = 1 - prog(t, ti + 0.9, 0.6)
+                    col = mezcla(self.tinta, self.c_regla, 0.75 * osc) if osc > 0 else self.c_regla
+                    s += (f'<line x1="{MARGEN}" y1="{f["y_regla"]:.1f}" x2="{MARGEN + (W - 2 * MARGEN) * p:.1f}" '
+                          f'y2="{f["y_regla"]:.1f}" stroke="{col}" stroke-width="2"/>')
+                q = prog(t, ti + 0.15, 0.4)
+                if q > 0:
+                    s += texto_svg(MARGEN, f["y_num"] + 8 * (1 - q), f["num"], "mono", 400, 38, self.muted, q)
+                s += f["tit"].svg(t, ti + 0.2, 0.07, self.tinta, ctx)
+                fin = f["tit"].fin(ti + 0.2, 0.07)
+                if f["txt"]:
+                    s += f["txt"].svg(t, fin, 0.03, self.muted, ctx, dur=0.4, desenfoque=4, subir=8)
+                if f["cifra"]:
+                    q = prog(t, fin, 0.45)
+                    if q > 0:
+                        s += texto_svg(W - MARGEN, f["y_num"] + 14 + 10 * (1 - q), f["cifra"], "serif", 400, 84,
+                                       self.tinta, q, ancla="end")
+            else:
+                if f.get("grupo"):
+                    j, nombre = f["grupo"]
+                    p = prog(t, ti - 0.1, 0.4, SUAVE)
+                    if p > 0:
+                        col = DATO if j == 0 else DATO_GRIS
+                        s += (f'<line x1="{MARGEN}" y1="{f["y_grupo"]:.1f}" x2="{MARGEN + 56 * p:.1f}" '
+                              f'y2="{f["y_grupo"]:.1f}" stroke="{col}" stroke-width="5" stroke-linecap="round"/>')
+                        s += texto_svg(MARGEN, f["y_grupo"] + 48, nombre, "sans", 600, 30, self.muted, p)
+                s += f["tit"].svg(t, ti + (0.25 if f.get("grupo") else 0.0), 0.07, self.tinta, ctx)
+        if self.fte:
+            s += self.fte.svg(t, self.ti[-1] + 0.6, 0.0, self.muted, ctx, dur=0.45, desenfoque=0, subir=6)
+        return s
+
+
 TIPOS = {"titular": Titular, "trazo": Trazo, "foto": Foto, "notificaciones": Notificaciones,
          "codigo": Codigo, "cierre": Cierre, "pasos": Pasos, "carpetas": Carpetas, "camino": Camino,
-         "pila": Pila, "ventana": Ventana}
+         "pila": Pila, "ventana": Ventana, "grafica": Grafica, "hallazgos": Hallazgos, "postal": Postal}
 
 
 # ---------------------------------------------------------------- reel
@@ -1757,6 +2738,10 @@ class Reel:
         for i, d in enumerate(brief["escenas"]):
             if d.get("tipo") not in TIPOS:
                 raise SystemExit(f"Escena {i + 1}: tipo «{d.get('tipo')}» desconocido. Tipos: {', '.join(TIPOS)}.")
+            if brief.get("tema") and "tema" not in d:
+                d = dict(d, tema=brief["tema"], variante=brief.get("variante", "tarjeta"))
+            if d.get("tema") == "navidad" and (brief.get("nieve") or d.get("nieve")):
+                raise SystemExit("La nieve no va con el tema navidad: Claude no la usa en sus piezas de temporada.")
             if brief.get("nieve") and "nieve" not in d and d["tipo"] not in ("foto",):
                 d = dict(d, nieve=True)
             if d["tipo"] == "cierre":
@@ -1820,13 +2805,19 @@ def elementos(reel):
     out = []
     for i, e in enumerate(reel.escenas):
         zmax = e.zoom(e.dur + TRANS)
+        sc = e.escala          # tema tarjeta: todo (menos el bloque LiFE) se encoge hacia el centro
+
+        def esc(x, y, w, h):
+            return W / 2 + (x - W / 2) * sc, CENTRO_Y + (y - CENTRO_Y) * sc, w * sc, h * sc
         for x, y, w, h, txt, con_zoom in e.cajas:
             if con_zoom:
                 x = W / 2 + (x - W / 2) * zmax
                 y = CENTRO_Y + (y - CENTRO_Y) * zmax
                 w, h = w * zmax, h * zmax
-            out.append((i, "texto", x, y, w, h, txt))
+            out.append((i, "texto", *esc(x, y, w, h), txt))
         for clase, x, y, w, h, etq, con_zoom in e.otros:
+            if clase != "life":
+                x, y, w, h = esc(x, y, w, h)
             out.append((i, clase, x, y, w, h, etq))
     return out
 

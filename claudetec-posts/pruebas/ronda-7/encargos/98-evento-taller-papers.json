@@ -1,0 +1,41 @@
+{
+ "tipo": "evento",
+ "fondo": "crema",
+ "animar": true,
+ "titulo": "Taller: leer un **paper** con Claude",
+ "subtitulo": "Trae un artículo de tu carrera. Salimos con un resumen y tres preguntas para tu profesor.",
+ "datos": [
+  [
+   "calendario",
+   "Jueves 21 de enero"
+  ],
+  [
+   "reloj",
+   "17:00 a 19:00"
+  ],
+  [
+   "lugar",
+   "Biblioteca, sala 3"
+  ]
+ ],
+ "agenda": [
+  [
+   "Cómo está armado un paper",
+   "17:00"
+  ],
+  [
+   "Figuras y métodos",
+   "17:40"
+  ],
+  [
+   "Tu resumen en equipo",
+   "18:20"
+  ]
+ ],
+ "foto": "assets/fotos/libres/08-biblioteca-estantes-focos.jpg",
+ "foco": "xMidYMid",
+ "clawd": {
+  "pose": "bandera",
+  "posicion": "junto-fecha"
+ }
+}

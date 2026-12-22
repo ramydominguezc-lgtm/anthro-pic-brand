@@ -1,0 +1,47 @@
+{
+ "carrusel": true,
+ "fondo": "lavanda",
+ "animar": false,
+ "laminas": [
+  {
+   "tipo": "portada",
+   "animar": true,
+   "titulo": "Que Claude te **pregunte** en vez de resolver",
+   "prompt": "Explícame la regla de la cadena con preguntas. No me des la respuesta.",
+   "respuesta": "Va. Primero: ¿cómo abordarías este problema?"
+  },
+  {
+   "tipo": "texto",
+   "texto": "El modo de aprendizaje de Claude funciona como un buen tutor: hace preguntas que te ayudan a encontrar las respuestas tú mismo.",
+   "marcar": "hace preguntas"
+  },
+  {
+   "tipo": "paso",
+   "titulo": "Dos preguntas de **tutor**",
+   "texto": "Así guiaba Learning mode cuando Anthropic lo presentó en abril de 2025.",
+   "rotulo": "Claude",
+   "prompt": "¿Cómo abordarías este problema?\n\n¿Qué evidencia apoya tu conclusión?"
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Actívalo en claude.ai",
+   "enlace": "claude.ai",
+   "pasos": [
+    "Entra a Customize y luego a Skills",
+    "Toca «+» y busca «Learning»",
+    "Instálala y úsala en tu siguiente chat"
+   ]
+  },
+  {
+   "tipo": "texto",
+   "texto": "Y verifica siempre: Claude puede equivocarse y dar citas que suenan convincentes. No lo uses como fuente única.",
+   "marcar": "verifica siempre"
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Pruébalo con el tema que más te **cuesta**",
+   "enlace": "claude.ai",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

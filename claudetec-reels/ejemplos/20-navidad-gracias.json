@@ -1,0 +1,63 @@
+{
+  "nombre": "Gracias por este año",
+  "duracion_objetivo": 45,
+  "notas": "Felicitación con el tema navidad, variante tarjeta: marco salvia con ondas tenues, tarjeta marfil y un solo regalo dibujado a mano que se abre una vez (como la felicitación de Claude de dic 2025). Sin nieve, sin pinos, sin dorado y sin Clawd. No menciona eventos ni cifras del grupo; la fecha de regreso va como [fecha por confirmar]. La foto 03 (post-its) es de Unsplash y no muestra personas.",
+  "tema": "navidad",
+  "variante": "tarjeta",
+  "escenas": [
+    {
+      "tipo": "postal",
+      "duracion": 6.5,
+      "titulo": "Gracias por este **año**",
+      "bajada": "Por cada pregunta, idea y proyecto que compartieron con nosotros."
+    },
+    {
+      "tipo": "trazo",
+      "duracion": 5.0,
+      "forma": "lazo",
+      "titulo": "Aprender en **grupo** se nota",
+      "subtitulo": "Gracias por traer sus preguntas."
+    },
+    {
+      "tipo": "hallazgos",
+      "duracion": 8.5,
+      "estilo": "entradilla",
+      "titulo": "Lo que nos **llevamos**",
+      "items": [
+        {"titulo": "Preguntar mejor", "texto": "Un buen prompt empieza por una buena pregunta."},
+        {"titulo": "Revisar siempre", "texto": "Claude ayuda, pero el criterio sigue siendo nuestro."},
+        {"titulo": "Compartir", "texto": "Lo que uno aprende sirve más cuando lo enseña."}
+      ]
+    },
+    {
+      "tipo": "ventana",
+      "duracion": 6.0,
+      "titulo": "Un año de **ideas** sueltas",
+      "medio": "claudetec-posts/assets/fotos/libres/03-post-its-plumon.jpg",
+      "proporcion": "4:5",
+      "texto": "Algunas se volvieron proyectos. Otras siguen esperando."
+    },
+    {
+      "tipo": "camino",
+      "modo": "lista",
+      "duracion": 7.0,
+      "titulo": "Para estas **vacaciones**",
+      "items": [
+        {"titulo": "Descansa sin culpa"},
+        {"titulo": "Lee algo que no sea tarea"},
+        {"titulo": "Anota una idea para enero"}
+      ]
+    },
+    {
+      "tipo": "titular",
+      "duracion": 5.0,
+      "titulo": "Nos vemos en **enero**",
+      "subtitulo": "Regreso de actividades: [fecha por confirmar]"
+    },
+    {
+      "tipo": "cierre",
+      "duracion": 6.0,
+      "frase": "Felices **fiestas**"
+    }
+  ]
+}

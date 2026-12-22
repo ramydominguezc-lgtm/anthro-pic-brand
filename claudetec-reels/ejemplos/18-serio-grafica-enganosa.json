@@ -1,0 +1,82 @@
+{
+  "nombre": "Cómo saber si una gráfica te engaña",
+  "duracion_objetivo": 45,
+  "notas": "Pieza seria de divulgación, sin Clawd. Los datos de las tres figuras son inventados para el ejemplo y cada figura lo dice en su subtítulo o su fuente. Los consejos son generales (eje que no empieza en cero, tamaño de muestra, fuente). Sistema de figura de Anthropic: marco greige, tarjeta marfil, una serie en naranja de datos y pie en dos niveles.",
+  "fondo": "crema",
+  "escenas": [
+    {
+      "tipo": "trazo",
+      "duracion": 4.0,
+      "forma": "circulo",
+      "titulo": "¿Esta gráfica te **engaña**?",
+      "subtitulo": "Tres preguntas antes de creerle a una figura."
+    },
+    {
+      "tipo": "grafica",
+      "duracion": 7.0,
+      "forma": "lineas",
+      "titulo": "Inscripciones al taller",
+      "subtitulo": "Ejemplo inventado",
+      "categorias": ["Ago", "Sep", "Oct", "Nov", "Dic"],
+      "series": [{"nombre": "Taller", "valores": [50, 51, 52, 53, 54], "resaltar": true}],
+      "eje_y": {"min": 49, "max": 54.5, "paso": 1},
+      "anotacion": {"texto": "El eje empieza en 49", "x": 0.04, "y": 0.97},
+      "figura": "Figura 1",
+      "hallazgo": "Parece que las inscripciones se dispararon",
+      "descripcion": "El eje vertical empieza en 49, no en cero.",
+      "fuente": "Datos de ejemplo, no son reales"
+    },
+    {
+      "tipo": "grafica",
+      "duracion": 6.5,
+      "forma": "lineas",
+      "titulo": "Los mismos datos",
+      "subtitulo": "Ejemplo inventado, eje desde cero",
+      "categorias": ["Ago", "Sep", "Oct", "Nov", "Dic"],
+      "series": [{"nombre": "Taller", "valores": [50, 51, 52, 53, 54], "resaltar": true}],
+      "eje_y": {"min": 0, "max": 60, "paso": 20},
+      "figura": "Figura 2",
+      "hallazgo": "Con el eje en cero, el cambio es pequeño",
+      "descripcion": "Subió de 50 a 54 en cinco meses: un 8 %.",
+      "fuente": "Datos de ejemplo, no son reales"
+    },
+    {
+      "tipo": "pasos",
+      "duracion": 11.2,
+      "titulo": "Leer una figura",
+      "pasos": [
+        {"titulo": "Lee el **título** y la fuente", "texto": "Qué mide, de dónde salen los datos y de cuándo son."},
+        {"titulo": "Mira dónde **empieza** el eje", "texto": "Si no empieza en cero, las diferencias se ven más grandes."},
+        {"titulo": "Pregunta **cuántos** datos hay", "texto": "Un porcentaje de doce personas no pesa como uno de mil."}
+      ]
+    },
+    {
+      "tipo": "grafica",
+      "duracion": 6.5,
+      "forma": "barras_h",
+      "titulo": "Personas por encuesta",
+      "subtitulo": "Ejemplo inventado",
+      "barras": [
+        {"etiqueta": "Encuesta A", "valor": 240},
+        {"etiqueta": "Encuesta B", "valor": 12, "resaltar": true}
+      ],
+      "figura": "Figura 3",
+      "hallazgo": "La encuesta B dice 90 %, pero respondieron 12 personas",
+      "descripcion": "Con tan pocas respuestas, un par de personas mueven el resultado.",
+      "fuente": "Datos de ejemplo, no son reales"
+    },
+    {
+      "tipo": "titular",
+      "duracion": 4.5,
+      "fondo": "tinta",
+      "transicion": "fundido",
+      "titulo": "Una buena figura dice de dónde salen sus **datos**",
+      "subtitulo": "Si no lo dice, pregunta."
+    },
+    {
+      "tipo": "cierre",
+      "duracion": 5.5,
+      "frase": "Lee las gráficas con **calma**"
+    }
+  ]
+}

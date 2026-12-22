@@ -30,6 +30,23 @@ una persona real.
 | `16-comunidad-hackathon-invierno.json` | Evento (greige), **Clawd con bandera** en apertura y cierre | titular + Clawd → **camino** (agenda) → ventana con clip → notificaciones → código → trazo → foto 02 → cierre + Clawd |
 | `17-comunidad-staff-enero.json` | Convocatoria (salvia), **Clawd caminando** en titular y cierre | foto 11 → titular + Clawd → **carpetas** (4 áreas) → lista → ventana con clip → trazo → cierre + Clawd |
 
+### Reels de 45 s, segunda tanda (18–23)
+
+| Archivo | Qué prueba | Escenas |
+|---|---|---|
+| `18-serio-grafica-enganosa.json` | Pieza seria (crema y marco de figura), sin Clawd | trazo → **grafica** (líneas, eje recortado) → **grafica** (desde cero) → pasos (3) → **grafica** (ranking) → titular en tinta → cierre |
+| `19-serio-buen-experimento.json` | Pieza seria (marfil), sin Clawd | titular → pasos (4) → **grafica** (columnas) → **grafica** (puntos con referencia) → **hallazgos** (índice) → cierre |
+| `20-navidad-gracias.json` | **Tema navidad, tarjeta**, sin Clawd ni nieve | **postal** (regalo a mano) → trazo → **hallazgos** (entradilla) → ventana con foto 03 → lista → titular → cierre |
+| `21-navidad-guia-enero.json` | **Tema navidad, terminal**, **Clawd con gorro** solo en la apertura | **postal** (terminal + Clawd) → pasos (4) → código plano → **hallazgos** (índice) → titular → cierre |
+| `22-publicable-projects.json` | Publicable (lavanda), solo datos verificados 2.1–2.6 | titular → pila → carpetas (3) → código → lista → titular en tinta → cierre |
+| `23-publicable-prompts.json` | Publicable (greige), solo datos verificados 6.1–6.8 | trazo → titular → **hallazgos** (índice, 4) → código → ventana con foto 05 → lista → titular en tinta → cierre |
+
+En 18 y 19 todos los datos de las figuras son inventados y cada figura lo dice
+(subtítulo y fuente). 20 y 21 no mencionan eventos; la fecha de regreso de 20
+va como «[fecha por confirmar]». 22 y 23 son los únicos pensados para publicar:
+cada uno trae su `NN-nombre.fuentes.md` con la URL de cada escena y el texto
+sugerido para Instagram; antes de publicar, volver a abrir las fuentes.
+
 Todo lo de 10–17 es de ejemplo: fechas, horarios, cupos, cifras, áreas y lugares
 (cada brief lo dice en `notas` y el copy lo marca donde aparece un dato). Los
 clips son los de prueba de `claudetec-posts/assets/videos-prueba/`.

@@ -1,0 +1,49 @@
+{
+ "carrusel": true,
+ "tema": "navidad",
+ "variante": "terminal",
+ "laminas": [
+  {
+   "tipo": "postal",
+   "animar": true,
+   "motivo": "clawd",
+   "pose_clawd": "saltando",
+   "archivo": "santa-clawd",
+   "titulo": "Cerramos el año con buena memoria",
+   "bajada": "Gracias por cada taller, cada duda y cada demo."
+  },
+  {
+   "tipo": "hallazgos",
+   "estilo": "indice",
+   "titulo": "Tres ideas para **enero**",
+   "items": [
+    {
+     "titulo": "Una pregunta por semana",
+     "texto": "Elige un tema que no entiendes y pídele a Claude que te lo pregunte a ti."
+    },
+    {
+     "titulo": "Un proyecto chico",
+     "texto": "Algo que puedas terminar en un fin de semana."
+    },
+    {
+     "titulo": "Un hábito de revisión",
+     "texto": "Antes de entregar, pide críticas y no aprobación."
+    }
+   ]
+  },
+  {
+   "tipo": "postal",
+   "animar": true,
+   "motivo": "regalo",
+   "archivo": "descanso.txt",
+   "titulo": "Tu tarea de vacaciones: descansar",
+   "bajada": "Sin talleres hasta el 12 de enero."
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Nos vemos el **12 de enero**",
+   "enlace": "claudetec.mx",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

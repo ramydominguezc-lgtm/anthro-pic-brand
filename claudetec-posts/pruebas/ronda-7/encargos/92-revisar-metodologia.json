@@ -1,0 +1,125 @@
+{
+ "carrusel": true,
+ "fondo": "marfil",
+ "laminas": [
+  {
+   "tipo": "titulo_partido",
+   "animar": true,
+   "titulo": "Revisar tu metodología:",
+   "subtitulo": "qué preguntarle a Claude",
+   "bajada": "Para el reporte de laboratorio, la tesina o el proyecto final.",
+   "boton": "Desliza",
+   "collage": {
+    "foto": "assets/fotos/libres/12-codigo-en-pantalla-primer-plano.jpg",
+    "panel": "lavanda",
+    "resalte": {
+     "fila": 5,
+     "col": 1
+    }
+   }
+  },
+  {
+   "tipo": "hallazgos",
+   "estilo": "indice",
+   "titulo": "Cinco **preguntas** para tu método",
+   "items": [
+    {
+     "titulo": "¿Mi pregunta se puede medir?",
+     "texto": "Pídele que la reescriba como algo que se cuenta o se observa."
+    },
+    {
+     "titulo": "¿Qué más podría explicarlo?",
+     "texto": "Que te liste explicaciones alternativas a tu resultado."
+    },
+    {
+     "titulo": "¿Mi muestra alcanza?",
+     "texto": "Que te diga qué no puedes generalizar con ella."
+    },
+    {
+     "titulo": "¿Qué estoy dando por hecho?",
+     "texto": "Que señale cada supuesto que no está escrito."
+    },
+    {
+     "titulo": "¿Qué me falta reportar?",
+     "texto": "Que compare tu método con lo que pide la rúbrica."
+    }
+   ]
+  },
+  {
+   "tipo": "practica",
+   "titulo": "Pide críticas, no **aprobación**",
+   "rotulo": "Prompt",
+   "mal": "¿Está bien mi metodología?",
+   "bien": "Actúa como revisor. Lee mi método y dime las tres debilidades más graves, de mayor a menor, y qué dato me falta para cada una.",
+   "por_que": "Una pregunta de sí o no invita a un sí. Un rol y un formato piden un juicio."
+  },
+  {
+   "tipo": "diagrama",
+   "fondo": "melocoton",
+   "titulo": "De pregunta a conclusión",
+   "estilo": "apilado",
+   "nodos": [
+    {
+     "id": "a",
+     "texto": "Tu pregunta"
+    },
+    {
+     "id": "b",
+     "texto": "Tus datos"
+    },
+    {
+     "id": "c",
+     "texto": "La rúbrica"
+    },
+    {
+     "id": "d",
+     "texto": "Supuestos señalados"
+    },
+    {
+     "id": "e",
+     "texto": "Explicaciones alternativas"
+    },
+    {
+     "id": "f",
+     "texto": "Una conclusión que puedes defender",
+     "final": true
+    }
+   ],
+   "flechas": [
+    [
+     "a",
+     "d"
+    ],
+    [
+     "b",
+     "d"
+    ],
+    [
+     "b",
+     "e"
+    ],
+    [
+     "c",
+     "e"
+    ],
+    [
+     "d",
+     "f"
+    ],
+    [
+     "e",
+     "f"
+    ]
+   ],
+   "figura": "Diagrama 1",
+   "hallazgo": "Claude señala huecos; la conclusión la defiendes tú",
+   "fuente": "Taller de reportes ClaudeTec, dic 2026"
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Pruébalo antes de tu próxima **entrega**",
+   "enlace": "claudetec.mx/metodo",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

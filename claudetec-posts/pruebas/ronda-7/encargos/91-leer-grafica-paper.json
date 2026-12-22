@@ -1,0 +1,157 @@
+{
+ "carrusel": true,
+ "fondo": "marfil",
+ "laminas": [
+  {
+   "tipo": "titulo_partido",
+   "animar": true,
+   "titulo": "Leer una gráfica:",
+   "subtitulo": "cuatro cosas antes de creerle",
+   "bajada": "Para cualquier figura de un paper, de un reporte o de una tarea.",
+   "boton": "Desliza",
+   "collage": {
+    "foto": "assets/fotos/libres/03-post-its-plumon.jpg",
+    "panel": "noche",
+    "resalte": {
+     "fila": 2,
+     "col": 4,
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "tipo": "grafica",
+   "fondo": "figura",
+   "animar": true,
+   "titulo": "Mira la escala",
+   "grafica": {
+    "forma": "lineas",
+    "categorias": [
+     "Ene",
+     "Feb",
+     "Mar",
+     "Abr",
+     "May",
+     "Jun"
+    ],
+    "series": [
+     {
+      "nombre": "Aprobación",
+      "valores": [
+       78.4,
+       78.9,
+       79.6,
+       80.3,
+       80.9,
+       81.6
+      ],
+      "resaltar": true
+     }
+    ],
+    "eje_y": {
+     "titulo": "% de aprobación",
+     "min": 78,
+     "max": 82,
+     "paso": 1
+    },
+    "unidad": "%",
+    "anotacion": {
+     "texto": "El eje va de 78 a 82: son 3 puntos",
+     "x": 0.04,
+     "y": 0.97
+    }
+   },
+   "figura": "Figura 1",
+   "hallazgo": "Un eje recortado hace ver enorme un cambio chico",
+   "descripcion": "La misma línea con el eje desde cero se vería casi plana.",
+   "fuente": "Datos de ejemplo"
+  },
+  {
+   "tipo": "grafica",
+   "fondo": "figura",
+   "titulo": "Mira las barras de error",
+   "grafica": {
+    "forma": "barras_v",
+    "categorias": [
+     "Método A",
+     "Método B"
+    ],
+    "series": [
+     {
+      "nombre": "Aciertos",
+      "valores": [
+       6.8,
+       7.3
+      ],
+      "error": [
+       0.6,
+       0.7
+      ],
+      "resaltar": true
+     }
+    ],
+    "eje_y": {
+     "titulo": "Aciertos promedio (de 10)",
+     "min": 0,
+     "max": 10,
+     "paso": 2
+    },
+    "error": true,
+    "decimales": 1,
+    "anotacion": {
+     "texto": "Las barras de error se enciman",
+     "x": 0.3,
+     "y": 0.97
+    }
+   },
+   "figura": "Figura 2",
+   "hallazgo": "Si los rangos se enciman, la diferencia puede ser ruido",
+   "descripcion": "Promedio con su error estándar. Medio punto de diferencia no basta aquí.",
+   "fuente": "Datos de ejemplo · n = 14 por grupo"
+  },
+  {
+   "tipo": "cifra_contexto",
+   "titulo": "Busca la **n**",
+   "antes": {
+    "cifra": "n = 12",
+    "etiqueta": "Un grupo de estudio"
+   },
+   "despues": {
+    "cifra": "n = 1 200",
+    "etiqueta": "Una encuesta de todo el campus"
+   },
+   "frase": "La misma diferencia pesa distinto según cuántos datos la sostienen.",
+   "fuente": "Datos de ejemplo"
+  },
+  {
+   "tipo": "hallazgos",
+   "estilo": "entradilla",
+   "titulo": "Cuatro preguntas para cualquier **figura**",
+   "items": [
+    {
+     "titulo": "Qué mide cada eje.",
+     "texto": "Unidades, desde dónde empieza y si es escala lineal."
+    },
+    {
+     "titulo": "Cuántos datos hay.",
+     "texto": "Busca la n en el pie o en el método."
+    },
+    {
+     "titulo": "Qué marcan las barras.",
+     "texto": "Error estándar, intervalo o rango: no es lo mismo."
+    },
+    {
+     "titulo": "Qué dice el pie.",
+     "texto": "Ahí suele estar el hallazgo en una frase."
+    }
+   ],
+   "fuente": "Guía de lectura ClaudeTec, dic 2026"
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Guárdalo para tu próximo **paper**",
+   "enlace": "claudetec.mx/papers",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

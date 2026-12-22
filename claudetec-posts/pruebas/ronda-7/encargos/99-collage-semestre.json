@@ -1,0 +1,21 @@
+{
+ "tipo": "collage",
+ "fondo": "greige",
+ "animar": true,
+ "titulo": "El semestre en cuatro **escenas**",
+ "texto": "Talleres, hackathon, grupo de estudio y la última demo.",
+ "medios": [
+  "assets/fotos/libres/07-hackathon-sala-equipos-laptops.jpg",
+  "assets/videos-prueba/campus.mp4",
+  "assets/fotos/libres/02-auditorio-publico-charla.jpg",
+  "assets/videos-prueba/terminal.mp4"
+ ],
+ "inicio_video": [
+  0,
+  1,
+  0,
+  1
+ ],
+ "disposicion": "mosaico",
+ "pie": "Agosto a diciembre de 2026"
+}

@@ -1,0 +1,63 @@
+{
+  "nombre": "Tu regalo: una guía de estudio para enero",
+  "duracion_objetivo": 45,
+  "notas": "Tema navidad, variante terminal: fondo de terminal con borde punteado rosa viejo y acentos verde apagado y rosa (como «gift.txt» de Claude Code, dic 2025). Clawd con gorro de Santa solo en la apertura, chico y centrado en la ventana (como «santa-clawd»); el resto es guía y va sin Clawd. Sin nieve. El prompt es ilustrativo. No menciona eventos del grupo.",
+  "tema": "navidad",
+  "variante": "terminal",
+  "escenas": [
+    {
+      "tipo": "postal",
+      "duracion": 6.0,
+      "motivo": "clawd",
+      "archivo": "guia-enero.md",
+      "titulo": "Tu regalo: una guía para enero",
+      "bajada": "Cuatro pasos para empezar el semestre con calma.",
+      "clawd": {"pose": "caminando", "accesorio": "gorro", "ancho": 0.22}
+    },
+    {
+      "tipo": "pasos",
+      "duracion": 14.4,
+      "titulo": "Guía de enero",
+      "pasos": [
+        {"titulo": "Junta tus **fechas** en un lugar", "texto": "Entregas, exámenes y proyectos del semestre."},
+        {"titulo": "Pide un **plan** por semana", "texto": "Con tus horarios reales, no con los ideales."},
+        {"titulo": "Repasa con **preguntas**", "texto": "Pídele a Claude que te pregunte antes de explicarte."},
+        {"titulo": "Revisa el plan cada **domingo**", "texto": "Ajusta lo que no salió, sin culpa."}
+      ]
+    },
+    {
+      "tipo": "codigo",
+      "duracion": 6.5,
+      "estilo": "plano",
+      "titulo": "Un prompt para **empezar**",
+      "lineas": [
+        "tengo: 6 materias y 2 proyectos",
+        "fechas: [pega tu calendario]",
+        "pide: un plan de 4 semanas",
+        "regla: pregúntame antes de resolver"
+      ]
+    },
+    {
+      "tipo": "hallazgos",
+      "duracion": 7.5,
+      "estilo": "indice",
+      "titulo": "Tres tropiezos **comunes**",
+      "items": [
+        {"titulo": "Planear todo el semestre de golpe", "texto": "Mejor una semana a la vez."},
+        {"titulo": "Copiar sin entender", "texto": "Pide que te explique el porqué."},
+        {"titulo": "Olvidar el descanso", "texto": "Un plan sin pausas no se cumple."}
+      ]
+    },
+    {
+      "tipo": "titular",
+      "duracion": 4.5,
+      "titulo": "El regalo es el **método**",
+      "subtitulo": "Guárdalo para tu primera semana."
+    },
+    {
+      "tipo": "cierre",
+      "duracion": 6.0,
+      "frase": "Felices fiestas, nos vemos en **enero**"
+    }
+  ]
+}

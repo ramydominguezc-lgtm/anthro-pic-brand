@@ -26,7 +26,13 @@ for f in sorted(glob.glob(os.path.join(ent, "*.json"))):
     if LIFE and not enc.get("life"):
         enc["life"] = LIFE
     nombre = os.path.splitext(os.path.basename(f))[0]
-    pngs = componer_laminas(enc, sal, nombre, animar=ANIMAR, vista=VISTA)
+    try:
+        pngs = componer_laminas(enc, sal, nombre, animar=ANIMAR, vista=VISTA)
+    except (SystemExit, Exception) as err:  # un encargo roto no tumba la ronda: cuenta como fallo
+        n = len(laminas_de(enc)); total += n
+        filas.append(f"| {nombre} | - | - | - | NO SE COMPUSO: {err} | - | no ({n} láminas) |")
+        print(f"ERROR en {nombre}: {err}", file=sys.stderr)
+        continue
     for lam, png in zip(laminas_de(enc), pngs):
         e = {**lam, "_lamina": True, "formato": enc.get("formato", "post"), "_fondo": enc.get("fondo", "greige"),
              "_tema": lam.get("tema") or enc.get("tema")}
@@ -48,6 +54,8 @@ for pngs in renglones:
     for i, t in enumerate(th[:6]):
         r.paste(t, (10 + 442 * i, 10))
     filas_img.append(r)
+if not filas_img:
+    raise SystemExit("Ningún encargo se compuso.")
 hoja = Image.new("RGB", (filas_img[0].width, sum(r.height for r in filas_img) + 10), (60, 60, 60))
 y = 0
 for r in filas_img:

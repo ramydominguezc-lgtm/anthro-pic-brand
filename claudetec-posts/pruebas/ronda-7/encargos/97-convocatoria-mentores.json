@@ -1,0 +1,23 @@
+{
+ "tipo": "convocatoria",
+ "fondo": "salvia",
+ "animar": true,
+ "estado": "Abierta · cierra el 9 de enero",
+ "pregunta": "¿Ya pasaste Cálculo o Física?",
+ "titulo": "Buscamos **mentores** para el grupo de estudio de enero",
+ "texto": "Una hora a la semana, en línea o en biblioteca. Te damos la guía y las sesiones de práctica.",
+ "datos": [
+  [
+   "usuarios",
+   "6 lugares"
+  ],
+  [
+   "reloj",
+   "1 hora por semana"
+  ]
+ ],
+ "foto": "assets/videos-prueba/campus.mp4",
+ "inicio_video": 1,
+ "foco": "xMidYMid",
+ "pie": "claudetec.mx/mentores"
+}

@@ -1,0 +1,76 @@
+{
+  "nombre": "Prompts que funcionan, según Anthropic",
+  "duracion_objetivo": 45,
+  "notas": "Publicable. Solo datos verificados 6.1 a 6.8 de publicables/datos-verificados.md (guía oficial de prompt engineering, «Be clear and direct», leída el 22 dic 2026). Las ideas están en español y no son citas textuales. El prompt con etiquetas es un ejemplo ilustrativo. Sin Clawd: es una guía. Fuentes por escena en 23-publicable-prompts.fuentes.md.",
+  "fondo": "greige",
+  "escenas": [
+    {
+      "tipo": "trazo",
+      "duracion": 4.5,
+      "forma": "circulo",
+      "titulo": "Prompts que **funcionan**",
+      "subtitulo": "Lo que recomienda la guía oficial de Anthropic."
+    },
+    {
+      "tipo": "titular",
+      "duracion": 4.5,
+      "titulo": "Trátalo como a alguien **brillante**, pero nuevo",
+      "subtitulo": "No conoce tus normas: entre más preciso, mejor."
+    },
+    {
+      "tipo": "hallazgos",
+      "duracion": 9.0,
+      "estilo": "indice",
+      "titulo": "Cuatro hábitos de la **guía**",
+      "items": [
+        {"titulo": "Explica el porqué", "texto": "Claude generaliza a partir de la explicación."},
+        {"titulo": "Usa de 3 a 5 ejemplos", "texto": "Mejoran la precisión y la consistencia."},
+        {"titulo": "Separa con etiquetas XML", "texto": "Instrucciones, contexto y ejemplos, cada uno aparte."},
+        {"titulo": "Pide lo que sí quieres", "texto": "Di qué hacer, no solo qué evitar."}
+      ]
+    },
+    {
+      "tipo": "codigo",
+      "duracion": 6.5,
+      "estilo": "plano",
+      "titulo": "Un prompt con **etiquetas**",
+      "lineas": [
+        "<contexto> apuntes clase 5 </contexto>",
+        "<tarea> 3 preguntas </tarea>",
+        "<formato> una por línea </formato>"
+      ]
+    },
+    {
+      "tipo": "ventana",
+      "duracion": 5.0,
+      "titulo": "Una frase de **rol** ya ayuda",
+      "medio": "claudetec-posts/assets/fotos/libres/05-laptop-cafe-escritorio.jpg",
+      "proporcion": "4:5",
+      "texto": "Darle un rol enfoca su comportamiento y su tono."
+    },
+    {
+      "tipo": "camino",
+      "modo": "lista",
+      "duracion": 6.5,
+      "titulo": "Con documentos **largos**",
+      "items": [
+        {"titulo": "Pon el documento arriba"},
+        {"titulo": "Tu pregunta, al final"},
+        {"titulo": "Pide que cite las partes relevantes"}
+      ]
+    },
+    {
+      "tipo": "titular",
+      "duracion": 4.5,
+      "fondo": "tinta",
+      "transicion": "fundido",
+      "titulo": "Si alguien sin contexto se **confunde**, Claude también",
+      "subtitulo": "Prueba tu prompt con otra persona."
+    },
+    {
+      "tipo": "cierre",
+      "duracion": 5.0,
+      "frase": "Escribe prompts **claros**"
+    }
+  ]
+}

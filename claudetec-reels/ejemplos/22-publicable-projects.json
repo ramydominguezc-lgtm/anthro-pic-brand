@@ -1,0 +1,71 @@
+{
+  "nombre": "Projects en 45 segundos",
+  "duracion_objetivo": 45,
+  "notas": "Publicable. Solo datos verificados 2.1 a 2.6 de publicables/datos-verificados.md (centro de ayuda de Claude, «What are projects?», leído el 22 dic 2026). La versión beta de proyectos (2.7) no se menciona. Las instrucciones del bloque de código y los nombres de archivos de la pila son ejemplos ilustrativos. Sin Clawd: es una guía de producto. Fuentes por escena en 22-publicable-projects.fuentes.md.",
+  "fondo": "lavanda",
+  "escenas": [
+    {
+      "tipo": "titular",
+      "duracion": 4.0,
+      "titulo": "**Projects** en 45 segundos",
+      "subtitulo": "Qué son y qué trae cada uno."
+    },
+    {
+      "tipo": "pila",
+      "duracion": 6.5,
+      "titulo": "Un espacio con su propio **contexto**",
+      "marco": "conocimiento del proyecto",
+      "hojas": [
+        {"etiqueta": "Programa del curso", "lineas": 3},
+        {"etiqueta": "Apuntes de clase", "lineas": 2},
+        {"etiqueta": "Rúbrica del proyecto", "lineas": 3},
+        {"etiqueta": "Código de la práctica", "lineas": 2}
+      ]
+    },
+    {
+      "tipo": "carpetas",
+      "duracion": 12.0,
+      "fondo": "crema",
+      "carpetas": [
+        {"pestana": "Chats", "titulo": "Su propio **historial**", "texto": "Los chats del proyecto quedan juntos."},
+        {"pestana": "Archivos", "titulo": "Su base de **conocimiento**", "texto": "Documentos, texto o código que Claude usa como contexto."},
+        {"pestana": "Reglas", "titulo": "Sus propias **instrucciones**", "texto": "Por ejemplo, un tono formal o un rol."}
+      ]
+    },
+    {
+      "tipo": "codigo",
+      "duracion": 6.0,
+      "estilo": "plano",
+      "titulo": "Instrucciones de **ejemplo**",
+      "lineas": [
+        "rol: tutor de Cálculo II",
+        "tono: claro y paciente",
+        "regla: pregúntame antes de resolver"
+      ]
+    },
+    {
+      "tipo": "camino",
+      "modo": "lista",
+      "duracion": 7.0,
+      "titulo": "Lo que conviene **saber**",
+      "items": [
+        {"titulo": "Hasta cinco proyectos en el plan gratuito"},
+        {"titulo": "En planes de pago, hasta 10 veces más capacidad"},
+        {"titulo": "Compartirlos es para Team y Enterprise"}
+      ]
+    },
+    {
+      "tipo": "titular",
+      "duracion": 4.5,
+      "fondo": "tinta",
+      "transicion": "fundido",
+      "titulo": "Un proyecto por **materia**",
+      "subtitulo": "Así cada chat empieza con tus archivos y tus reglas."
+    },
+    {
+      "tipo": "cierre",
+      "duracion": 5.5,
+      "frase": "Arma tu primer **proyecto**"
+    }
+  ]
+}

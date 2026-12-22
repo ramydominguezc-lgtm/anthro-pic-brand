@@ -1068,9 +1068,11 @@ def l_pasos(L, lam, ctx):
     lista numerada debajo, todo a la izquierda (última lámina de Notion skills). El espacio
     que sobra se reparte entre bloques en vez de quedar abajo."""
     w, h, m = ctx["w"], ctx["h"], ctx["m"]
-    pxl = 40
-    items = [envolver_rico(p, "sans", pxl, w - 2 * m - 70) for p in lam["pasos"]]
-    alto_lista = sum(pxl * 1.35 * len(i) + 30 for i in items)
+    x_txt = m + 88
+    # 44 px si cada paso cabe en dos renglones; si no, 40 (como antes de la ronda 7)
+    pxl = 44 if all(len(envolver_rico(p, "sans", 44, w - m - x_txt)) <= 2 for p in lam["pasos"]) else 40
+    items = [envolver_rico(p, "sans", pxl, w - m - x_txt) for p in lam["pasos"]]
+    alto_lista = sum(pxl * 1.35 * len(i) + 30 for i in items) + 20 * len(items)
     px_t, ls_t = ajustar_rico(lam["titulo"], "serif", w - 2 * m, 2, 88, 58)
     alto_t = px_t * 1.08 * len(ls_t)
     fin = h - m * 1.9
@@ -1092,10 +1094,18 @@ def l_pasos(L, lam, ctx):
     cx = m + 140 + ancho(lam["enlace"], "sans", 500, 46) + 40
     L.cursor(min(cx, w - 90), y + 90, 76, llega)
     y += 170 + gap + pxl
+    # lista como índice (01 02 03 en mono gris con un filete arriba de cada paso), no «1. 2. 3.»:
+    # así numeran los índices de anthropic.com y se lee como pasos, no como un documento de Word
     for k, ls in enumerate(items, 1):
-        with L.entra(clic + 0.1 + (k - 1) * 0.22, 0.5, "sube", dy=16):
-            L.plano(f"{k}.", m, y, "sans", 500, pxl, TINTA)
-            y = L.rico(ls, m + 64, y, "sans", pxl, TINTA, 1.35, tracking=0) + pxl * 1.35 + 30
+        ti = clic + 0.1 + (k - 1) * 0.22
+        y_fil = y - pxl * 0.85 - 22
+        with L.entra(ti - 0.05, 0.4, "dibuja"):
+            # filete en tinta translúcida: el gris claro de LINEA se pierde en lavanda o greige
+            L.capas.append(f'<line x1="{m}" y1="{y_fil:.1f}" x2="{w - m}" y2="{y_fil:.1f}" stroke="{TINTA}" '
+                           f'stroke-opacity="0.22" stroke-width="1.5"/>')
+        with L.entra(ti, 0.5, "sube", dy=16):
+            L.plano(f"{k:02d}", m, y - 4, "mono", 400, round(pxl * 0.72), MUTED)
+            y = L.rico(ls, x_txt, y, "sans", pxl, TINTA, 1.35, tracking=0) + pxl * 1.35 + 50
     with L.fijo():
         if ctx.get("life"):
             L.logo("claudetec.svg", m, m * 0.6, 270)

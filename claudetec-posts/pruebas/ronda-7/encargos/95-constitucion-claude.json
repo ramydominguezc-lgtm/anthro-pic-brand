@@ -1,0 +1,66 @@
+{
+ "carrusel": true,
+ "fondo": "marfil",
+ "laminas": [
+  {
+   "tipo": "paper",
+   "animar": true,
+   "titulo": "La constitución de Claude:",
+   "subtitulo": "el documento que dice quién es Claude",
+   "boton": "Leer el documento",
+   "collage": {
+    "foto": "assets/fotos/libres/08-biblioteca-estantes-focos.jpg",
+    "panel": "tinta",
+    "resalte": {
+     "fila": 3,
+     "col": 3
+    }
+   },
+   "fecha": "22 ene 2026",
+   "equipo": "Anthropic",
+   "temas": [
+    "Valores",
+    "Seguridad",
+    "Claude"
+   ],
+   "enlace": "anthropic.com/news/claude-new-constitution"
+  },
+  {
+   "tipo": "texto",
+   "texto": "Anthropic la describe como el documento base que expresa y a la vez da forma a quién es Claude.",
+   "marcar": "quién es Claude"
+  },
+  {
+   "tipo": "hallazgos",
+   "estilo": "indice",
+   "titulo": "Cuatro valores, en **orden**",
+   "items": [
+    {
+     "titulo": "Ampliamente seguro",
+     "texto": "Si dos valores chocan, gana el que va más arriba."
+    },
+    {
+     "titulo": "Ampliamente ético"
+    },
+    {
+     "titulo": "Apegado a las guías de Anthropic"
+    },
+    {
+     "titulo": "Genuinamente útil"
+    }
+   ],
+   "fuente": "anthropic.com/news/claude-new-constitution"
+  },
+  {
+   "tipo": "texto",
+   "texto": "Anthropic la publicó completa con licencia CC0 1.0: cualquiera puede leerla y reutilizarla.",
+   "marcar": "publicó completa"
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Léela completa y cuéntanos qué te **sorprendió**",
+   "enlace": "anthropic.com/news",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

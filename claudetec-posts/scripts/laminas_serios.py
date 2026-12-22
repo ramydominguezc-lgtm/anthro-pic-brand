@@ -63,6 +63,10 @@ TERM_FONDO, TERM_BARRA, TERM_TITULO = "#1e1e1c", "#3d3d3b", "#8a877f"
 NAV_VERDE, NAV_VERDE_CLARO, NAV_ROSA = "#427260", "#6fa58c", "#b86a80"
 TERM_TEXTO, TERM_TENUE = "#f6f6f0", "#a9a69d"
 
+# texto de las gráficas: medido para leerse en el teléfono (una lámina de 1080 se ve a ~390 pt;
+# 20 px quedaban en ~7 pt). Antes de la ronda 7 eran 20/22.
+FX_NUM, FX_TIT, FX_SERIE, FX_ANOT, FX_BANDA = 24, 25, 24, 23, 21
+
 TIPOS_FIGURA = ("grafica", "diagrama")
 FORMAS = ("lineas", "barras_h", "barras_v", "puntos")
 
@@ -288,13 +292,13 @@ def _texto_vertical(L, txt, x, y, px, color, peso=500):
 
 def _anotacion(L, an, px0, py0, pw, ph):
     txt = an["texto"]
-    tw = ancho(txt, "sans", 500, 20)
+    tw = ancho(txt, "sans", 500, FX_NUM)
     bw, bh = tw + 32, 44
     x = px0 + pw * float(an.get("x", 0.06))
     y = py0 + ph * (1 - float(an.get("y", 0.92)))
     x = min(x, px0 + pw - bw)
     L.caja(x, y, bw, bh, fill=TARJETA_FIG, rx=10, sombra=None, stroke=EJE, sw=2)
-    L.plano(txt, x + 16, y + bh / 2 + 7, "sans", 500, 20, TINTA)
+    L.plano(txt, x + 16, y + bh / 2 + 7, "sans", 500, FX_NUM, TINTA)
 
 
 def _eje_y(L, ticks, lo, hi, px0, py0, ph, x_ini, x_fin, unidad, dec, rejilla=True, titulo=None, x_tit=None):
@@ -305,9 +309,9 @@ def _eje_y(L, ticks, lo, hi, px0, py0, ph, x_ini, x_fin, unidad, dec, rejilla=Tr
             L.linea(x_ini, round(yy, 1), x_fin, round(yy, 1), REJILLA, 1.5)
         L.linea(x_ini - 8, round(yy, 1), x_ini, round(yy, 1), EJE, 2)
         L.plano(_fmt(v, dec if dec is not None and abs(v - round(v)) > 1e-9 else None), x_ini - 16, yy + 7,
-                "sans", 400, 20, TXT_EJE, ancla="end")
+                "sans", 400, FX_NUM, TXT_EJE, ancla="end")
     if titulo:
-        _texto_vertical(L, titulo, x_tit, py0 + ph / 2, 22, TXT_EJE)
+        _texto_vertical(L, titulo, x_tit, py0 + ph / 2, FX_TIT, TXT_EJE)
     return Y
 
 
@@ -332,8 +336,8 @@ def g_lineas(L, g, caja, t0):
     lo, hi, paso = _escala(vals, ey)
     ticks = _ticks(lo, hi, paso)
     unidad, dec = g.get("unidad", ""), g.get("decimales")
-    ancho_y = max(ancho(_fmt(v, dec, unidad), "sans", 400, 20) for v in ticks)
-    ancho_et = max(ancho(s["nombre"], "sans", 600, 20) for s in series) + 14
+    ancho_y = max(ancho(_fmt(v, dec, unidad), "sans", 400, FX_NUM) for v in ticks)
+    ancho_et = max(ancho(s["nombre"], "sans", 600, FX_SERIE) for s in series) + 14
     px0, py0, pw, ph = _area_trazado(g, caja, ancho_et, ancho_y)
     margen_x = 26
     X = lambda i: px0 + margen_x + (pw - 2 * margen_x) * (i / max(1, n - 1))
@@ -343,21 +347,25 @@ def g_lineas(L, g, caja, t0):
             xa, xb = max(px0, X(b["desde"])), min(px0 + pw, X(b["hasta"]))
             L.rect(round(xa, 1), round(py0, 1), round(xb - xa, 1), round(ph, 1), BANDA)
             if b.get("rotulo"):
-                L.plano(b["rotulo"], (xa + xb) / 2, py0 + 26, "sans", 600, 18, TXT_EJE, ancla="middle")
+                L.plano(b["rotulo"], (xa + xb) / 2, py0 + 26, "sans", 600, FX_BANDA, TXT_EJE, ancla="middle")
         Y = _eje_y(L, ticks, lo, hi, px0, py0, ph, px0, px0 + pw, unidad, dec,
                    titulo=ey.get("titulo"), x_tit=caja[0] + 40)
         L.linea(px0, py0 - 6, px0, py0 + ph, EJE, 2)
         L.linea(px0, py0 + ph, px0 + pw, py0 + ph, EJE, 2)
-        cada = max(1, math.ceil(n / int(g.get("max_etiquetas_x", 7))))
+        # etiquetas con paso regular contado desde la última (la más reciente siempre se lee);
+        # el paso crece hasta que la etiqueta más ancha cabe en su hueco
+        anchos_c = max(ancho(p, "sans", 400, FX_NUM) for c in cats for p in str(c).split("\n"))
+        hueco = (pw - 2 * margen_x) / max(1, n - 1)
+        cada = max(1, math.ceil(n / int(g.get("max_etiquetas_x", 7))), math.ceil((anchos_c + 18) / max(1, hueco)))
         for i, c in enumerate(cats):
-            if i % cada and i != n - 1:
+            if (n - 1 - i) % cada:
                 continue
             L.linea(round(X(i), 1), py0 + ph, round(X(i), 1), py0 + ph + 8, EJE, 2)
             for k, parte in enumerate(str(c).split("\n")):
-                L.plano(parte, X(i), py0 + ph + 36 + 24 * k, "sans", 400, 20, TXT_EJE, ancla="middle")
+                L.plano(parte, X(i), py0 + ph + 38 + (FX_NUM + 4) * k, "sans", 400, FX_NUM, TXT_EJE, ancla="middle")
         ex = g.get("eje_x") or {}
         if ex.get("titulo"):
-            L.plano(ex["titulo"], px0 + pw / 2, py0 + ph + 96, "sans", 500, 22, TXT_EJE, ancla="middle")
+            L.plano(ex["titulo"], px0 + pw / 2, py0 + ph + 100, "sans", 500, FX_TIT, TXT_EJE, ancla="middle")
     t = t0 + 0.35
     ref = g.get("referencia")
     if ref and "valor" in ref:
@@ -367,7 +375,7 @@ def g_lineas(L, g, caja, t0):
                            f'stroke-width="2" stroke-dasharray="8 6"/>')
         if ref.get("rotulo"):
             with L.entra(t + 0.4, 0.4, "fade"):
-                L.plano(ref["rotulo"], px0 + pw - 6, Y(ref["valor"]) - 10, "sans", 500, 18, TXT_EJE, ancla="end")
+                L.plano(ref["rotulo"], px0 + pw - 6, Y(ref["valor"]) - 10, "sans", 500, FX_BANDA, TXT_EJE, ancla="end")
     # etiquetas directas: se separan si chocan
     fin_y = []
     for s in series:
@@ -391,7 +399,7 @@ def g_lineas(L, g, caja, t0):
                 L.capas.append(f'<circle cx="{x:.1f}" cy="{y:.1f}" r="4.6" fill="{col}"/>')
         with L.entra(ti + 1.05, 0.35, "fade"):
             x_ult = X(fin_y[k][1])
-            L.plano(s["nombre"], x_ult + 12, fin_y[k][0], "sans", 600, 20, col)
+            L.plano(s["nombre"], x_ult + 12, fin_y[k][0], "sans", 600, FX_SERIE, col)
     if g.get("anotacion"):
         with L.entra(L.fin_anim, 0.35, "escala", centro=(px0 + pw / 2, py0 + ph / 2)):
             _anotacion(L, g["anotacion"], px0, py0, pw, ph)
@@ -442,7 +450,8 @@ def _items_barras(g):
     hay = any(b.get("resaltar") for b in items)
     for b in items:
         if b.get("otros"):
-            b["color"] = DATO_GRIS
+            # «otros» no puede pesar más que las barras de datos: con una resaltada va tenue
+            b["color"] = DATO_TENUE if hay else DATO_GRIS
         elif hay:
             b["color"] = DATO if b.get("resaltar") else DATO_TENUE
         else:
@@ -455,7 +464,7 @@ def g_barras_h(L, g, caja, t0):
     unidad, dec = g.get("unidad", ""), g.get("decimales")
     n = len(items)
     xc, yc, wc, hc = caja
-    px_cat = 22 if n <= 8 else 20
+    px_cat = FX_NUM + 1 if n <= 8 else FX_NUM - 1
     max_et = 300
     etis = [_lineas_planas(str(b["nombre"]), "sans", 500, px_cat, max_et, 2) for b in items]
     ancho_cat = max(ancho_linea(ln, "sans", px_cat, 500, 500) for ls in etis for ln in ls)
@@ -465,7 +474,7 @@ def g_barras_h(L, g, caja, t0):
     px0, py0 = xc + izq, yc + 44
     abajo = (72 + (34 if ex.get("titulo") else 0)) if con_eje else 36
     vmax = max(b["valor"] for b in items)
-    ancho_val = max(ancho(_fmt(b["valor"], dec, unidad), "sans", 600, 20) for b in items) + 20
+    ancho_val = max(ancho(_fmt(b["valor"], dec, unidad), "sans", 600, FX_SERIE) for b in items) + 20
     pw = wc - izq - 40 - ancho_val
     ph = hc - 44 - abajo
     lo, hi, paso = _escala([0, vmax], ex)
@@ -478,9 +487,9 @@ def g_barras_h(L, g, caja, t0):
             L.linea(px0, py0 + ph, px0 + pw, py0 + ph, EJE, 2)
             for v in _ticks(lo, hi, paso):
                 L.linea(round(X(v), 1), py0 + ph, round(X(v), 1), py0 + ph + 8, EJE, 2)
-                L.plano(_fmt(v, dec), X(v), py0 + ph + 34, "sans", 400, 20, TXT_EJE, ancla="middle")
+                L.plano(_fmt(v, dec), X(v), py0 + ph + 38, "sans", 400, FX_NUM, TXT_EJE, ancla="middle")
             if ex.get("titulo"):
-                L.plano(ex["titulo"], px0 + pw / 2, py0 + ph + 76, "sans", 500, 22, TXT_EJE, ancla="middle")
+                L.plano(ex["titulo"], px0 + pw / 2, py0 + ph + 82, "sans", 500, FX_TIT, TXT_EJE, ancla="middle")
         for k, ls in enumerate(etis):
             cy = py0 + banda * (k + 0.5)
             _txt(L, ls, px0 - 18, cy + px_cat * 0.36 - (len(ls) - 1) * px_cat * 0.6, "sans", 500, px_cat, TXT_EJE,
@@ -493,7 +502,7 @@ def g_barras_h(L, g, caja, t0):
         largo = (X(b["valor"]) - px0) * q
         _barra_h(L, px0 + 1, y, largo, grueso, b["color"])
         with L.entra(ti + 0.55, 0.3, "fade"):
-            L.plano(_fmt(b["valor"], dec, unidad), X(b["valor"]) + 10, y + grueso / 2 + 7, "sans", 600, 20, TXT_EJE)
+            L.plano(_fmt(b["valor"], dec, unidad), X(b["valor"]) + 10, y + grueso / 2 + 7, "sans", 600, FX_SERIE, TXT_EJE)
     if g.get("anotacion"):
         with L.entra(L.fin_anim, 0.35, "fade"):
             _anotacion(L, g["anotacion"], px0, py0, pw, ph)
@@ -510,14 +519,15 @@ def g_barras_v(L, g, caja, t0):
     ey = g.get("eje_y") or {}
     lo, hi, paso = _escala(vals, ey)
     ticks = _ticks(lo, hi, paso)
-    ancho_y = max(ancho(_fmt(v, dec, unidad), "sans", 400, 20) for v in ticks)
+    ancho_y = max(ancho(_fmt(v, dec, unidad), "sans", 400, FX_NUM) for v in ticks)
     n, ns = len(cats), len(series)
     xc, yc, wc, hc = caja
     leyenda = ns > 1
     caja2 = (xc, yc + (46 if leyenda else 0), wc, hc - (46 if leyenda else 0))
     px0, py0, pw, ph = _area_trazado(g, caja2, 0, ancho_y, abajo=88)
     banda = pw / n
-    grueso_total = banda * 0.66
+    # con 2 o 3 categorías la barra salía de 300 px y la lámina se volvía un bloque naranja
+    grueso_total = min(banda * 0.66, 150 * len(series) + 8 * (len(series) - 1))
     sep = 4 if ns > 1 else 0
     gb = (grueso_total - sep * (ns - 1)) / ns
     Y = lambda v: py0 + ph * (1 - (v - lo) / (hi - lo))
@@ -529,14 +539,14 @@ def g_barras_v(L, g, caja, t0):
         L.linea(px0, round(y0, 1), px0 + pw, round(y0, 1), EJE, 2)
         for i, c in enumerate(cats):
             cx = px0 + banda * (i + 0.5)
-            ls = _lineas_planas(str(c), "sans", 500, 20, banda - 8, 2)
-            _txt(L, ls, cx, py0 + ph + 32, "sans", 500, 20, TXT_EJE, 1.2, ancla="middle")
+            ls = _lineas_planas(str(c), "sans", 500, FX_NUM, banda - 8, 2)
+            _txt(L, ls, cx, py0 + ph + 36, "sans", 500, FX_NUM, TXT_EJE, 1.2, ancla="middle")
         if leyenda:
             lx = px0
             for s, col in zip(series, cols):
                 L.capas.append(f'<circle cx="{lx + 8:.1f}" cy="{yc + 44:.1f}" r="8" fill="{col}"/>')
-                L.plano(s["nombre"], lx + 24, yc + 51, "sans", 500, 20, TXT_EJE)
-                lx += 24 + ancho(s["nombre"], "sans", 500, 20) + 34
+                L.plano(s["nombre"], lx + 24, yc + 51, "sans", 500, FX_NUM, TXT_EJE)
+                lx += 24 + ancho(s["nombre"], "sans", 500, FX_NUM) + 34
     valores = g.get("valores_visibles", n * ns <= 10 and not g.get("error"))
     err = g.get("error")
     for i in range(n):
@@ -554,7 +564,7 @@ def g_barras_v(L, g, caja, t0):
                 with L.entra(ti + 0.55, 0.3, "fade"):
                     off = -10 if v >= 0 else 26
                     e = (s.get("error") or [0] * n)[i] if g.get("error") else 0
-                    L.plano(_fmt(v, dec, unidad), x + gb / 2, Y(v + (e if v >= 0 else -e)) + off, "sans", 600, 19, TXT_EJE, ancla="middle")
+                    L.plano(_fmt(v, dec, unidad), x + gb / 2, Y(v + (e if v >= 0 else -e)) + off, "sans", 600, FX_NUM - 1, TXT_EJE, ancla="middle")
             if err and s.get("error"):
                 e = s["error"][i]
                 with L.entra(ti + 0.6, 0.3, "fade"):
@@ -584,8 +594,8 @@ def g_puntos(L, g, caja, t0):
     ylo, yhi, yp = _escala(ys, ey)
     yt = _ticks(ylo, yhi, yp)
     unidad, dec = g.get("unidad", ""), g.get("decimales")
-    ancho_y = max(ancho(_fmt(v, dec), "sans", 400, 20) for v in yt)
-    ancho_et = max(ancho(s["nombre"], "sans", 600, 20) for s in series) + 10
+    ancho_y = max(ancho(_fmt(v, dec), "sans", 400, FX_NUM) for v in yt)
+    ancho_et = max(ancho(s["nombre"], "sans", 600, FX_SERIE) for s in series) + 10
     px0, py0, pw, ph = _area_trazado(g, caja, 0, ancho_y)
     X = lambda v: px0 + pw * (v - xlo) / (xhi - xlo)
     Y = lambda v: py0 + ph * (1 - (v - ylo) / (yhi - ylo))
@@ -595,9 +605,9 @@ def g_puntos(L, g, caja, t0):
         L.linea(px0, py0 + ph, px0 + pw, py0 + ph, EJE, 2)
         for v in _ticks(xlo, xhi, xp):
             L.linea(round(X(v), 1), py0 + ph, round(X(v), 1), py0 + ph + 8, EJE, 2)
-            L.plano(_fmt(v, dec), X(v), py0 + ph + 34, "sans", 400, 20, TXT_EJE, ancla="middle")
+            L.plano(_fmt(v, dec), X(v), py0 + ph + 38, "sans", 400, FX_NUM, TXT_EJE, ancla="middle")
         if ex.get("titulo"):
-            L.plano(ex["titulo"], px0 + pw / 2, py0 + ph + 76, "sans", 500, 22, TXT_EJE, ancla="middle")
+            L.plano(ex["titulo"], px0 + pw / 2, py0 + ph + 82, "sans", 500, FX_TIT, TXT_EJE, ancla="middle")
     ref = g.get("referencia") or {}
     if ref.get("diagonal"):
         a, b = max(xlo, ylo), min(xhi, yhi)
@@ -610,7 +620,7 @@ def g_puntos(L, g, caja, t0):
             xr, yr = X(a + (b - a) * fr) + 16, Y(a + (b - a) * fr) + 22
             with L.entra(t0 + 0.8, 0.4, "fade"):
                 L.capas.append(f'<text x="{xr:.1f}" y="{yr:.1f}" font-family="{NOMBRES["sans-it"]}" font-style="italic" '
-                               f'font-size="18" fill="{TXT_EJE}" text-anchor="middle" '
+                               f'font-size="{FX_BANDA}" fill="{TXT_EJE}" text-anchor="middle" '
                                f'transform="rotate({ang:.1f} {xr:.1f} {yr:.1f})">{ref["rotulo"]}</text>')
     t = t0 + 0.45
     orden = sorted(range(len(series)), key=lambda k: 1 if cols[k] == DATO else 0)
@@ -641,7 +651,7 @@ def g_puntos(L, g, caja, t0):
         if s.get("rotulo_en"):
             vx, vy = s["rotulo_en"]
             with L.entra(tf + 0.3, 0.35, "fade"):
-                L.plano(s["nombre"], X(vx), Y(vy), "sans", 600, 20, DATO if col == DATO else TXT_EJE, ancla="middle")
+                L.plano(s["nombre"], X(vx), Y(vy), "sans", 600, FX_SERIE, DATO if col == DATO else TXT_EJE, ancla="middle")
     if g.get("anotacion"):
         with L.entra(L.fin_anim, 0.35, "fade"):
             _anotacion(L, g["anotacion"], px0, py0, pw, ph)
@@ -723,25 +733,37 @@ def l_hallazgos(L, lam, ctx):
         con_cifra = any(it.get("cifra") for it in items)
         x_txt = m + 92
         ancho_txt = (w - m - x_txt) - (230 if con_cifra else 0)
-        bloques = []
-        for it in items:
-            tl = _lineas_planas(it["titulo"], "sans", 600, 34, ancho_txt, 2)
-            xl = _lineas_planas(it.get("texto", ""), "serif", 400, 28, ancho_txt, 3) if it.get("texto") else []
-            bloques.append((tl, xl, 34 * 1.2 * len(tl) + (28 * 1.3 * len(xl) + 14 if xl else 0)))
+
+        def medir(pt, px_):
+            bl = []
+            for it in items:
+                tl = _lineas_planas(it["titulo"], "sans", 600, pt, ancho_txt, 2)
+                xl = _lineas_planas(it.get("texto", ""), "serif", 400, px_, ancho_txt, 3) if it.get("texto") else []
+                bl.append((tl, xl, pt * 1.2 * len(tl) + (px_ * 1.3 * len(xl) + 14 if xl else 0)))
+            return bl
+        # con 2 a 4 ítems el índice se veía chico y dejaba media lámina vacía (ronda 7): la letra
+        # crece hasta 44/36 px mientras cada fila conserve al menos 52 px de aire arriba y abajo
+        pt, px_x = 34, 28
+        bloques = medir(pt, px_x)
+        for pt_c, px_c in ((44, 36), (42, 34), (40, 33), (38, 31), (36, 30)):
+            bl = medir(pt_c, px_c)
+            if sum(b[2] for b in bl) + 2 * 52 * len(items) <= fin - y0:
+                pt, px_x, bloques = pt_c, px_c, bl
+                break
         contenido = sum(b[2] for b in bloques)
         hueco = (fin - y0 - contenido) / max(1, len(items))
-        pad = max(26, min(64, hueco / 2))
+        pad = max(26, min(80, hueco / 2))
         y = y0 + max(0, (fin - y0 - contenido - 2 * pad * len(items)) * 0.35)
         for k, (it, (tl, xl, alto)) in enumerate(zip(items, bloques)):
             ti = t1 - 0.1 + 0.16 * k
             with L.entra(ti, 0.4, "dibuja"):
                 L.linea(m, round(y, 1), w - m, round(y, 1), LINEA, 1.5)
             with L.entra(ti + 0.18, 0.4, "sube", dy=14):
-                yy = y + pad + 34 * 0.85
-                L.plano(f"{k + 1:02d}", m, yy, "mono", 400, 28, MUTED)
-                yb2 = _txt(L, tl, x_txt, yy, "sans", 600, 34, TINTA, 1.2, tracking=-0.4)
+                yy = y + pad + pt * 0.85
+                L.plano(f"{k + 1:02d}", m, yy, "mono", 400, round(pt * 0.82), MUTED)
+                yb2 = _txt(L, tl, x_txt, yy, "sans", 600, pt, TINTA, 1.2, tracking=-0.4)
                 if xl:
-                    _txt(L, xl, x_txt, yb2 + 14 + 28 * 1.1, "serif", 400, 28, MUTED, 1.3, tracking=-0.2)
+                    _txt(L, xl, x_txt, yb2 + 14 + px_x * 1.1, "serif", 400, px_x, MUTED, 1.3, tracking=-0.2)
                 if it.get("cifra"):
                     L.plano(it["cifra"], w - m, yy + 18, "serif", 400, 60, TINTA, ancla="end", tracking=-1)
             y += alto + 2 * pad
@@ -749,11 +771,14 @@ def l_hallazgos(L, lam, ctx):
             L.linea(m, round(y, 1), w - m, round(y, 1), LINEA, 1.5)
     elif estilo == "entradilla":
         grupos = lam.get("grupos") or [{"nombre": None, "items": lam["items"]}]
-        if len(grupos) > 2 or any(len(gr["items"]) > 3 for gr in grupos):
-            raise SystemExit("hallazgos entradilla: máximo 2 grupos de 3.")
+        # sin grupos caben 4 párrafos; con grupos, 2 grupos de hasta 3
+        tope = 4 if len(grupos) == 1 and not grupos[0].get("nombre") else 3
+        if len(grupos) > 2 or any(len(gr["items"]) > tope for gr in grupos):
+            raise SystemExit("hallazgos entradilla: máximo 4 párrafos sin grupos, o 2 grupos de 3.")
         n_par = sum(len(gr["items"]) for gr in grupos)
         nombres = sum(1 for gr in grupos if gr.get("nombre"))
-        for px in range(40, 29, -2):
+        # 46 px como tope: con 3 párrafos cortos a 40 px quedaba media lámina vacía (ronda 7)
+        for px in range(46, 29, -2):
             prep = []
             for gr in grupos:
                 par = []
@@ -824,7 +849,8 @@ def _duotono(ruta, W, H, oscuro=(38, 36, 32), claro=(226, 220, 205), grano=9, se
     ax = {"xMin": 0, "xMid": 0.5, "xMax": 1}[foco[:4]]
     ay = {"YMin": 0, "YMid": 0.5, "YMax": 1}[foco[4:8]]
     cw, ch = W / k, H / k
-    x0, y0 = (iw - cw) * ax, (ih - ch) * ay
+    cw, ch = min(cw, iw), min(ch, ih)  # sin esto, un redondeo da -1e-13 y PIL se cae
+    x0, y0 = max(0.0, (iw - cw) * ax), max(0.0, (ih - ch) * ay)
     im = im.resize((W, H), Image.BICUBIC, box=(x0, y0, x0 + cw, y0 + ch))
     im = ImageOps.autocontrast(im, cutoff=1)
     a = np.asarray(im).astype(float) / 255
@@ -903,6 +929,18 @@ def _titulo_partido(L, lam, ctx, y, ancho_max, px_max=64, px_min=44, t=0.15):
         lb = envolver_rico(b, "serif", px, ancho_max) if b else []
         if len(la) <= 2 and len(lb) <= 2:
             break
+    # sin palabra sola en un renglón («estudio:», «Claude»): si una parte se parte en dos, se
+    # prueba un punto menos para que quepa en uno y, si no, se emparejan los renglones
+    for px2 in (px - 2, px - 4):
+        la2 = envolver_rico(a, "sans", px2, ancho_max, 600, 600)
+        lb2 = envolver_rico(b, "serif", px2, ancho_max) if b else []
+        if px2 >= px_min and len(la2) + len(lb2) < len(la) + len(lb):
+            px, la, lb = px2, la2, lb2
+            break
+    if len(la) > 1:
+        la = balancear(a, "sans", px, ancho_max, 600)
+    if len(lb) > 1:
+        lb = balancear(b, "serif", px, ancho_max)
     lh = 1.12
     with L.palabras(t, por=0.08):
         yb = _txt(L, la, w / 2, y + px * 0.86, "sans", 600, px, TINTA, lh, ancla="middle", tracking=-1.2)
@@ -1040,15 +1078,16 @@ def l_cifra_contexto(L, lam, ctx):
         t = L.ultimo
         y += 30
     antes, desp = lam.get("antes"), lam["despues"]
-    px_f = 38 if antes else 46
+    # ronda 7: con «antes» la lámina quedaba con un tercio vacío abajo; todo sube un escalón
+    px_f = 42 if antes else 46
     fl = _lineas_planas(lam.get("frase", ""), "serif", 400, px_f, w - 2 * m, 3) if lam.get("frase") else []
-    px_d = 200 if antes else 250
+    px_d = 240 if antes else 250
     while ancho(desp["cifra"], "serif", 400, px_d) > w - 2 * m and px_d > 110:
         px_d -= 6
-    px_a = min(120, px_d * 0.6)
+    px_a = min(150, px_d * 0.62)
     alto_a = px_a * 0.8 + 46 + 50 + 40 if antes else 0
     alto_d = px_d * 0.78 + 26 + 56 + 30
-    alto_f = 70 + px_f * 1.25 * (len(fl) - 1) if fl else 0
+    alto_f = 70 + px_f * 1.25 * len(fl) if fl else 0
     fin = h - m * (1.5 if lam.get("fuente") else 1.0)
     y += max(30, (fin - y - alto_a - alto_d - alto_f) * 0.5)
     if antes:
@@ -1133,16 +1172,26 @@ def l_diagrama(L, lam, ctx):
     # medidas de cada nodo
     pad_x = 40 if estilo == "regiones" else 60
     ancho_util = wc - 2 * pad_x
-    px = 26
-    medidas = {}
-    for f in filas:
-        k = len(f)
-        nw = min(420, (ancho_util - 60 * (k - 1) - (56 if grupos else 0) * k) / k)
-        for n in f:
-            ls = _lineas_planas(n["texto"], "sans", 600 if estilo == "regiones" else 500, px,
-                                nw - (76 if lam.get("numerar") else 44), 3)
-            alto = 36 + px * 1.18 * len(ls) + (30 if n.get("codigo") else 0)
-            medidas[n["id"]] = [nw, alto, ls]
+    def medir(px):
+        med = {}
+        for f in filas:
+            k = len(f)
+            nw = min(420, (ancho_util - 60 * (k - 1) - (56 if grupos else 0) * k) / k)
+            for n in f:
+                ls = _lineas_planas(n["texto"], "sans", 600 if estilo == "regiones" else 500, px,
+                                    nw - (76 if lam.get("numerar") else 44), 3)
+                alto = 36 + px * 1.18 * len(ls) + (30 if n.get("codigo") else 0) + (px - 26) * 1.2
+                med[n["id"]] = [nw, alto, ls]
+        return med
+    # con pocos nodos el texto crece (26 a 32 px) para que el flujo no quede chico en media
+    # tarjeta vacía: se queda el mayor tamaño que deja al menos 120 px entre filas
+    px, medidas = 26, medir(26)
+    for cand in (32, 30, 28):
+        med = medir(cand)
+        alto_f = sum(max(med[n["id"]][1] for n in f) for f in filas)
+        if hc - 80 - alto_f - 130 * len(grupos) >= 120 * max(1, len(filas) - 1 + (1 if grupos else 0)):
+            px, medidas = cand, med
+            break
     # encabezados de región: el nombre y la bajada caben a la izquierda de la flecha que entra al
     # primer nodo del grupo (se achican o parten en renglones); esa fila deja aire arriba
     cabeceras, cab_fila = {}, {}
@@ -1157,8 +1206,8 @@ def l_diagrama(L, lam, ctx):
             pxn = 24
             while pxn > 18 and ancho(g["nombre"], "sans", 600, pxn) > limite:
                 pxn -= 1
-            sub = _lineas_planas(g["sub"], "sans", 400, 18, limite, 3) if g.get("sub") else []
-            alto_c = 22 + pxn + 22 * len(sub) + 26
+            sub = _lineas_planas(g["sub"], "sans", 400, 21, limite, 3) if g.get("sub") else []
+            alto_c = 22 + pxn + 25 * len(sub) + 26
             cabeceras[gid] = (k0, pxn, sub, alto_c)
             cab_fila[k0] = max(cab_fila.get(k0, 0), alto_c)
     alto_filas = [max(medidas[n["id"]][1] for n in f) for f in filas]
@@ -1166,7 +1215,7 @@ def l_diagrama(L, lam, ctx):
     margen_v = 40
     libre = hc - 2 * margen_v - sum(alto_filas) - extra
     gap = max(56, libre / max(1, n_niv - 1 + (1 if grupos else 0)))
-    gap = min(gap, 150)
+    gap = min(gap, 170)
     total = sum(alto_filas) + extra + gap * (n_niv - 1)
     y = yc + margen_v + max(0, (hc - 2 * margen_v - total) / 2)
     pos = {}
@@ -1199,10 +1248,10 @@ def l_diagrama(L, lam, ctx):
             ti = min(t_nodo[n["id"]] for n in nodos if n.get("grupo") == gid) - 0.25
             with L.entra(ti, 0.5, "fade"):
                 L.caja(x1, y1, x2 - x1, y2 - y1, fill=REGION.get(color, color), rx=16, sombra=None)
-                L.rect(x1 + 22, y1 + 20, 4, max(40, pxn + 22 * len(sub) + 4), BORDE_REGION.get(color, EJE))
+                L.rect(x1 + 22, y1 + 20, 4, max(40, pxn + 25 * len(sub) + 4), BORDE_REGION.get(color, EJE))
                 L.plano(g["nombre"], x1 + 40, y1 + 18 + pxn * 0.85, "sans", 600, pxn, TINTA)
                 if sub:
-                    _txt(L, sub, x1 + 40, y1 + 18 + pxn + 22, "sans", 400, 18, MUTED, 1.2)
+                    _txt(L, sub, x1 + 40, y1 + 18 + pxn + 24, "sans", 400, 21, MUTED, 1.2)
     # flechas (en codo); se dibujan justo antes del nodo destino
     col_f = FLECHA if estilo == "regiones" else GRANATE
     for a, b in flechas:
@@ -1372,7 +1421,7 @@ def regalo_a_mano(L, cx, cy, s, t0, color=TINTA):
         p = _tiembla(c, semilla, 1.2)
         return (f"M{X(p[0][0]):.1f} {Y(p[0][1]):.1f} C{X(p[1][0]):.1f} {Y(p[1][1]):.1f} {X(p[2][0]):.1f} {Y(p[2][1]):.1f} "
                 f"{X(p[3][0]):.1f} {Y(p[3][1]):.1f}")
-    sw = max(2.6, 3.4 * k)
+    sw = max(2.6, min(5.6, 3.4 * k))  # a 300 px el trazo sigue fino, como el icono de 2025
     trazos = [
         poli([(24, 44), (61, 43), (100, 45), (99, 79), (101, 113), (60, 112), (23, 114), (25, 80), (24, 44)], 1),
         poli([(61, 44), (60, 78), (62, 112)], 2),
@@ -1477,12 +1526,29 @@ def clawd_con_gorro(pose):
     info, fijo, cuadros = medios.pose_clawd(pose)
     marcos = [fijo] + list(cuadros)
 
+    def corrida(fila):
+        """La corrida de coral más larga de una fila: (largo, inicio, fin)."""
+        mejor, ini = (0, 0, 0), None
+        for x, v in enumerate(list(fila) + [False]):
+            if v and ini is None:
+                ini = x
+            elif not v and ini is not None:
+                mejor = max(mejor, (x - ini, ini, x))
+                ini = None
+        return mejor
+
     def cabeza(a):
+        # la cabeza es la primera fila cuya corrida de coral es ancha: en «saltando» los brazos
+        # levantados son lo primero de arriba y el gorro quedaba encima de ellos (ronda 7)
         coral = (a[..., 3] > 128) & (a[..., 0] > 150) & (a[..., 1] < 150)
+        runs = [corrida(coral[y]) for y in range(a.shape[0])]
+        tope = max(r[0] for r in runs)
+        for y, (largo, x1, x2) in enumerate(runs):
+            if largo >= 0.5 * tope:
+                return y, x1, x2
         fs = np.nonzero(coral.any(axis=1))[0]
-        y = fs.min()
-        cs = np.nonzero(coral[y])[0]
-        return y, cs.min(), cs.max() + 1
+        cs = np.nonzero(coral[fs.min()])[0]
+        return fs.min(), cs.min(), cs.max() + 1
     datos = [cabeza(a) for a in marcos]
     u = max(1, round((datos[0][2] - datos[0][1]) / 8))
     alto = len(GORRO) * u
@@ -1541,10 +1607,12 @@ def l_postal(L, lam, ctx):
     v = ctx.get("tema") or "tarjeta"
     if v == "tarjeta":
         mx, my, cw, ch = ctx.get("tarjeta", (90, 95, w - 180, h - 190))
-        px_t, ls_t = _ajusta(lam["titulo"].replace("**", ""), "serif", 400, cw - 150, 2, 76, 56)
-        lb = _lineas_planas(lam["bajada"], "serif", 400, 34, cw - 210, 3) if lam.get("bajada") else []
-        s_ico = 170
-        bloque = s_ico + 64 + px_t * 1.12 * len(ls_t) + (30 + 34 * 1.3 * len(lb) if lb else 0)
+        # regalo, titular y bajada ocupan cerca de la mitad de la tarjeta: con 170 px de regalo y
+        # titular de 56-76 px quedaba un motivo chico en una tarjeta vacía (ronda 7)
+        px_t, ls_t = _ajusta(lam["titulo"].replace("**", ""), "serif", 400, cw - 150, 2, 92, 60)
+        lb = _lineas_planas(lam["bajada"], "serif", 400, 38, cw - 190, 3) if lam.get("bajada") else []
+        s_ico = round(min(300, ch * 0.25))
+        bloque = s_ico + 64 + px_t * 1.12 * len(ls_t) + (30 + 38 * 1.3 * len(lb) if lb else 0)
         y = my + (ch - bloque) * 0.46
         regalo_a_mano(L, w / 2, y + s_ico / 2, s_ico, 0.2)
         y += s_ico + 64
@@ -1552,7 +1620,7 @@ def l_postal(L, lam, ctx):
             yb = L.rico(ls_t, w / 2, y + px_t * 0.82, "serif", px_t, TINTA, 1.12, ancla="middle", tracking=-1.0)
         if lb:
             with L.entra(L.ultimo - 0.1, 0.5, "sube"):
-                _txt(L, lb, w / 2, yb + px_t * 0.3 + 30 + 34 * 0.8, "serif", 400, 34, "#3a3935", 1.3, ancla="middle",
+                _txt(L, lb, w / 2, yb + px_t * 0.3 + 30 + 38 * 0.8, "serif", 400, 38, "#3a3935", 1.3, ancla="middle",
                      tracking=-0.3)
         if lam.get("logo", True):
             with L.fijo():

@@ -15,8 +15,10 @@ Revisa:
     maneras: con las cajas de la maqueta (texto, píldoras, tarjetas, Clawd, LiFE; con
     el zoom lento y la subida de entrada) y midiendo píxeles en cuadros renderizados
     sin fondo ni fotos, cada 0.2 s, para que no se escape ningún elemento
-  - Clawd: tamaño, que no pise texto, una pose por reel, nunca en escenas de código
-    ni la bandera sobre tinta
+  - Clawd: tamaño, que no pise texto, una pose por reel, nunca en escenas de código,
+    pasos, gráficas ni hallazgos, ni la bandera sobre tinta; con el tema navidad, solo en
+    la variante terminal, con gorro y en un solo momento
+  - tema navidad: sin nieve; aviso si hay una «foto» a sangre
   - bloque LiFE en el cierre (si falta solo avisa)
   - naranja ≤ 4 % del cuadro en cuadros muestreados
   - que ninguna escena (salvo el cierre) se quede quieta más de 2.5 s
@@ -33,8 +35,16 @@ CLICHES = ["revoluciona", "potencia tu", "descubre el poder", "no te lo pierdas"
            "game changer", "desbloquea"]
 SIGLAS = {"FEMSA", "ITESM", "CDMX", "UNESCO", "OXXO", "ITESM"}
 CAMPOS_TEXTO = ("titulo", "subtitulo", "texto", "pildora", "frase", "legal", "lineas", "tarjetas", "hora",
-                "pasos", "carpetas", "items", "hojas", "marco", "etiqueta_nivel")
-SIN_CLAWD = ("codigo", "pasos", "carpetas", "pila")      # guías, pasos y explicaciones: Claude no lo usa ahí
+                "pasos", "carpetas", "items", "hojas", "marco", "etiqueta_nivel",
+                "hallazgo", "descripcion", "fuente", "figura", "bajada", "series", "barras", "categorias", "grupos",
+                "anotacion", "referencia", "bandas", "eje_x", "eje_y", "archivo")
+# guías, pasos, explicaciones, datos y divulgación seria: Claude no lo usa ahí
+SIN_CLAWD = ("codigo", "pasos", "carpetas", "pila", "grafica", "hallazgos")
+# límite de palabras por campo (además de los titulares de 10)
+LIM_PALABRAS = {"linea_apoyo": 14, "hallazgo": 14, "descripcion": 22, "bajada": 16, "nombre": 3, "etiqueta": 5,
+                "nombre_grupo": 5}
+# planos de reel largo: mínimo y máximo por tipo (por defecto 3–7 s)
+LIM_PLANO = {"grafica": (4.0, 8.5), "hallazgos": (4.0, 10.0), "postal": (4.0, 7.0)}
 LARGO = 20.0           # a partir de aquí se revisa el ritmo de reel largo
 CAMPOS_TITULAR = ("titulo", "frase", "texto")
 LIM_QUIETO = 2.5
@@ -42,21 +52,27 @@ LIM_NARANJA = 0.04
 ALFA_MIN = 64          # en la máscara, menos que esto son sombras suaves
 
 
+def _hojas(v, donde, campo, anidado):
+    """Recorre textos anidados (listas de elementos, grupos con sus elementos, ejes, anotaciones)."""
+    if isinstance(v, str):
+        # el «texto» de un elemento (paso, carpeta, tarjeta, hallazgo) es una línea de apoyo, no un titular
+        if anidado and campo == "texto":
+            campo = "linea_apoyo"
+        yield donde, v, campo
+    elif isinstance(v, list):
+        for x in v:
+            yield from _hojas(x, donde, campo, anidado)
+    elif isinstance(v, dict):
+        for kk, y in v.items():
+            c = "nombre_grupo" if (campo == "grupos" and kk == "nombre") else kk
+            yield from _hojas(y, f"{donde}.{kk}", c, True)
+
+
 def textos(brief):
     for i, e in enumerate(brief["escenas"], 1):
         for k in CAMPOS_TEXTO:
-            v = e.get(k)
-            if isinstance(v, str):
-                yield f"escena {i} · {k}", v, k
-            elif isinstance(v, list):
-                for x in v:
-                    if isinstance(x, str):
-                        yield f"escena {i} · {k}", x, k
-                    elif isinstance(x, dict):
-                        for kk, y in x.items():
-                            if isinstance(y, str):
-                                # el «texto» de un elemento (paso, carpeta, tarjeta) es una línea de apoyo, no un titular
-                                yield f"escena {i} · {k}.{kk}", y, ("linea_apoyo" if kk == "texto" else kk)
+            if k in e:
+                yield from _hojas(e[k], f"escena {i} · {k}", k, False)
 
 
 def vicios(brief):
@@ -79,8 +95,10 @@ def vicios(brief):
                 out.append(f"Frase de plantilla en {donde}: «{c}».")
         if campo in CAMPOS_TITULAR and len(limpio.split()) > 10:
             out.append(f"Titular de {len(limpio.split())} palabras en {donde}: más de 10 se lee como párrafo.")
-        if campo == "linea_apoyo" and len(limpio.split()) > 14:
-            out.append(f"Línea de apoyo de {len(limpio.split())} palabras en {donde}: más de 14 no se alcanza a leer.")
+        lim = LIM_PALABRAS.get(campo)
+        if lim and len(limpio.split()) > lim:
+            out.append(f"{campo.replace('_', ' ').capitalize()} de {len(limpio.split())} palabras en {donde}: "
+                       f"más de {lim} no se alcanza a leer.")
     return out
 
 
@@ -114,8 +132,10 @@ def cuadros(mp4, w=270, h=480):
 def naranja(fr, sin=None):
     """Fracción del cuadro en naranja. `sin`: caja (x0, y0, x1, y1) que no cuenta (Clawd es coral por diseño)."""
     import numpy as np
-    d = fr.astype(np.int32) - np.array([217, 119, 87], dtype=np.int32)
-    m = (d ** 2).sum(axis=2) < 32 ** 2
+    m = np.zeros(fr.shape[:2], dtype=bool)
+    for c in ((217, 119, 87), (235, 104, 52)):      # naranja de marca y naranja de datos (#eb6834)
+        d = fr.astype(np.int32) - np.array(c, dtype=np.int32)
+        m |= (d ** 2).sum(axis=2) < 32 ** 2
     if sin:
         x0, y0, x1, y1 = sin
         m[max(0, y0):y1, max(0, x0):x1] = False
@@ -174,7 +194,15 @@ def revisar_clawd(brief, reel, elems):
         nombre = f"escena {i + 1} ({e.tipo})"
         poses.append(c.pose)
         if e.tipo in SIN_CLAWD:
-            problemas.append(f"{nombre}: Clawd no va en guías, pasos, explicaciones ni código")
+            problemas.append(f"{nombre}: Clawd no va en guías, pasos, explicaciones, código, gráficas ni hallazgos")
+        if e.variante == "tarjeta":
+            problemas.append(f"{nombre}: en el tema navidad, variante tarjeta, no va Clawd (Claude lo puso solo en la "
+                             "pieza de terminal)")
+        if e.variante == "terminal" and c.accesorio != "gorro":
+            problemas.append(f"{nombre}: en el tema navidad (terminal) Clawd lleva el gorro")
+        if c.accesorio == "gorro" and getattr(brief, "get", None) and brief.get("tema") == "navidad" \
+                and e.variante != "terminal":
+            problemas.append(f"{nombre}: el gorro va solo en la variante terminal del tema navidad")
         if c.accesorio == "gorro" and e.fondo in (R.FONDOS["crema"], R.FONDOS["marfil"]):
             problemas.append(f"{nombre}: el borde blanco del gorro se pierde sobre crema o marfil")
         frac = c.cuerpo_w / R.W
@@ -191,6 +219,8 @@ def revisar_clawd(brief, reel, elems):
                 problemas.append(f"{nombre}: Clawd pisa {clase} «{corto}»")
     if len(con) > 2:
         problemas.append(f"Clawd en {len(con)} escenas: uno o dos momentos por reel bastan")
+    if brief.get("tema") == "navidad" and len(con) > 1:
+        problemas.append("Tema navidad: Clawd con gorro en un solo momento (como «santa-clawd»)")
     if "audifonos" in poses and len(set(poses)) > 1:
         problemas.append("Se mezclan dibujos de Clawd (audífonos es otro dibujo): una sola familia por reel")
     return problemas, bool(con)
@@ -224,7 +254,8 @@ def planos(reel):
             for k in range(e.n):
                 out.append((i, f"{nombre}, elemento {k + 1}", e.S, 2.8, 5.0))
         else:
-            out.append((i, nombre, e.dur, 3.0, 7.0))
+            a, b = LIM_PLANO.get(e.tipo, (3.0, 7.0))
+            out.append((i, nombre, e.dur, a, b))
     return out
 
 
@@ -237,7 +268,8 @@ def ritmo_largo(reel):
     n = len(reel.escenas)
     res.append((6 <= n <= 10, f"Reel largo: {n} escenas (6–10)"))
     malos = [f"{etq}: {d:.1f} s ({a:g}–{b:g} s)" for _, etq, d, a, b in planos(reel) if not a - 0.05 <= d <= b + 0.05]
-    res.append((not malos, "Planos de 3–7 s (pasos y carpetas: 2.8–5 s por elemento)" + ("" if not malos else ": " + "; ".join(malos))))
+    res.append((not malos, "Planos de 3–7 s (pasos y carpetas: 2.8–5 s por elemento; gráfica hasta 8.5 s, hallazgos "
+                           "hasta 10 s)" + ("" if not malos else ": " + "; ".join(malos))))
     tipos = [e.tipo for e in reel.escenas]
     seguidos = any(tipos[k] == tipos[k + 1] == tipos[k + 2] for k in range(len(tipos) - 2))
     distintos = len(set(tipos))
@@ -276,6 +308,13 @@ def revisar(brief, mp4):
     if reel.total > LARGO:
         for ok, txt in ritmo_largo(reel):
             linea(ok, txt)
+    if brief.get("tema") == "navidad":
+        nieve = brief.get("nieve") or any(e.get("nieve") for e in brief["escenas"])
+        linea(not nieve, f"Tema navidad sin nieve (variante {brief.get('variante', 'tarjeta')})")
+        fotos = [i + 1 for i, e in enumerate(reel.escenas) if e.tipo == "foto"]
+        if fotos:
+            lineas.append(f"⚠ Tema navidad: la escena {fotos[0]} es «foto» y va a sangre, sin el marco del tema; "
+                          "mejor «ventana»")
     vs = vicios(brief)
     linea(not vs, "Texto sin vicios" if not vs else f"Vicios de texto: {len(vs)}")
     for v in vs:
@@ -303,7 +342,7 @@ def revisar(brief, mp4):
 
     problemas, hay_clawd = revisar_clawd(brief, reel, elems)
     if hay_clawd:
-        linea(not problemas, "Clawd: tamaño, sin pisar texto, una sola pose, fuera de escenas de código")
+        linea(not problemas, "Clawd: tamaño, sin pisar texto, una sola pose, fuera de guías, código y datos")
         for f in problemas:
             lineas.append("    · " + f)
 

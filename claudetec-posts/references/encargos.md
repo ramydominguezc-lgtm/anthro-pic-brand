@@ -29,7 +29,7 @@ El motor es `scripts/laminas.py`. Un encargo es un JSON: una lámina suelta o un
 |---|---|---|
 | `portada` | Primera lámina de un carrusel | `titulo` (≤10 palabras, con `**clave**`), `bajada`, `serie` (píldora "Nombre · Ep. 2"), y una demostración: `prompt` (+ `pasos` o `respuesta`), `notificaciones` [[título, texto]×2–3] o `carpetas` [[nombre, color]×3–4]. `foto` (foto o video): tarjeta de ~50 % del alto bajo el titular que se sale por abajo; el `prompt` o las `notificaciones` montan sobre su canto (con foto el logo sube y la `flecha` va apagada; con bloque LiFE la foto termina arriba de él). `flecha` (true), `logo` (true) |
 | `paso` | Una idea por lámina; el titular alterna arriba y abajo | `titulo` (≤14), `texto`, y un objeto: `ui` {encabezado, sub, filas [[nombre, desc]]} (se sale por abajo; `flecha` señala la primera fila), `prompt` (+ `respuesta`), `notificaciones`, o `foto` (media lámina) con `pildora`, `notificacion` [título, texto], `hora`. `texto_arriba` fuerza el lado |
-| `pasos` | "Empieza en 3 pasos" | `titulo`, `enlace`, `pasos` [3] |
+| `pasos` | "Empieza en 3 pasos" | `titulo`, `enlace`, `pasos` [3]. La lista sale como índice (01 02 03 en mono gris, filete arriba de cada paso), no «1. 2. 3.»; 44 px si cada paso cabe en dos renglones |
 | `nivel` | Una opción dentro de una carpeta con puntos de nivel | `pestana`, `color` (marfil, salvia, lavanda, arcilla, azul, greige), `para`, `nivel` (1–4), `nombre`, `texto`, `lista` [3], `etiqueta_lista` |
 | `tabla` | Resumen o comparación | `titulo`, `filas` (la primera es encabezado), `anchos`, `resaltar_columna` o `resaltar_fila` (índice; se tiñe de salvia), `carpeta` (nombre de la pestaña, opcional), `fuente` |
 | `resultado` | Datos como resultado tangible | `titulo` (dice la conclusión), `texto`, `opciones` [{nombre, valor, de, propia, nota}], `fuente` |
@@ -163,15 +163,18 @@ Nunca personas reales con frases inventadas; en `paper`, autores solo si el text
 | `valores_visibles` | `barras_v`: escribe el valor sobre cada barra (por defecto sí con 10 barras o menos y sin error) |
 | `puntos` (en cada serie) | `puntos`: [[x, y], …]; `tendencia`: true dibuja la recta de ajuste punteada; `rotulo_en` [x, y] pone el nombre de la serie ahí |
 
-Las etiquetas van al final de cada línea, no en leyenda. `barras_v` con dos series sí lleva una
+Las etiquetas van al final de cada línea, no en leyenda. El texto de la gráfica (números, categorías,
+rótulos) va a 24 px y los títulos de eje a 25: se leen en el teléfono. En `lineas`, si las categorías
+no caben todas, se escriben con paso regular contado desde la última (Día 2, 4… 10). En `barras_v`
+cada barra mide como mucho 150 px; en `barras_h`, «otros» va tenue cuando hay una barra resaltada. `barras_v` con dos series sí lleva una
 leyenda chica arriba (punto + nombre).
 
 ### `hallazgos`: estilos
 
 | Estilo | Cómo se ve | `items` |
 |---|---|---|
-| `indice` (por defecto) | Filas con filete: 01, 02… en mono gris, título del ítem en sans negrita, una o dos frases en serif gris; `cifra` opcional a la derecha en serif. Hasta 5 | [{`titulo`, `texto`, `cifra`}] |
-| `entradilla` | Párrafos de entrada en negrita + frase serif, en la misma línea. Con `grupos` [{`nombre`, `items`}] (máximo 2 de 3) cada grupo lleva su nombre con un filete corto: naranja el primero, gris el segundo («Lo que hace bien» / «Lo que todavía falla») | [{`titulo`, `texto`}] (el texto empieza con mayúscula) |
+| `indice` (por defecto) | Filas con filete: 01, 02… en mono gris, título del ítem en sans negrita, una o dos frases en serif gris (`texto` opcional por ítem); `cifra` opcional a la derecha en serif. Hasta 5; con 2 a 4 ítems la letra crece hasta 44/36 px para no dejar media lámina vacía | [{`titulo`, `texto`, `cifra`}] |
+| `entradilla` | Párrafos de entrada en negrita + frase serif, en la misma línea; hasta 4 sin grupos, y la letra crece (hasta 46 px) si sobra lugar. Con `grupos` [{`nombre`, `items`}] (máximo 2 de 3) cada grupo lleva su nombre con un filete corto: naranja el primero, gris el segundo («Lo que hace bien» / «Lo que todavía falla») | [{`titulo`, `texto`}] (el texto empieza con mayúscula) |
 | `ranking` | Barras con la etiqueta encima y el valor al final, sin eje; la primera en naranja de datos y las demás en gris (`todas_iguales`: todas en naranja). `unidad`, `decimales` | [{`titulo`, `valor`, `texto` (opcional, al lado)}] |
 
 ### `collage` {…} (en `titulo_partido` y `paper`)

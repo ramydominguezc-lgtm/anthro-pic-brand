@@ -1,0 +1,43 @@
+{
+ "carrusel": true,
+ "tema": "navidad",
+ "variante": "tarjeta",
+ "laminas": [
+  {
+   "tipo": "postal",
+   "animar": true,
+   "titulo": "Gracias por pensar con nosotros",
+   "bajada": "Este semestre fue de ustedes. Descansen; nos vemos en enero."
+  },
+  {
+   "tipo": "hallazgos",
+   "estilo": "entradilla",
+   "titulo": "Lo que nos **llevamos**",
+   "items": [
+    {
+     "titulo": "Preguntar mejor.",
+     "texto": "Con contexto, con el porqué y sin prisa."
+    },
+    {
+     "titulo": "Revisar antes de entregar.",
+     "texto": "Cada cita, cada cifra, cada unidad."
+    },
+    {
+     "titulo": "Construir en equipo.",
+     "texto": "Con gente de carreras que no conocíamos."
+    }
+   ]
+  },
+  {
+   "tipo": "texto",
+   "texto": "Si este año aprendiste algo con el grupo, cuéntaselo a alguien que entra en enero.",
+   "marcar": "cuéntaselo a alguien"
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Descansa de verdad. Volvemos en **enero**",
+   "enlace": "claudetec.mx",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

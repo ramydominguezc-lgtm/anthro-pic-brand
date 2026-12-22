@@ -1,6 +1,6 @@
 ---
 name: claudetec-reels
-description: Reels y videos verticales (9:16, de 6 a ~45 s, sin audio) para ClaudeTec, el grupo estudiantil del Tec de Monterrey sobre las herramientas de Claude. Úsala cuando pidan un reel, un video corto, una historia animada o "algo que se mueva" para Instagram o TikTok de ClaudeTec: convocatorias, avisos de evento, tips, hackathons, ganadores, bienvenidas, resúmenes. Convierte un brief JSON en un MP4 1080x1920 a 30 fps con el movimiento limpio de los posts animados de Claude, con Clawd en pixel art animado cuando toca y el bloque LiFE en el cierre. Para láminas fijas o carruseles usa claudetec-posts.
+description: Reels y videos verticales (9:16, de 6 a ~45 s, sin audio) para ClaudeTec, el grupo estudiantil del Tec de Monterrey sobre las herramientas de Claude. Úsala cuando pidan un reel, un video corto, una historia animada o "algo que se mueva" para Instagram o TikTok de ClaudeTec: convocatorias, avisos de evento, tips, hackathons, ganadores, bienvenidas, resúmenes, divulgación seria con gráficas y hallazgos (estilo Ciencia e Índice Económico de Anthropic) y felicitaciones con el tema navideño (tarjeta o terminal). Convierte un brief JSON en un MP4 1080x1920 a 30 fps con el movimiento limpio de los posts animados de Claude, con Clawd en pixel art animado cuando toca y el bloque LiFE en el cierre. Para láminas fijas o carruseles usa claudetec-posts.
 ---
 
 # ClaudeTec · reels
@@ -14,7 +14,7 @@ texto aparece, no vuela; todo frena al llegar; nada rebota.
 ## Flujo
 
 1. **Brief.** Escribe `brief.json` con el fondo y las escenas (formato abajo).
-   Empieza copiando uno de `ejemplos/` (01–09 cortos, 10–17 de 45 s). Una idea
+   Empieza copiando uno de `ejemplos/` (01–09 cortos, 10–23 de 45 s). Una idea
    por escena. Corto: 3–4 escenas, 6–15 s. Largo: `"duracion_objetivo": 45` y
    6–10 escenas.
 2. **Vista rápida.** `python3 scripts/reel.py brief.json /tmp/prueba.mp4 --preview --life <ruta LiFE>`
@@ -51,8 +51,12 @@ No hace falta navegador.
 ```
 
 - `fondo`: greige `#e3dad0`, arcilla `#ebc9b9`, lavanda `#cdcada`, salvia
-  `#bcd3cb`, marfil `#f8f6f1`, azul `#c5d3de`, crema `#faf9f5` o tinta
-  `#141413`. Uno por reel; cada escena puede cambiarlo con su propio `fondo`.
+  `#bcd3cb`, marfil `#f8f6f1`, azul `#c5d3de`, crema `#faf9f5`, tinta
+  `#141413` o figura `#e8e5dc` (el marco de las figuras de datos; `grafica` lo
+  usa sola si la escena no trae `fondo`). Uno por reel; cada escena puede
+  cambiarlo con su propio `fondo`.
+- `tema`: `"navidad"` con `variante` `tarjeta` o `terminal` (en el brief, para
+  todo el reel). Ver «Navidad». Con tema, `fondo` y `nieve` no se usan.
 - `**palabra**` pone esa palabra en serif 600 dentro del titular serif regular
   (el patrón "Built with **Claude**"). Una o dos palabras clave, no más.
 - `\n` dentro de un texto fuerza un salto de línea.
@@ -66,7 +70,8 @@ No hace falta navegador.
 - `duracion_objetivo` (opcional): la duración que se buscaba; la revisión
   comprueba que el total quede cerca (±5 s en reels de 30 s o más).
 - `nieve` (en el brief o en una escena): copos de pixel art que caen despacio
-  detrás de todo (no en `foto`). Solo para piezas de temporada; ver «Temporada».
+  detrás de todo (no en `foto`). Solo en piezas informales de temporada sin
+  `tema`; ver «Temporada (informal)». Con `"tema": "navidad"` el motor la rechaza.
 
 ### Tipos de escena
 
@@ -83,6 +88,9 @@ No hace falta navegador.
 | `camino` | `titulo`?, `modo` (`camino`/`lista`), `items`: hasta 6 × {`titulo`, `texto`?, `dato`?} | Línea de tiempo con estaciones, o lista que se va palomeando. Ver «Listas numeradas». |
 | `pila` | `titulo`?, `hojas`: hasta 7 × {`etiqueta`, `lineas`? 2–3}, `marco`?, `desborde`?, `capacidad`? | Hojas blancas que caen y se apilan dentro de un marco punteado con su etiqueta en mono. Con `desborde`, cuando ya no cabe una, la de abajo (la más vieja) sale por la izquierda y las demás bajan. Para explicar cosas que se acumulan (contexto, entregas, pendientes). |
 | `ventana` | `medio` (foto o clip), `titulo`?, `texto`?, `proporcion` (`4:5`, `1:1`, `3:4`, `3:2`, `16:9`), `foco_x`/`foco_y`, `inicio_video`? | La foto o el clip dentro de una tarjeta redondeada con sombra suave que sube y se asienta; adentro, zoom lento. Es la forma de meter clips horizontales sin estirarlos. |
+| `grafica` | `titulo`, `subtitulo`?, `forma` (`lineas`/`barras_h`/`barras_v`/`puntos`), datos, `figura`?, `hallazgo`?, `descripcion`?, `fuente`?, `anotacion`?, `referencia`?, `bandas`? | Figura de datos vertical con el sistema de Anthropic: marco greige, tarjeta marfil, una serie resaltada y pie en dos niveles. Ver «Figuras y hallazgos». |
+| `hallazgos` | `titulo`?, `estilo` (`indice`/`entradilla`), `items` (≤5) o `grupos` (≤2 × 3), `fuente`? | Resultados uno por uno sin «1. 2. 3.»: índice mono 01 02 03 con filetes, o entrada en negrita + frase. Ver «Figuras y hallazgos». |
+| `postal` | `titulo`, `bajada`?, `motivo` (`regalo`/`clawd`), `archivo`? | Solo con `tema` navidad: el regalo dibujado a mano que se abre (tarjeta) o la ventana de terminal con el regalo en braille o Clawd con gorro. Ver «Navidad». |
 
 Las fotos se citan con ruta relativa a la raíz del repo y no se copian:
 `claudetec-posts/assets/fotos/libres/…` (créditos en `FUENTES.md` de esa carpeta).
@@ -99,8 +107,9 @@ horizontal a sangre en 9:16 se amplía casi 3 veces y se ve blando: ponlo en
 `ventana` con `proporcion` `3:2` o `4:5`.
 
 Duraciones por defecto: titular 3, foto 3, trazo 3, notificaciones 4, código 4,
-cierre 4.5, camino 6.5, pila 6.5, ventana 4 s; pasos 3.6 s por paso y carpetas
-3.6 s por carpeta (más la entrada). Si una escena lleva Clawd, dale 0.5–1 s más para que se vea
+cierre 4.5, camino 6.5, pila 6.5, ventana 4, grafica 7, postal 6 s; pasos 3.6 s
+por paso, carpetas 3.6 s por carpeta (más la entrada) y hallazgos 1.6 s más
+1.7 s por elemento. Si una escena lleva Clawd, dale 0.5–1 s más para que se vea
 moverse (entra cuando el titular ya está).
 
 
@@ -161,6 +170,102 @@ horas → `camino`; requisitos o pendientes → `camino` en modo `lista`. Una so
 escena de lista larga por reel (pasos o carpetas) y, si hace falta, una lista
 corta aparte.
 
+## Figuras y hallazgos (piezas serias)
+
+Para divulgación y datos, como los posts de Ciencia y del Índice Económico de
+Anthropic (investigación del 22 dic 2026, `investigacion/serios.md` del
+proyecto). Nunca llevan Clawd. Una figura o un bloque de hallazgos por escena;
+el texto largo va en el copy de Instagram.
+
+**`grafica`.** Marco greige `#e8e5dc` (el fondo `figura`), arriba el título corto
+en sans negrita (2–5 palabras: «Inscripciones al taller», no el hallazgo) y un
+subtítulo gris con el conjunto de datos («Ejemplo inventado, 20 personas por
+grupo»). Debajo, la tarjeta marfil `#faf9f5` con la gráfica, y abajo el pie en
+dos niveles: `figura` («Figura 1», mono gris, tal cual se escribe, sin
+mayúsculas), el `hallazgo` en una frase en sans negrita (6–14 palabras), la
+`descripcion` del método en gris y la `fuente` en mono. Todo cabe en la zona
+segura; si la tarjeta queda de menos de 560 px, el motor lo dice.
+
+| forma | datos | movimiento |
+|---|---|---|
+| `lineas` | `categorias` (eje x; `"\n"` parte una etiqueta), `series`: ≤4 × {`nombre`, `valores`, `resaltar`? o `comparar`?}, `eje_y` {`min`, `max`, `paso`, `titulo`}, `unidad`, `decimales` | Las líneas se dibujan de izquierda a derecha y los puntos aparecen cuando la línea llega; primero las grises y al final la resaltada (es lo último que se mira). El nombre de cada serie va al final de su línea, sin leyenda. |
+| `barras_h` | `barras`: ≤6 × {`etiqueta`, `valor`, `resaltar`? o `gris`?}, `ordenar` (de mayor a menor por defecto) | Ranking: la etiqueta encima de su barra, el valor al final, sin rejilla. Las barras crecen desde el eje, escalonadas 0.3 s. |
+| `barras_v` | `barras` como arriba, `eje_y` | Columnas con eje y rejilla horizontal; crecen desde la base y el valor aparece encima. Sin `resaltar`, la última va en naranja. |
+| `puntos` | `series`: {`nombre`, `puntos`: [[x, y], …], `tendencia`?, `rotulo_en`? [x, y]}, `eje_x`, `eje_y` | Los puntos aparecen uno por uno; con `tendencia`, una recta discontinua del mismo color se dibuja después. |
+
+- **Color:** un solo color de dato por figura. La serie con `resaltar` va en
+  naranja de datos `#eb6834` (no el `#d97757` del logo); `comparar` en azul
+  `#4a8fde`; lo demás en gris `#73726d` y lo muy secundario (`gris`) en
+  `#cfcbc2`. La revisión cuenta los dos naranjas en el límite de 4 %.
+- **Anotaciones:** `anotacion` {`texto`, `x`, `y` en 0–1 del área} es una
+  píldora con borde que entra al final («El eje empieza en 49»);
+  `referencia` {`valor`, `rotulo`} una línea discontinua («Sin diferencia»);
+  `bandas` [{`desde`, `hasta`, `rotulo`}] sombrea un tramo del eje x.
+- **Ejes:** el eje y empieza en cero salvo que el brief diga `min`. Si lo
+  recortas, dilo en la figura (la anotación) y en el pie: así lo hace Claude y
+  así se enseña a leer gráficas (ver ejemplo 18).
+- **Tiempo:** la tarjeta sube a los 0.25 s, los ejes a los 0.6 s, los datos
+  después; el motor estira o comprime la animación para que el pie entre ~2.5 s
+  antes del final y se alcance a leer. Duración: 6.5–8 s.
+- **Datos:** reales con su `fuente`, o inventados y marcados como ejemplo en el
+  subtítulo y en la fuente («Datos de ejemplo, no son reales»). Nunca cifras
+  inventadas sin marca.
+
+**`hallazgos`.** Para 2–5 resultados, consejos o conclusiones con peso
+parecido. Entran uno cada 0.8–2.4 s (el motor reparte la escena) y no se
+atenúan: al final se lee la lista completa.
+
+- `"estilo": "indice"`: cada fila abre con un filete fino que se dibuja en
+  tinta y luego se aclara, el número en mono gris (`01`, `02`), el título en sans
+  negrita y una línea serif gris; `cifra` pone un número serif grande a la
+  derecha. Es la forma de numerar de anthropic.com.
+- `"estilo": "entradilla"`: «**Entrada en negrita.** Una frase.» en serif. Con
+  `grupos` [{`nombre`, `items`}] (máximo 2 de 3) se contraponen dos bloques
+  («Lo que funciona» / «Lo que no»), cada uno con su nombre y una rayita naranja
+  o gris.
+- Títulos de elemento de 10 palabras o menos; líneas de apoyo de 14 o menos.
+- `pasos` sigue siendo para lo que tiene orden; `hallazgos` para lo que es
+  paralelo y se lee de un vistazo; `carpetas` cuando cada elemento merece su
+  propio plano.
+
+Plantillas: `18` (cómo leer una gráfica: líneas con eje recortado y desde cero,
+ranking) y `19` (qué hace un buen experimento: columnas, dispersión, índice).
+
+## Navidad (tema)
+
+De las piezas de diciembre de 2025 de Claude: una felicitación sobria con un
+solo dibujo a mano y una variante de terminal para lo técnico. Sin nieve, sin
+estrellas, sin pinos, sin dorado ni rojo y verde saturados juntos.
+
+```json
+{"tema": "navidad", "variante": "tarjeta", "escenas": [{"tipo": "postal", "titulo": "Gracias por este **año**", "bajada": "…"}, …]}
+```
+
+- **`tarjeta`:** marco salvia `#728a5a` con líneas onduladas tenues que se
+  desplazan despacio y una tarjeta marfil `#f6f6f0` casi a sangre. Todo lo de
+  encima (menos el bloque LiFE) se encoge un 10 % hacia el centro para dejar aire
+  dentro de la tarjeta. Los trazos a mano y las palomitas pasan al salvia. Sin
+  Clawd: Claude no lo puso en su felicitación general.
+- **`terminal`:** fondo `#1e1e1c` con borde punteado rosa viejo `#b86a80`;
+  acentos en verde apagado (`#427260`, `#6fa58c`) y rosa viejo; las claves de
+  `codigo` en verde. Aquí sí puede ir Clawd con gorro, en un solo momento
+  (la `postal` de apertura), chico y centrado, como «santa-clawd».
+- **`postal`:** en tarjeta, un regalo con moño y etiqueta de trazo irregular
+  se dibuja solo (1.4 s), la tapa se levanta una vez y se asienta, salen tres
+  rayitas de brillo y entra el titular serif con su bajada. En terminal, la
+  ventana (barra con semáforo y `archivo`, por ejemplo `guia-enero.md`) y el
+  regalo en puntos braille que se imprime por filas (`"motivo": "regalo"`) o
+  Clawd con gorro (`"motivo": "clawd"` con `"clawd": {"pose": "caminando"}`; el
+  gorro se pone solo); el texto en mono con cursor de bloque.
+- `foto` no lleva el marco del tema (va a sangre; la revisión avisa): usa
+  `ventana`.
+- Copy: agradecimiento o un regalo real (una guía, un recurso), sin «Feliz
+  Navidad» genérico. Si se menciona un evento del grupo y no hay fecha
+  confirmada, escribir «[fecha por confirmar]».
+
+Plantillas: `20` (tarjeta, agradecimiento) y `21` (terminal con Clawd con gorro,
+guía para enero).
+
 ## Reels de 45 s
 
 Ritmo medido en los videos largos de Claude (planos de UI de 3–6 s, títulos de
@@ -170,7 +275,9 @@ Ritmo medido en los videos largos de Claude (planos de UI de 3–6 s, títulos d
   1.2 s ya debe haber texto), desarrollo (la lista, el ejemplo, la foto o el
   clip) y cierre con llamado (`cierre`, 5–6 s).
 - **6–10 escenas**, cada una de 3–7 s. `pasos` y `carpetas` cuentan un plano
-  por elemento (2.8–5 s cada uno) y por eso pueden durar 13–20 s en total.
+  por elemento (2.8–5 s cada uno) y por eso pueden durar 13–20 s en total;
+  `grafica` puede durar hasta 8.5 s y `hallazgos` hasta 10 s (pasa algo cada
+  1–2 s).
 - **Variedad:** al menos 4 tipos de escena y nunca 3 seguidas del mismo tipo.
   Alterna texto puro con algo visual (foto, ventana, pila, código).
 - **Nada quieto más de 2.5 s** (salvo el cierre): en escenas de más de 5 s el
@@ -181,12 +288,23 @@ Ritmo medido en los videos largos de Claude (planos de UI de 3–6 s, títulos d
 - **Peso:** con crf 22 un reel de 45 s queda en 2–6 MB; si pasa de 8 MB, sube
   `--crf` a 24–26.
 
-Plantillas: `10`–`17` en `ejemplos/` (temporada, divulgación, guías y comunidad).
+Plantillas: `10`–`23` en `ejemplos/` (temporada, divulgación, guías, comunidad,
+piezas serias con figuras, tema navidad y publicables con fuentes).
 
-## Temporada
+**Publicables.** Un reel para publicar de verdad sale solo de datos
+verificados (`publicables/datos-verificados.md` del proyecto, nunca un dato
+marcado [VERIFICAR]) y lleva junto al brief un `NN-nombre.fuentes.md` con la
+URL de cada escena con un dato y el texto sugerido para Instagram (80 palabras o
+menos, 3–5 hashtags en minúsculas). Ver `22` y `23`.
 
-Del feed de Claude: en diciembre de 2025 puso a Clawd con gorro de Navidad en
-una tarjeta de terminal («santa-clawd»). Guiños chicos, el resto sobrio.
+## Temporada (informal)
+
+Para una pieza de temporada formal usa el tema `navidad` (arriba). Esto es lo
+anterior, para piezas informales de comunidad: la investigación de diciembre
+encontró que Claude **no** usa nieve, así que la nieve queda solo como guiño de
+grupo y nunca con el tema. Del feed de Claude: en diciembre de 2025 puso a Clawd
+con gorro de Navidad en una tarjeta de terminal («santa-clawd»). Guiños chicos,
+el resto sobrio.
 
 - `"accesorio": "gorro"` en `clawd` pinta un gorro rojo con borde y pompón
   blancos sobre la cabeza, en la misma retícula de pixel art (no toca a Clawd).
@@ -231,8 +349,9 @@ benchmarks, ni en carruseles de buenas prácticas. En ClaudeTec:
 - **Sí:** eventos, hackathons, convocatorias de comunidad, celebraciones y
   ganadores, bienvenidas, y el cierre de reels informales.
 - **No:** piezas de datos, comparativas, pasos de cómo hacer algo, tips
-  técnicos, divulgación seria, y escenas de `codigo`, `pasos`, `carpetas` o
-  `pila` (la revisión lo marca).
+  técnicos, divulgación seria, y escenas de `codigo`, `pasos`, `carpetas`,
+  `pila`, `grafica` o `hallazgos` (la revisión lo marca). Con el tema navidad:
+  nunca en la variante tarjeta; en la terminal, con gorro y en un solo momento.
 
 **Cómo va.**
 
@@ -288,7 +407,8 @@ Están en `scripts/reel.py`; el brief no las cambia.
 
 - Colores: crema `#faf9f5`, tinta `#141413`, gris `#6f6d66`, línea `#dcd9cf`.
   El naranja `#d97757` solo va en el logo, en un trazo fino o en un punto:
-  nunca en áreas grandes (la revisión exige ≤ 4 % del cuadro).
+  nunca en áreas grandes. En las figuras, la serie resaltada va en naranja de
+  datos `#eb6834`. La revisión exige que los dos juntos no pasen de 4 % del cuadro.
 - Tipos: «Claudetec Serif» (Newsreader) para titulares, regular con la palabra
   clave en 600; «Claudetec Sans» (DM Sans) para texto chico; «Claudetec Mono»
   (DM Mono) para código. Están en `assets/fonts/` (OFL).
@@ -317,7 +437,8 @@ Están en `scripts/reel.py`; el brief no las cambia.
 - `scripts/preparar_clawd.py`: arma `assets/clawd/` (y la copia de
   `claudetec-posts`) desde la skill `clawd-biblioteca`.
 - `assets/fonts/`, `assets/logos/`, `assets/clawd/`: copias de los de `claudetec-posts`.
-- `ejemplos/`: briefs de muestra (01–09 cortos, 10–17 de 45 s); `pruebas/`: sus
+- `ejemplos/`: briefs de muestra (01–09 cortos, 10–23 de 45 s; 22 y 23 con su
+  `.fuentes.md`); `pruebas/`: sus
   MP4 y hojas de cuadros (hasta 16 cuadros en los reels largos).
 
 ## Lo que no hace
@@ -327,5 +448,8 @@ Están en `scripts/reel.py`; el brief no las cambia.
   skill `clawd-animaciones` y luego se agrega con `preparar_clawd.py`.
 - Partículas (fuera de la nieve de pixel art), 3D con profundidad o paneles que
   se expanden.
+- Gráficas de pastel, barras 3D, degradados, leyendas separadas, diagramas de
+  nodos o tablas (los diagramas y tablas están en las láminas de
+  `claudetec-posts`).
 - Montaje de video: mete clips dentro de `foto` o `ventana`, pero no corta,
   no sincroniza con música ni mezcla audio.

@@ -1,0 +1,44 @@
+{
+ "tipo": "grafica",
+ "fondo": "figura",
+ "animar": true,
+ "titulo": "Dudas en finales",
+ "subtitulo": "Por materia, semana del 7 de diciembre",
+ "grafica": {
+  "forma": "barras_h",
+  "unidad": "%",
+  "eje": false,
+  "barras": [
+   {
+    "nombre": "Cálculo integral",
+    "valor": 29,
+    "resaltar": true
+   },
+   {
+    "nombre": "Física II",
+    "valor": 21
+   },
+   {
+    "nombre": "Programación",
+    "valor": 17
+   },
+   {
+    "nombre": "Química",
+    "valor": 12
+   },
+   {
+    "nombre": "Estadística",
+    "valor": 11
+   },
+   {
+    "nombre": "Otras",
+    "valor": 10,
+    "otros": true
+   }
+  ]
+ },
+ "figura": "Figura 1",
+ "hallazgo": "Cálculo integral concentró casi un tercio de las dudas",
+ "descripcion": "Dudas enviadas al canal del grupo de estudio, por materia.",
+ "fuente": "Datos de ejemplo · 312 dudas"
+}

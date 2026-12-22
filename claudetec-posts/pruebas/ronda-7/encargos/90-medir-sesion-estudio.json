@@ -1,0 +1,321 @@
+{
+ "carrusel": true,
+ "fondo": "marfil",
+ "laminas": [
+  {
+   "tipo": "titulo_partido",
+   "animar": true,
+   "titulo": "Medir una sesión de estudio:",
+   "subtitulo": "un experimento de dos semanas",
+   "bajada": "Cómo lo registramos, qué salió y qué no podemos concluir. Datos de ejemplo.",
+   "boton": "Desliza para ver el método",
+   "collage": {
+    "foto": "assets/fotos/libres/05-laptop-cafe-escritorio.jpg",
+    "panel": "salvia",
+    "resalte": {
+     "fila": 4,
+     "col": 3
+    }
+   }
+  },
+  {
+   "tipo": "diagrama",
+   "fondo": "figura",
+   "animar": true,
+   "titulo": "Qué registramos",
+   "estilo": "regiones",
+   "grupos": [
+    {
+     "id": "antes",
+     "nombre": "Antes",
+     "sub": "dos minutos",
+     "color": "azul"
+    },
+    {
+     "id": "durante",
+     "nombre": "Durante",
+     "sub": "sin tocar el celular",
+     "color": "salvia"
+    }
+   ],
+   "nodos": [
+    {
+     "id": "meta",
+     "texto": "Meta escrita en una frase",
+     "grupo": "antes"
+    },
+    {
+     "id": "plan",
+     "texto": "Minutos planeados",
+     "grupo": "antes"
+    },
+    {
+     "id": "foco",
+     "texto": "Minutos de foco",
+     "grupo": "durante"
+    },
+    {
+     "id": "pausas",
+     "texto": "Pausas y por qué",
+     "grupo": "durante"
+    },
+    {
+     "id": "quiz",
+     "texto": "Quiz de 5 preguntas",
+     "final": true
+    }
+   ],
+   "flechas": [
+    [
+     "meta",
+     "foco"
+    ],
+    [
+     "plan",
+     "pausas"
+    ],
+    [
+     "foco",
+     "quiz"
+    ],
+    [
+     "pausas",
+     "quiz"
+    ]
+   ],
+   "numerar": true,
+   "figura": "Diagrama 1",
+   "hallazgo": "Cada sesión deja tres números: meta, foco y aciertos",
+   "fuente": "Método de ejemplo · ClaudeTec, dic 2026"
+  },
+  {
+   "tipo": "grafica",
+   "fondo": "figura",
+   "animar": true,
+   "titulo": "Minutos de foco por día",
+   "grafica": {
+    "forma": "lineas",
+    "categorias": [
+     "Día 1",
+     "Día 2",
+     "Día 3",
+     "Día 4",
+     "Día 5",
+     "Día 6",
+     "Día 7",
+     "Día 8",
+     "Día 9",
+     "Día 10"
+    ],
+    "series": [
+     {
+      "nombre": "Con meta",
+      "valores": [
+       21,
+       23,
+       27,
+       29,
+       28,
+       31,
+       33,
+       32,
+       34,
+       35
+      ],
+      "resaltar": true
+     },
+     {
+      "nombre": "Sin meta",
+      "valores": [
+       20,
+       22,
+       21,
+       23,
+       22,
+       21,
+       24,
+       22,
+       23,
+       22
+      ]
+     }
+    ],
+    "eje_y": {
+     "titulo": "Minutos de foco (promedio)",
+     "min": 0,
+     "max": 40,
+     "paso": 10
+    },
+    "anotacion": {
+     "texto": "La brecha se abre desde el día 3",
+     "x": 0.08,
+     "y": 0.97
+    }
+   },
+   "figura": "Figura 1",
+   "hallazgo": "Con una meta escrita, el foco dura más desde el tercer día",
+   "descripcion": "Promedio de minutos sin interrupción por sesión, 12 personas por grupo.",
+   "fuente": "Datos de ejemplo · 24 personas, 2 semanas"
+  },
+  {
+   "tipo": "grafica",
+   "fondo": "figura",
+   "titulo": "Foco y aciertos",
+   "grafica": {
+    "forma": "puntos",
+    "series": [
+     {
+      "nombre": "Sesiones",
+      "resaltar": true,
+      "tendencia": true,
+      "puntos": [
+       [
+        12,
+        1
+       ],
+       [
+        15,
+        2
+       ],
+       [
+        18,
+        2
+       ],
+       [
+        20,
+        3
+       ],
+       [
+        22,
+        2
+       ],
+       [
+        24,
+        3
+       ],
+       [
+        25,
+        4
+       ],
+       [
+        27,
+        3
+       ],
+       [
+        28,
+        4
+       ],
+       [
+        30,
+        3
+       ],
+       [
+        31,
+        4
+       ],
+       [
+        33,
+        5
+       ],
+       [
+        34,
+        4
+       ],
+       [
+        36,
+        4
+       ],
+       [
+        38,
+        5
+       ],
+       [
+        16,
+        3
+       ],
+       [
+        21,
+        1
+       ],
+       [
+        26,
+        2
+       ],
+       [
+        29,
+        5
+       ],
+       [
+        35,
+        3
+       ],
+       [
+        40,
+        4
+       ],
+       [
+        19,
+        2
+       ],
+       [
+        23,
+        4
+       ],
+       [
+        32,
+        3
+       ]
+      ]
+     }
+    ],
+    "eje_x": {
+     "titulo": "Minutos de foco",
+     "min": 10,
+     "max": 40,
+     "paso": 5
+    },
+    "eje_y": {
+     "titulo": "Aciertos en el quiz (de 5)",
+     "min": 0,
+     "max": 5,
+     "paso": 1
+    },
+    "anotacion": {
+     "texto": "Correlación 0.68",
+     "x": 0.04,
+     "y": 0.97
+    }
+   },
+   "figura": "Figura 2",
+   "hallazgo": "Más foco va con más aciertos, pero con mucha dispersión",
+   "descripcion": "Cada punto es una sesión. Que vayan juntos no dice que uno cause el otro.",
+   "fuente": "Datos de ejemplo · 24 sesiones del día 10"
+  },
+  {
+   "tipo": "hallazgos",
+   "estilo": "indice",
+   "titulo": "Lo que **no** podemos concluir",
+   "items": [
+    {
+     "titulo": "Que la meta cause el foco",
+     "texto": "Cada quien eligió su grupo; quizá los más organizados escogieron escribir la meta."
+    },
+    {
+     "titulo": "Que sirva para todos",
+     "texto": "Son 24 personas de dos carreras y un solo campus."
+    },
+    {
+     "titulo": "Que dure el semestre",
+     "texto": "Dos semanas no dicen qué pasa en finales."
+    }
+   ],
+   "fuente": "Datos de ejemplo · ClaudeTec, dic 2026"
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Repite el experimento con tu **grupo**",
+   "enlace": "claudetec.mx/metodo",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

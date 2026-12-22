@@ -1,0 +1,73 @@
+{
+  "nombre": "Qué hace un buen experimento",
+  "duracion_objetivo": 45,
+  "notas": "Pieza seria de divulgación, sin Clawd. Los principios son generales del método científico (una variable, grupo de control, medir lo decidido antes, repetir, reportar tamaño y límites). Las dos figuras usan datos inventados y lo dicen: 20 personas por grupo, calificaciones y ocho repeticiones son de ejemplo. Promedio de las repeticiones: (7+3+5-1+4+6+2+4)/8 = 3.75.",
+  "fondo": "marfil",
+  "escenas": [
+    {
+      "tipo": "titular",
+      "duracion": 4.0,
+      "titulo": "Qué hace un buen **experimento**",
+      "subtitulo": "En 45 segundos, con un ejemplo inventado."
+    },
+    {
+      "tipo": "pasos",
+      "duracion": 14.0,
+      "titulo": "Un experimento",
+      "pasos": [
+        {"titulo": "Haz una **pregunta** que se pueda medir", "texto": "No si la música sirve, sino cuánto cambia tu calificación."},
+        {"titulo": "Cambia **una** sola cosa", "texto": "Si cambias dos a la vez, no sabrás cuál funcionó."},
+        {"titulo": "Ten un grupo de **control**", "texto": "Gente parecida, sin el cambio, para comparar."},
+        {"titulo": "Decide **antes** qué vas a medir", "texto": "Así no eliges el resultado que te conviene."}
+      ]
+    },
+    {
+      "tipo": "grafica",
+      "duracion": 7.0,
+      "forma": "barras_v",
+      "titulo": "Calificación en el quiz",
+      "subtitulo": "Ejemplo inventado, 20 personas por grupo",
+      "barras": [
+        {"etiqueta": "Sin\nrepaso", "valor": 68, "gris": true},
+        {"etiqueta": "Releer\napuntes", "valor": 74},
+        {"etiqueta": "Repaso con\npreguntas", "valor": 81, "resaltar": true}
+      ],
+      "eje_y": {"min": 0, "max": 100, "paso": 25},
+      "figura": "Figura 1",
+      "hallazgo": "Repasar con preguntas dio 7 puntos más que releer",
+      "descripcion": "Es un solo experimento: todavía falta repetirlo.",
+      "fuente": "Datos de ejemplo, no son reales"
+    },
+    {
+      "tipo": "grafica",
+      "duracion": 7.0,
+      "forma": "puntos",
+      "titulo": "Repetir el mismo experimento",
+      "subtitulo": "Ejemplo inventado, ocho repeticiones",
+      "series": [{"nombre": "Diferencia", "puntos": [[1, 7], [2, 3], [3, 5], [4, -1], [5, 4], [6, 6], [7, 2], [8, 4]], "resaltar": true, "rotulo_en": [7.2, 7.6]}],
+      "eje_x": {"min": 0, "max": 9, "paso": 1, "titulo": "Repetición"},
+      "eje_y": {"min": -4, "max": 8, "paso": 4, "titulo": "Puntos de diferencia"},
+      "referencia": {"valor": 0, "rotulo": "Sin diferencia"},
+      "figura": "Figura 2",
+      "hallazgo": "La diferencia va de menos 1 a 7 puntos",
+      "descripcion": "Un resultado aislado puede ser suerte; el promedio fue 3.75.",
+      "fuente": "Datos de ejemplo, no son reales"
+    },
+    {
+      "tipo": "hallazgos",
+      "duracion": 8.0,
+      "estilo": "indice",
+      "titulo": "Un resultado **confiable**",
+      "items": [
+        {"titulo": "Se puede repetir", "texto": "Otra persona sigue tus pasos y obtiene algo parecido."},
+        {"titulo": "Dice cuántos datos tiene", "texto": "Veinte personas no pesan igual que dos mil."},
+        {"titulo": "Reconoce sus límites", "texto": "Qué no midió y qué podría estar mal."}
+      ]
+    },
+    {
+      "tipo": "cierre",
+      "duracion": 5.0,
+      "frase": "Pregunta, mide y **repite**"
+    }
+  ]
+}

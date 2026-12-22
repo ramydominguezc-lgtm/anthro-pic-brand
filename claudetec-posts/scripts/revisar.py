@@ -111,7 +111,25 @@ def vicios(enc):
     if enc["tipo"] == "evento" and not enc.get("life") and not enc.get("_lamina"):
         v.append("AVISO (no cuenta como vicio): falta el bloque LiFE. Es obligatorio antes de publicar una pieza de grupo estudiantil.")
     v += vicios_clawd(enc)
+    v += vicios_collage(enc)
     return v
+
+
+# los clips de relleno salen de fotos libres (assets/videos-prueba/LEEME.md): junto a su foto se
+# ven como la misma toma dos veces (ronda 7: sala.mp4 al lado de la foto de la que sale)
+DERIVA = {"sala.mp4": "07-hackathon-sala-equipos-laptops.jpg", "campus.mp4": "04-campus-estudiantes-arco.jpg",
+          "monterrey.mp4": "13-monterrey-vista-cerro-de-la-silla-nubes.jpg"}
+
+
+def vicios_collage(enc):
+    medios_ = enc.get("medios") or []
+    if enc.get("tipo") != "collage" or len(medios_) < 2:
+        return []
+    tomas = [DERIVA.get(os.path.basename(m), os.path.basename(m)) for m in medios_]
+    if len(set(tomas)) < len(tomas):
+        return ["Collage con la misma toma dos veces (un video de relleno junto a la foto de la que sale, "
+                "o el mismo archivo repetido): cada pieza debe mostrar algo distinto."]
+    return []
 
 
 # Clawd va en eventos, convocatorias, celebraciones, bienvenidas y cierres informales; nunca en

@@ -1,0 +1,90 @@
+{
+  "nombre": "Lo que construimos en 2026 en ClaudeTec",
+  "duracion_objetivo": 45,
+  "notas": "Reel navideño de fin de año. Todo es de ejemplo: los cuatro momentos del año, los meses, las cifras del bloque de código y la vuelta en enero; el propio copy lo marca. Clawd con gorro (como el «santa-clawd» de Claude en dic 2025) en un solo momento, sobre azul con nieve de pixel art. Fondo azul frío y cierre en tinta; el naranja queda en el trazo y en el logo.",
+  "fondo": "azul",
+  "nieve": true,
+  "escenas": [
+    {
+      "tipo": "titular",
+      "duracion": 5.0,
+      "titulo": "Lo que **construimos** en 2026",
+      "subtitulo": "Un repaso de fin de año, con datos de ejemplo."
+    },
+    {
+      "tipo": "camino",
+      "duracion": 7.0,
+      "titulo": "El año en cuatro **momentos**",
+      "items": [
+        {
+          "dato": "feb · ejemplo",
+          "titulo": "Primer taller abierto a todo el campus"
+        },
+        {
+          "dato": "abr · ejemplo",
+          "titulo": "Hackathon de primavera"
+        },
+        {
+          "dato": "sep · ejemplo",
+          "titulo": "Llegó el staff nuevo"
+        },
+        {
+          "dato": "nov · ejemplo",
+          "titulo": "Feria de proyectos"
+        }
+      ]
+    },
+    {
+      "tipo": "codigo",
+      "duracion": 6.5,
+      "estilo": "terminal",
+      "titulo": "El año, en **datos**",
+      "lineas": [
+        "talleres: 12 (ejemplo)",
+        "proyectos: 34 (ejemplo)",
+        "staff: 25 (ejemplo)",
+        "cafés: no los contamos"
+      ]
+    },
+    {
+      "tipo": "foto",
+      "duracion": 4.5,
+      "foto": "claudetec-posts/assets/fotos/libres/09-grupo-celebrando-luz-calida.jpg",
+      "texto": "Gracias a quienes vinieron cada **semana**",
+      "pildora": "Foto de referencia"
+    },
+    {
+      "tipo": "ventana",
+      "duracion": 5.5,
+      "titulo": "Equipos que **entregaron** algo que funciona",
+      "medio": "claudetec-posts/assets/videos-prueba/sala.mp4",
+      "proporcion": "4:5",
+      "texto": "Clip de prueba; van las fotos reales del año."
+    },
+    {
+      "tipo": "trazo",
+      "duracion": 4.5,
+      "forma": "circulo",
+      "titulo": "Un año de **comunidad**",
+      "subtitulo": "Talleres, retos y muchas preguntas."
+    },
+    {
+      "tipo": "titular",
+      "duracion": 5.5,
+      "titulo": "Felices **fiestas** de parte del staff",
+      "subtitulo": "Gracias por construir con nosotros.",
+      "clawd": {
+        "pose": "caminando",
+        "accesorio": "gorro",
+        "posicion": "bajo-titulo",
+        "ancho": 0.22
+      }
+    },
+    {
+      "tipo": "cierre",
+      "duracion": 6.0,
+      "fondo": "tinta",
+      "frase": "Nos vemos en **enero**"
+    }
+  ]
+}

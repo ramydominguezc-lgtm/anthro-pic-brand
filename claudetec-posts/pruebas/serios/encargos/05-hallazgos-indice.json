@@ -1,0 +1,26 @@
+{
+ "tipo": "hallazgos",
+ "fondo": "marfil",
+ "titulo": "Lo que vimos en **40 proyectos finales**",
+ "estilo": "indice",
+ "items": [
+  {
+   "titulo": "Empezar por el problema",
+   "texto": "Los equipos que escribieron el problema antes de abrir Claude terminaron antes.",
+   "cifra": "31 de 40"
+  },
+  {
+   "titulo": "Pedir contexto, no respuestas",
+   "texto": "Compartir apuntes y rúbrica cambió más que pedir «hazlo mejor»."
+  },
+  {
+   "titulo": "Revisar cada cita",
+   "texto": "Las fuentes se verificaron a mano en todos los proyectos que sacaron nota alta."
+  },
+  {
+   "titulo": "Iterar en voz alta",
+   "texto": "Explicarle a Claude el razonamiento ayudó a encontrar huecos propios."
+  }
+ ],
+ "fuente": "Datos de ejemplo · proyectos del semestre ago–dic 2026"
+}

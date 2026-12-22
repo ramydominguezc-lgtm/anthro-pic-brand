@@ -1,0 +1,108 @@
+{
+  "nombre": "Hackathon de invierno",
+  "duracion_objetivo": 45,
+  "notas": "Evento inventado para probar el motor: la fecha, el horario, las categorías, el cupo, el lugar y la fecha límite son de ejemplo y el copy lo marca. Clawd con bandera en dos momentos (apertura y cierre), como la tarjeta de hackathon de Claude; nunca sobre tinta.",
+  "fondo": "greige",
+  "escenas": [
+    {
+      "tipo": "titular",
+      "duracion": 5.0,
+      "titulo": "Hackathon de **invierno**",
+      "subtitulo": "Sábado 17 de enero (fecha de ejemplo).",
+      "clawd": {
+        "pose": "bandera",
+        "posicion": "bajo-titulo",
+        "ancho": 0.2
+      }
+    },
+    {
+      "tipo": "camino",
+      "duracion": 7.0,
+      "titulo": "Cómo va el **día**",
+      "items": [
+        {
+          "dato": "09:00 · ejemplo",
+          "titulo": "Registro y café"
+        },
+        {
+          "dato": "10:00 · ejemplo",
+          "titulo": "Arranca el reto",
+          "texto": "Se anuncian las categorías."
+        },
+        {
+          "dato": "14:00 · ejemplo",
+          "titulo": "Comida y mentorías"
+        },
+        {
+          "dato": "18:00 · ejemplo",
+          "titulo": "Demos y premiación"
+        }
+      ]
+    },
+    {
+      "tipo": "ventana",
+      "duracion": 5.5,
+      "titulo": "Trae tu laptop y una **idea**",
+      "medio": "claudetec-posts/assets/videos-prueba/sala.mp4",
+      "proporcion": "4:5",
+      "texto": "Si no tienes equipo, te ayudamos a armar uno."
+    },
+    {
+      "tipo": "notificaciones",
+      "duracion": 5.5,
+      "titulo": "Tres **categorías**",
+      "tarjetas": [
+        {
+          "titulo": "Campus",
+          "texto": "Algo que mejore un día en el Tec.",
+          "hora": ""
+        },
+        {
+          "titulo": "Clase",
+          "texto": "Una herramienta para estudiar mejor.",
+          "hora": ""
+        },
+        {
+          "titulo": "Ciudad",
+          "texto": "Una idea para Monterrey.",
+          "hora": ""
+        }
+      ]
+    },
+    {
+      "tipo": "codigo",
+      "duracion": 6.0,
+      "estilo": "terminal",
+      "titulo": "Las **reglas**, en corto",
+      "lineas": [
+        "equipos: de 3 a 4 personas",
+        "duración: 9 horas",
+        "cupo: 60 lugares (ejemplo)",
+        "costo: gratis"
+      ]
+    },
+    {
+      "tipo": "trazo",
+      "duracion": 4.5,
+      "forma": "circulo",
+      "titulo": "Registro abierto hasta el **9 de enero**",
+      "subtitulo": "Fecha de ejemplo."
+    },
+    {
+      "tipo": "foto",
+      "duracion": 4.5,
+      "foto": "claudetec-posts/assets/fotos/libres/02-auditorio-publico-charla.jpg",
+      "texto": "Las demos son **abiertas** a todo el campus",
+      "pildora": "18:00 en el auditorio (ejemplo)"
+    },
+    {
+      "tipo": "cierre",
+      "duracion": 6.0,
+      "frase": "Regístrate con el enlace de la **bio**",
+      "clawd": {
+        "pose": "bandera",
+        "ancho": 0.2
+      }
+    }
+  ]
+}

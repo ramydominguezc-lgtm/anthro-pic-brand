@@ -41,6 +41,8 @@ FONDOS = {                      # medidos en los carruseles de Claude (tanda2.md
     "marfil": "#f8f6f1",
     "azul": "#c5d3de",
     "crema": CREMA,
+    "figura": "#e8e5dc",        # marco greige de las figuras de anthropic.com (2026)
+    "melocoton": "#fae1b9",     # fondo del grafo de atribución (interpretabilidad)
 }
 CARPETAS = {"marfil": "#f8f6f1", "salvia": "#bcd3cb", "lavanda": "#cbc8da",
             "arcilla": "#e8b9a4", "azul": "#c5d3de", "greige": "#e3dad0"}
@@ -880,13 +882,15 @@ def l_portada(L, lam, ctx):
         if barajar and L.t is not None and L.t >= clic + 0.2:
             _barajar(L, lam["carpetas"], cw2, ch2, base_y, clic + 0.2)
         else:
-            for k, (nom, col) in enumerate(reversed(lam["carpetas"])):
+            for k, nc in enumerate(reversed(lam["carpetas"])):
+                nom, col = nc[0], nc[1]
+                cuerpo = (nom, nc[2] if len(nc) > 2 else None)
                 ang = [-6, 4, -3, 0][k % 4] if k < n - 1 else 0
                 dy = (n - 1 - k) * 58
                 with L.entra(tc + k * 0.2, 0.55, "sube", dy=-80, opaco=3):
                     with L.mueve(0, -9 * L.pulso(clic) if k == n - 1 else 0):
                         L.capas.append(f'<g transform="rotate({ang} {w / 2} {base_y + ch2 / 2})">')
-                        _carpeta(L, (w - cw2) / 2, base_y + dy - (n - 1) * 46 + 40, cw2, ch2, CARPETAS.get(col, col), nom)
+                        _carpeta(L, (w - cw2) / 2, base_y + dy - (n - 1) * 46 + 40, cw2, ch2, CARPETAS.get(col, col), nom, cuerpo)
                         L.capas.append("</g>")
         L.cursor(w / 2 + cw2 * 0.28, base_y + ch2 * 0.75, 64, llega)
     elif lam.get("notificaciones"):
@@ -919,9 +923,9 @@ def _barajar(L, carpetas, cw2, ch2, base_y, t0, dur=0.75):
     orden = orden[n - paso:] + orden[:n - paso] if paso else orden   # cada barajada: la de enfrente pasa atrás
 
     def pinta(nc, ang_, y_, dx):
-        nom, col = nc
+        nom, col = nc[0], nc[1]
         L.capas.append(f'<g transform="translate({dx:.1f} 0) rotate({ang_:.2f} {w / 2} {base_y + ch2 / 2})">')
-        _carpeta(L, (w - cw2) / 2, y_, cw2, ch2, CARPETAS.get(col, col), nom)
+        _carpeta(L, (w - cw2) / 2, y_, cw2, ch2, CARPETAS.get(col, col), nom, (nom, nc[2] if len(nc) > 2 else None))
         L.capas.append("</g>")
 
     if paso >= n or f <= 0:
@@ -1099,8 +1103,10 @@ def l_pasos(L, lam, ctx):
             L.logo("claudetec.svg", m, h - m - 30, 230)
 
 
-def _carpeta(L, x, y, w, h, color, pestana):
-    """Carpeta de archivo con pestaña y trazo de tinta (Elegir modelo)."""
+def _carpeta(L, x, y, w, h, color, pestana, cuerpo=None):
+    """Carpeta de archivo con pestaña y trazo de tinta (Elegir modelo). Con `cuerpo`
+    (nombre, subtítulo) la carpeta lleva su nombre en serif y una línea sans, como en la
+    portada de Claude: una carpeta vacía se ve sin terminar."""
     tw = max(200, ancho(pestana, "sans", 500, 24) + 120)
     d = (f"M{x} {y + 46} L{x + 28} {y + 46} L{x + 28} {y + 10} Q{x + 28} {y} {x + 38} {y} "
          f"L{x + 28 + tw} {y} Q{x + 38 + tw} {y} {x + 38 + tw} {y + 10} L{x + 38 + tw} {y + 46} "
@@ -1109,6 +1115,23 @@ def _carpeta(L, x, y, w, h, color, pestana):
     L.plano(pestana, x + 56, y + 33, "sans", 500, 24, TINTA)
     for k in range(3):
         L.rect(x + tw - 20 + k * 12, y + 12, 6, 24, TINTA)
+    if cuerpo:
+        nombre, sub = cuerpo
+        px = 78
+        while px > 40 and ancho(nombre, "serif", 400, px) > w - 90:
+            px -= 4
+        L.plano(nombre, x + 44, y + 46 + 40 + px * 0.85, "serif", 400, px, TINTA, tracking=-1.5)
+        y_sub = y + 46 + 40 + px * 0.85 + 56
+        if sub:
+            ls = envolver_rico(sub, "sans", 26, w - 90)[:2]
+            L.rico(ls, x + 44, y_sub, "sans", 26, TINTA, 1.3, tracking=0)
+        else:
+            # sin subtítulo: renglones tenues, como la vista previa de un documento
+            for k, frac in enumerate((0.78, 0.64, 0.42)):
+                yy = y_sub - 14 + k * 34
+                if yy + 14 < y + h - 24:
+                    L.capas.append(f'<rect x="{x + 44}" y="{yy:.1f}" width="{(w - 88) * frac:.1f}" height="12" '
+                                   f'rx="6" fill="{TINTA}" fill-opacity="0.13"/>')
     return y + 46
 
 
@@ -1634,6 +1657,21 @@ TIPOS = {"portada": l_portada, "paso": l_paso, "pasos": l_pasos, "nivel": l_nive
          "resultado": l_resultado, "practica": l_practica, "convocatoria": l_convocatoria,
          "evento": l_evento, "texto": l_texto, "cierre": l_cierre, "collage": l_collage}
 
+_SERIOS = None
+
+
+def _serios(encargo, lam):
+    """Carga laminas_serios.py (tipos de ciencia y tema navidad) la primera vez que se pide.
+    Devuelve el módulo, o None si el encargo no lo necesita y todavía no se ha cargado."""
+    global _SERIOS
+    if _SERIOS is None and (lam["tipo"] not in TIPOS or encargo.get("tema") or lam.get("tema")):
+        import laminas_serios
+        TIPOS.update(laminas_serios.TIPOS_SERIOS)
+        _SERIOS = laminas_serios
+    if lam["tipo"] not in TIPOS:
+        raise SystemExit(f"Tipo de lámina «{lam['tipo']}» desconocido: {', '.join(TIPOS)}.")
+    return _SERIOS
+
 
 # ---------------------------------------------------------------- bloque LiFE
 
@@ -1645,7 +1683,7 @@ def bloque_life(L, ruta, ctx, lam):
     from PIL import Image
     w, h, m = ctx["w"], ctx["h"], ctx["m"]
     ruta = ruta if os.path.isabs(ruta) else os.path.join(RAIZ, ruta)
-    if ctx["sobre_foto"]:
+    if ctx["sobre_foto"] or ctx.get("oscuro"):
         alt = ruta.replace("negro", "blanco")
         if os.path.exists(alt):
             ruta = alt
@@ -1857,7 +1895,13 @@ def armar_lamina(encargo, i, t=None, total=None):
     color = FONDOS.get(encargo.get("fondo", "greige"), encargo.get("fondo", "#e3dad0"))
     trazo = trazo_global(n, w, h, encargo.get("semilla", 3)) if encargo.get("trazo") else None
     fondo_lam = FONDOS.get(lam.get("fondo"), lam.get("fondo")) or color
+    serios = _serios(encargo, lam)
+    tema = {}
+    if serios:
+        fondo_lam = serios.fondo_tema(encargo, lam) or fondo_lam
     L = Lam(w, h, fondo_lam, t, total)
+    if serios:
+        serios.pinta_tema(L, encargo, lam, tema)      # marco del tema: capas de fondo
     foto_fondo = lam.get("foto_fondo") or (encargo.get("foto_fondo") if lam["tipo"] in ("portada", "cierre") else None)
     if foto_fondo:
         ini = _ini(lam) if lam.get("foto_fondo") else float(encargo.get("inicio_video", 0) or 0)
@@ -1883,7 +1927,7 @@ def armar_lamina(encargo, i, t=None, total=None):
             L.capas.append("</g>")
     # en un carrusel, el bloque va en la primera lámina y en el cierre
     life = lam.get("life") or (encargo.get("life") if (n == 1 or i == 0 or lam["tipo"] == "cierre") else None)
-    ctx = {"w": w, "h": h, "m": margen(w), "i": i, "n": n, "sobre_foto": bool(foto_fondo), "life": life}
+    ctx = {"w": w, "h": h, "m": margen(w), "i": i, "n": n, "sobre_foto": bool(foto_fondo), "life": life, **tema}
     TIPOS[lam["tipo"]](L, lam, ctx)
     with L.fijo():                       # el bloque LiFE nunca se anima ni se transparenta
         if life:

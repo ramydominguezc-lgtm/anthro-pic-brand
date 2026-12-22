@@ -28,7 +28,8 @@ for f in sorted(glob.glob(os.path.join(ent, "*.json"))):
     nombre = os.path.splitext(os.path.basename(f))[0]
     pngs = componer_laminas(enc, sal, nombre, animar=ANIMAR, vista=VISTA)
     for lam, png in zip(laminas_de(enc), pngs):
-        e = {**lam, "_lamina": True, "formato": enc.get("formato", "post"), "_fondo": enc.get("fondo", "greige")}
+        e = {**lam, "_lamina": True, "formato": enc.get("formato", "post"), "_fondo": enc.get("fondo", "greige"),
+             "_tema": lam.get("tema") or enc.get("tema")}
         if enc.get("foto_fondo") and lam["tipo"] in ("portada", "cierre"):
             e["foto_fondo"] = enc["foto_fondo"]
         m, fam, checks, vs, paso, ok = revisar(e, png)

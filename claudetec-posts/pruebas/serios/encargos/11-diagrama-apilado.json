@@ -1,0 +1,62 @@
+{
+ "tipo": "diagrama",
+ "fondo": "melocoton",
+ "titulo": "De apuntes a un resumen",
+ "estilo": "apilado",
+ "nodos": [
+  {
+   "id": "a",
+   "texto": "Apuntes de clase"
+  },
+  {
+   "id": "b",
+   "texto": "Lecturas"
+  },
+  {
+   "id": "c",
+   "texto": "Ejercicios resueltos"
+  },
+  {
+   "id": "d",
+   "texto": "Ideas clave"
+  },
+  {
+   "id": "e",
+   "texto": "Dudas abiertas"
+  },
+  {
+   "id": "f",
+   "texto": "Resumen para el examen",
+   "final": true
+  }
+ ],
+ "flechas": [
+  [
+   "a",
+   "d"
+  ],
+  [
+   "b",
+   "d"
+  ],
+  [
+   "c",
+   "e"
+  ],
+  [
+   "b",
+   "e"
+  ],
+  [
+   "d",
+   "f"
+  ],
+  [
+   "e",
+   "f"
+  ]
+ ],
+ "figura": "Diagrama 2",
+ "hallazgo": "Cada resumen junta varias fuentes, no una sola",
+ "fuente": "Guía de estudio ClaudeTec, dic 2026"
+}

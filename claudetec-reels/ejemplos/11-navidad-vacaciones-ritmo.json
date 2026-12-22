@@ -1,0 +1,90 @@
+{
+  "nombre": "Ideas para usar Claude en vacaciones sin perder el ritmo",
+  "duracion_objetivo": 45,
+  "notas": "Reel navideño de ideas. Fondo arcilla cálido con nieve de pixel art. Clawd con gorro solo en la apertura, como guiño de temporada (Claude puso a Santa Clawd en una actualización técnica en dic 2025); el resto es guía y va sin Clawd. El prompt es ilustrativo.",
+  "fondo": "arcilla",
+  "nieve": true,
+  "escenas": [
+    {
+      "tipo": "titular",
+      "duracion": 5.0,
+      "titulo": "Vacaciones sin perder el **ritmo**",
+      "subtitulo": "Cinco ideas para usar Claude estas semanas.",
+      "clawd": {
+        "pose": "base",
+        "accesorio": "gorro",
+        "posicion": "bajo-titulo",
+        "ancho": 0.2
+      }
+    },
+    {
+      "tipo": "camino",
+      "modo": "lista",
+      "duracion": 7.0,
+      "titulo": "Ideas para estas **semanas**",
+      "items": [
+        {
+          "titulo": "Un plan de lectura de quince minutos"
+        },
+        {
+          "titulo": "Repasa el tema que más te costó"
+        },
+        {
+          "titulo": "Arma tu horario de enero"
+        },
+        {
+          "titulo": "Aprende algo fuera de tu carrera"
+        },
+        {
+          "titulo": "Y descansa sin culpa"
+        }
+      ]
+    },
+    {
+      "tipo": "codigo",
+      "duracion": 6.5,
+      "estilo": "plano",
+      "titulo": "Un prompt para **empezar**",
+      "lineas": [
+        "tema: repaso de Cálculo II",
+        "tiempo: 15 min al día, 10 días",
+        "formato: un ejercicio por día",
+        "regla: pregúntame antes de resolver"
+      ]
+    },
+    {
+      "tipo": "foto",
+      "duracion": 4.5,
+      "foto": "claudetec-posts/assets/fotos/libres/13-monterrey-vista-cerro-de-la-silla-nubes.jpg",
+      "texto": "Quince minutos al día también **cuentan**",
+      "pildora": "Poco y seguido"
+    },
+    {
+      "tipo": "trazo",
+      "duracion": 4.5,
+      "forma": "lazo",
+      "titulo": "Pídele que te **pregunte**, no que te resuelva",
+      "subtitulo": "Así repasas en lugar de copiar."
+    },
+    {
+      "tipo": "ventana",
+      "duracion": 6.0,
+      "titulo": "Planea enero antes de que **llegue**",
+      "medio": "claudetec-posts/assets/fotos/libres/03-post-its-plumon.jpg",
+      "proporcion": "4:5",
+      "texto": "Entregas, exámenes y proyectos en un solo lugar."
+    },
+    {
+      "tipo": "titular",
+      "duracion": 4.5,
+      "titulo": "Si un día no abres **nada**, también está bien",
+      "subtitulo": "Descansar es parte del ritmo."
+    },
+    {
+      "tipo": "cierre",
+      "duracion": 6.0,
+      "fondo": "tinta",
+      "frase": "Felices **fiestas**, nos vemos en enero"
+    }
+  ]
+}

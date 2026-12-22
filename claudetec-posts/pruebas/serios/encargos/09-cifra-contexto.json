@@ -1,0 +1,15 @@
+{
+ "tipo": "cifra_contexto",
+ "fondo": "marfil",
+ "titulo": "Ordenar la **bibliografía**",
+ "antes": {
+  "cifra": "3 h",
+  "etiqueta": "A mano, cita por cita"
+ },
+ "despues": {
+  "cifra": "40 min",
+  "etiqueta": "Con Claude y revisando cada referencia"
+ },
+ "frase": "El tiempo que se ahorró se fue a leer las fuentes, no a copiarlas.",
+ "fuente": "Datos de ejemplo · promedio de 12 equipos, reporte final"
+}

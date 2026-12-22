@@ -1,0 +1,97 @@
+{
+ "carrusel": true,
+ "fondo": "greige",
+ "animar": true,
+ "laminas": [
+  {
+   "tipo": "portada",
+   "titulo": "**Claude Code** para tu proyecto final",
+   "bajada": "Qué es, dónde corre y cómo empezar con buenas prácticas oficiales.",
+   "foto": "assets/fotos/libres/12-codigo-en-pantalla-primer-plano.jpg"
+  },
+  {
+   "tipo": "texto",
+   "texto": "Claude Code es una herramienta de programación agéntica: lee tu código, edita archivos, corre comandos y se conecta con tus herramientas de desarrollo.",
+   "marcar": "programación agéntica"
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Dónde lo **usas**",
+   "anchos": [
+    0.42,
+    0.58
+   ],
+   "filas": [
+    [
+     "Dónde",
+     "Cómo"
+    ],
+    [
+     "Terminal",
+     "macOS, Linux, WSL o Windows"
+    ],
+    [
+     "Tu editor",
+     "Extensión de VS Code o JetBrains"
+    ],
+    [
+     "App de escritorio",
+     "Pestaña Code"
+    ],
+    [
+     "Navegador",
+     "claude.ai/code"
+    ]
+   ],
+   "fuente": "La mayoría pide una suscripción de Claude; el plan Pro ya lo incluye."
+  },
+  {
+   "tipo": "paso",
+   "texto_arriba": false,
+   "titulo": "Instálalo y **arranca**",
+   "texto": "Copia el comando de tu sistema. Luego entra a la carpeta de tu proyecto y escribe claude.",
+   "rotulo": "Terminal",
+   "prompt": "# macOS, Linux o WSL\ncurl -fsSL https://claude.ai/install.sh | bash\n\n# Windows PowerShell\nirm https://claude.ai/install.ps1 | iex\n\ncd tu-proyecto\nclaude"
+  },
+  {
+   "tipo": "paso",
+   "texto_arriba": true,
+   "titulo": "Primero un **plan**, luego el código",
+   "texto": "En plan mode, Claude lee y explora tu proyecto y te presenta un plan para que lo apruebes antes de cambiar algo.",
+   "ui": {
+    "encabezado": "Plan mode",
+    "sub": "En la terminal cambias de modo con Shift+Tab",
+    "filas": [
+     [
+      "Lee",
+      "Los archivos de tu proyecto"
+     ],
+     [
+      "Explora",
+      "Cómo está armado"
+     ],
+     [
+      "Propone",
+      "Un plan para que lo apruebes"
+     ]
+    ]
+   }
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Tres hábitos que recomienda la documentación",
+   "enlace": "code.claude.com",
+   "pasos": [
+    "Un archivo de instrucciones corto, con lo que Claude no puede deducir del código",
+    "Dale una prueba que pueda correr y pídele evidencia",
+    "Si corregiste dos veces y sigue mal, usa /clear y un mejor prompt"
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Instálalo hoy y empieza por el plan",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey.",
+   "enlace": "code.claude.com"
+  }
+ ]
+}

@@ -1,11 +1,12 @@
 ---
 name: claudetec-reels
-description: Reels y videos cortos verticales (9:16, 6–15 s, sin audio) para ClaudeTec, el grupo estudiantil del Tec de Monterrey sobre las herramientas de Claude. Úsala cuando pidan un reel, un video corto, una historia animada o "algo que se mueva" para Instagram o TikTok de ClaudeTec: convocatorias, avisos de evento, tips, hackathons, ganadores, bienvenidas, resúmenes. Convierte un brief JSON corto en un MP4 1080x1920 a 30 fps con el movimiento limpio de los posts animados de Claude, con Clawd en pixel art animado cuando toca y el bloque LiFE en el cierre. Para láminas fijas o carruseles usa claudetec-posts.
+description: Reels y videos verticales (9:16, de 6 a ~45 s, sin audio) para ClaudeTec, el grupo estudiantil del Tec de Monterrey sobre las herramientas de Claude. Úsala cuando pidan un reel, un video corto, una historia animada o "algo que se mueva" para Instagram o TikTok de ClaudeTec: convocatorias, avisos de evento, tips, hackathons, ganadores, bienvenidas, resúmenes. Convierte un brief JSON en un MP4 1080x1920 a 30 fps con el movimiento limpio de los posts animados de Claude, con Clawd en pixel art animado cuando toca y el bloque LiFE en el cierre. Para láminas fijas o carruseles usa claudetec-posts.
 ---
 
 # ClaudeTec · reels
 
-Un brief JSON de 3 a 5 escenas se vuelve un MP4 vertical listo para subir.
+Un brief JSON se vuelve un MP4 vertical listo para subir: corto (3–5 escenas,
+6–15 s) o largo (6–10 escenas, ~45 s; ver «Reels de 45 s»).
 El movimiento está medido cuadro por cuadro en los videos de Claude
 (notas de investigación «tanda 2» del proyecto, secciones «Movimiento» y «Patrones nuevos»): el
 texto aparece, no vuela; todo frena al llegar; nada rebota.
@@ -13,15 +14,17 @@ texto aparece, no vuela; todo frena al llegar; nada rebota.
 ## Flujo
 
 1. **Brief.** Escribe `brief.json` con el fondo y las escenas (formato abajo).
-   Empieza copiando uno de `ejemplos/`. Una idea por escena; 3–4 escenas
-   suelen bastar. Total entre 6 y 15 s.
+   Empieza copiando uno de `ejemplos/` (01–09 cortos, 10–17 de 45 s). Una idea
+   por escena. Corto: 3–4 escenas, 6–15 s. Largo: `"duracion_objetivo": 45` y
+   6–10 escenas.
 2. **Vista rápida.** `python3 scripts/reel.py brief.json /tmp/prueba.mp4 --preview --life <ruta LiFE>`
    (mitad de tamaño, 15 fps, unos segundos). Mira la hoja
    `/tmp/prueba-cuadros.png`: un cuadro a media entrada y otro asentado por
    escena, con la zona segura de Reels marcada en rojo punteado.
 3. **Render final.** `python3 scripts/reel.py brief.json salida.mp4 --life <ruta LiFE>`
-   (1080x1920, 30 fps, H.264; ~1–3 min con 4 núcleos).
-4. **Revisión.** `python3 scripts/revisar_reel.py brief.json salida.mp4 --life <ruta LiFE>`.
+   (1080x1920, 30 fps, H.264; ~1–3 min con 4 núcleos un reel corto, ~3 min uno de 45 s).
+4. **Revisión.** `python3 scripts/revisar_reel.py brief.json salida.mp4 --life <ruta LiFE>`
+   (en reels de más de 20 s revisa también el ritmo: escenas, planos, variedad, gancho).
    Todo debe salir con ✓. Si algo sale ✗, corrige el brief (no el motor) y
    vuelve al paso 2. Un ⚠ avisa sin reprobar (por ejemplo, cierre sin LiFE).
 5. Mira la hoja de cuadros del render final antes de entregar: texto apretado,
@@ -60,6 +63,10 @@ No hace falta navegador.
 - `life`: ruta al bloque LiFE (versión `…_negro_flor-color.png`); también
   `--life` en la línea de comandos, que gana. Ver «Bloque LiFE».
 - `clawd` (en cualquier escena): ver «Clawd».
+- `duracion_objetivo` (opcional): la duración que se buscaba; la revisión
+  comprueba que el total quede cerca (±5 s en reels de 30 s o más).
+- `nieve` (en el brief o en una escena): copos de pixel art que caen despacio
+  detrás de todo (no en `foto`). Solo para piezas de temporada; ver «Temporada».
 
 ### Tipos de escena
 
@@ -71,15 +78,127 @@ No hace falta navegador.
 | `codigo` | `lineas` (hasta 5), `titulo`?, `estilo` (`terminal`/`plano`) | Texto mono que se escribe solo con cursor de bloque; lo que va antes de `: ` sale en gris, como clave. |
 | `trazo` | `titulo`, `subtitulo`?, `forma` (`lazo`/`circulo`) | Línea naranja a mano que se dibuja sola: un lazo que cruza el cuadro bajo la frase, o un círculo alrededor de la palabra en negrita. |
 | `cierre` | `frase`, `legal`? | Dos tiempos: frase serif (~2 s) y luego el logo de ClaudeTec con la línea legal. Funde a fondo en los últimos 0.5 s para que el bucle no corte. |
+| `pasos` | `titulo`? (etiqueta de la guía), `pasos`: 2–6 × {`titulo`, `texto`?}, `numeral`? | Un paso por pantalla. Ver «Listas numeradas». |
+| `carpetas` | `titulo`?, `carpetas`: 2–5 × {`pestana`, `titulo`, `texto`?, `nivel`? 0–4}, `etiqueta_nivel`? | Cada elemento es una carpeta con pestaña que pasa al frente. Ver «Listas numeradas». |
+| `camino` | `titulo`?, `modo` (`camino`/`lista`), `items`: hasta 6 × {`titulo`, `texto`?, `dato`?} | Línea de tiempo con estaciones, o lista que se va palomeando. Ver «Listas numeradas». |
+| `pila` | `titulo`?, `hojas`: hasta 7 × {`etiqueta`, `lineas`? 2–3}, `marco`?, `desborde`?, `capacidad`? | Hojas blancas que caen y se apilan dentro de un marco punteado con su etiqueta en mono. Con `desborde`, cuando ya no cabe una, la de abajo (la más vieja) sale por la izquierda y las demás bajan. Para explicar cosas que se acumulan (contexto, entregas, pendientes). |
+| `ventana` | `medio` (foto o clip), `titulo`?, `texto`?, `proporcion` (`4:5`, `1:1`, `3:4`, `3:2`, `16:9`), `foco_x`/`foco_y`, `inicio_video`? | La foto o el clip dentro de una tarjeta redondeada con sombra suave que sube y se asienta; adentro, zoom lento. Es la forma de meter clips horizontales sin estirarlos. |
 
 Las fotos se citan con ruta relativa a la raíz del repo y no se copian:
 `claudetec-posts/assets/fotos/libres/…` (créditos en `FUENTES.md` de esa carpeta).
 Las verticales (11 y 13) se ven mejor; las horizontales se recortan al centro
-(ajusta con `foco_x`).
+(ajusta con `foco_x`). Mira el recorte: una foto horizontal de una laptop puede
+quedar como una pantalla negra a sangre.
+
+**Video.** `foto` y `ventana` aceptan también clips (`.mp4`, `.mov`, `.webm`):
+el motor los decodifica una vez a 30 fps, los recorta igual que una foto y, si
+la escena dura más que el clip, se queda en su último cuadro con el zoom lento
+encima. `inicio_video` salta los primeros segundos. Los clips de prueba están en
+`claudetec-posts/assets/videos-prueba/` (no son material del grupo). Un clip
+horizontal a sangre en 9:16 se amplía casi 3 veces y se ve blando: ponlo en
+`ventana` con `proporcion` `3:2` o `4:5`.
 
 Duraciones por defecto: titular 3, foto 3, trazo 3, notificaciones 4, código 4,
-cierre 4.5 s. Si una escena lleva Clawd, dale 0.5–1 s más para que se vea
+cierre 4.5, camino 6.5, pila 6.5, ventana 4 s; pasos 3.6 s por paso y carpetas
+3.6 s por carpeta (más la entrada). Si una escena lleva Clawd, dale 0.5–1 s más para que se vea
 moverse (entra cuando el titular ya está).
+
+
+## Listas numeradas
+
+«1. 2. 3.» en tarjetas se ve genérico. Claude cuenta pasos con una idea por
+plano, con carpetas que funcionan como índice, con recorridos dibujados a mano
+y con casillas. Hay tres escenas para eso; las tres usan la misma curva, nada
+rebota y los títulos entran palabra por palabra.
+
+**`pasos`: un paso por pantalla.** Para guías de 3–5 pasos con orden.
+
+- Arriba, fijos: la etiqueta de la guía (sans 34) y «Paso 2 de 4» a la derecha;
+  debajo, un riel de segmentos finos que se llena (0.7 s) cada vez que empieza
+  un paso. El contador cambia con un fundido corto hacia arriba.
+- Al centro: el numeral en serif de 420 px en un tono claro del mismo fondo
+  (20 % de tinta), que sube 14 px despacio mientras dura el paso; debajo, el
+  título del paso en serif 100 (palabra por palabra) y una línea sans gris.
+- Entre pasos, empuje horizontal de 0.45 s con desenfoque de movimiento (solo el
+  contenido; el riel no se mueve). Cada paso dura `(duracion - 0.4) / pasos`;
+  manténlo entre 2.8 y 5 s (3.6–3.8 va bien).
+- `"numeral": false` quita el número grande (queda solo el riel).
+
+**`carpetas`: una carpeta por elemento.** Para hábitos, áreas, opciones: cosas
+paralelas que se comparan. Sale del carrusel «Elegir modelo» de Claude.
+
+- Carpetas con contorno de tinta, cada una de un pastel distinto (arcilla,
+  lavanda, salvia, azul, greige; nunca el del fondo, así que el fondo va crema
+  o marfil). Las de atrás suben 30 px por nivel y se ladean ±1–2°: sus pestañas
+  asoman y son el índice. Las pestañas se reparten sin encimarse y la etiqueta
+  se ajusta (de 30 a 22 px); usa una palabra (`"Explica"`, `"Diseño"`).
+- La de enfrente lleva el título serif 76, una línea sans, puntos de nivel
+  (`nivel` 0–4, rellenos = nivel, con `etiqueta_nivel` como «Esfuerzo») y, en la
+  esquina inferior derecha, su número en serif de 300 px en un tono apenas más
+  oscuro que la carpeta: sigue siendo una lista numerada, sin «1.».
+- Para pasar a la siguiente, la de enfrente sale a la derecha (0.5 s, se ladea
+  4°) y vuelve por detrás del montón (0.5 s) mientras las demás avanzan un
+  nivel. Cada carpeta dura `(duracion - entrada) / carpetas`, entre 2.8 y 5 s.
+- Si el texto no cabe en la carpeta, el motor se detiene y lo dice.
+
+**`camino`: línea de tiempo o lista que se palomea.**
+
+- `"modo": "camino"` (agenda, historia del año, etapas): estaciones circulares
+  en una columna a la izquierda; una línea naranja a mano (8 px, con un vaivén
+  leve) baja de una estación a la siguiente en 0.75 s; al llegar, la estación
+  se rellena de tinta, se dibuja su palomita y entra el elemento (`dato` en mono
+  arriba, título serif, línea sans). Lo anterior se atenúa al 45 % para que se
+  lea lo nuevo y, en el último segundo, todo vuelve a pleno como resumen. Las
+  estaciones que faltan se ven tenues desde el inicio: se sabe cuánto queda.
+- `"modo": "lista"` (requisitos, «antes de entregar», qué buscamos): todas las
+  casillas entran juntas (escalonadas 0.16 s); luego una palomita naranja se
+  dibuja en cada una, con calma, y lo ya marcado pasa a gris.
+- 3–5 elementos; el motor reparte el tiempo para que el último llegue ~1.5 s
+  antes del final de la escena.
+
+Qué usar: orden que importa → `pasos`; cosas paralelas → `carpetas`; fechas u
+horas → `camino`; requisitos o pendientes → `camino` en modo `lista`. Una sola
+escena de lista larga por reel (pasos o carpetas) y, si hace falta, una lista
+corta aparte.
+
+## Reels de 45 s
+
+Ritmo medido en los videos largos de Claude (planos de UI de 3–6 s, títulos de
+1.5–2.5 s, algo se mueve siempre) y aplicado a Instagram:
+
+- **Arco.** Gancho en los primeros 2 s (titular, trazo o foto con texto: a los
+  1.2 s ya debe haber texto), desarrollo (la lista, el ejemplo, la foto o el
+  clip) y cierre con llamado (`cierre`, 5–6 s).
+- **6–10 escenas**, cada una de 3–7 s. `pasos` y `carpetas` cuentan un plano
+  por elemento (2.8–5 s cada uno) y por eso pueden durar 13–20 s en total.
+- **Variedad:** al menos 4 tipos de escena y nunca 3 seguidas del mismo tipo.
+  Alterna texto puro con algo visual (foto, ventana, pila, código).
+- **Nada quieto más de 2.5 s** (salvo el cierre): en escenas de más de 5 s el
+  zoom lento sigue el mismo ritmo en vez de diluirse; las listas tienen eventos
+  cada 1–2 s; la nieve y Clawd también cuentan como movimiento.
+- Transiciones de 0.4 s (empuje por defecto; `fundido` para cambiar de tono).
+  Un cambio de fondo a mitad (azul → tinta, crema → tinta) marca capítulos.
+- **Peso:** con crf 22 un reel de 45 s queda en 2–6 MB; si pasa de 8 MB, sube
+  `--crf` a 24–26.
+
+Plantillas: `10`–`17` en `ejemplos/` (temporada, divulgación, guías y comunidad).
+
+## Temporada
+
+Del feed de Claude: en diciembre de 2025 puso a Clawd con gorro de Navidad en
+una tarjeta de terminal («santa-clawd»). Guiños chicos, el resto sobrio.
+
+- `"accesorio": "gorro"` en `clawd` pinta un gorro rojo con borde y pompón
+  blancos sobre la cabeza, en la misma retícula de pixel art (no toca a Clawd).
+  Va con `base`, `caminando` (el gorro sigue la cabeza al caminar) y `saltando`.
+  No sobre crema ni marfil (el borde blanco se pierde; la revisión lo marca).
+- `"nieve": true` en el brief: 16 copos de pixel art (cruces y puntos de 7 px),
+  blancos sobre fondos claros y crema sobre tinta, que caen a 34–60 px/s con un
+  vaivén leve. Van detrás del texto y no entran en las fotos.
+- Paleta: azul o arcilla con nieve y el cierre en tinta. Nada de rojo y verde
+  juntos, nada de clip art, y el naranja de marca sigue chico (trazo y logo).
+- Clawd en una pieza de temporada: uno o dos momentos, como siempre. En una
+  guía de temporada, solo en la apertura.
 
 ## Clawd
 
@@ -94,6 +213,7 @@ origen y reglas en su `LEEME.md`).
 | campo | valores |
 |---|---|
 | `pose` | `base`, `audifonos` (fijas); `bandera`, `caminando`, `saltando`, `confeti` (animadas, en bucle) |
+| `accesorio` | `gorro` (temporada; con `base`, `caminando` o `saltando`) |
 | `posicion` | `abajo-derecha`, `abajo-izquierda`, `arriba-derecha`, `arriba-izquierda`; `repisa` (parado en el canto de la primera tarjeta en `notificaciones`, o sobre el pie de una `foto`); `bajo-titulo` (centrado bajo el titular o la frase del cierre; el motor reserva su sitio); o `x`/`y` en px |
 | `ancho` | fracción del lienzo que mide **su cuerpo** (sin confeti ni bandera), 0.15–0.25; por defecto 0.2. Nunca menos de 170 px de alto |
 | `entra`, `sale` | segundos desde el inicio de la escena; casi nunca hace falta: el motor lo mete cuando el texto ya llegó y, en el cierre, lo saca antes del logo |
@@ -111,7 +231,8 @@ benchmarks, ni en carruseles de buenas prácticas. En ClaudeTec:
 - **Sí:** eventos, hackathons, convocatorias de comunidad, celebraciones y
   ganadores, bienvenidas, y el cierre de reels informales.
 - **No:** piezas de datos, comparativas, pasos de cómo hacer algo, tips
-  técnicos, escenas de `codigo` (la revisión lo marca).
+  técnicos, divulgación seria, y escenas de `codigo`, `pasos`, `carpetas` o
+  `pila` (la revisión lo marca).
 
 **Cómo va.**
 
@@ -196,13 +317,15 @@ Están en `scripts/reel.py`; el brief no las cambia.
 - `scripts/preparar_clawd.py`: arma `assets/clawd/` (y la copia de
   `claudetec-posts`) desde la skill `clawd-biblioteca`.
 - `assets/fonts/`, `assets/logos/`, `assets/clawd/`: copias de los de `claudetec-posts`.
-- `ejemplos/`: briefs de muestra; `pruebas/`: sus MP4 y hojas de cuadros.
+- `ejemplos/`: briefs de muestra (01–09 cortos, 10–17 de 45 s); `pruebas/`: sus
+  MP4 y hojas de cuadros (hasta 16 cuadros en los reels largos).
 
 ## Lo que no hace
 
 - Audio: el MP4 sale sin pista. La música se agrega en Instagram.
 - Clawd que cruza la pantalla, poses nuevas o disfraces: eso se dibuja con la
   skill `clawd-animaciones` y luego se agrega con `preparar_clawd.py`.
-- Partículas, 3D con profundidad o paneles que se expanden.
-- Video grabado: si hay tomas reales, se montan aparte y este motor hace solo
-  las tarjetas de título y de cierre.
+- Partículas (fuera de la nieve de pixel art), 3D con profundidad o paneles que
+  se expanden.
+- Montaje de video: mete clips dentro de `foto` o `ventana`, pero no corta,
+  no sincroniza con música ni mezcla audio.

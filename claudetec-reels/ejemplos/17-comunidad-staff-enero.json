@@ -1,0 +1,100 @@
+{
+  "nombre": "Convocatoria a staff de enero",
+  "duracion_objetivo": 45,
+  "notas": "Convocatoria inventada: las áreas, la fecha límite y la primera reunión son de ejemplo y el copy lo marca. Clawd caminando en dos momentos (bienvenida y cierre). Las áreas van en el modo «carpetas» sin Clawd. Los puntos de «Dedicación» son una estimación cualitativa, no horas reales. El clip del campus es de prueba.",
+  "fondo": "salvia",
+  "escenas": [
+    {
+      "tipo": "foto",
+      "duracion": 4.5,
+      "foto": "claudetec-posts/assets/fotos/libres/11-monterrey-avenida-torres-cerro-vertical.jpg",
+      "texto": "Buscamos **staff** para enero",
+      "pildora": "Cierra el 9 de enero (ejemplo)"
+    },
+    {
+      "tipo": "titular",
+      "duracion": 5.0,
+      "titulo": "No necesitas saber **programar**",
+      "subtitulo": "Buscamos gente que organice, diseñe y escriba.",
+      "clawd": {
+        "pose": "caminando",
+        "posicion": "bajo-titulo",
+        "ancho": 0.22
+      }
+    },
+    {
+      "tipo": "carpetas",
+      "duracion": 14.2,
+      "fondo": "crema",
+      "titulo": "Cuatro **áreas**",
+      "etiqueta_nivel": "Dedicación",
+      "carpetas": [
+        {
+          "pestana": "Eventos",
+          "titulo": "Organiza talleres y **hackathons**",
+          "texto": "Logística, horarios y gente.",
+          "nivel": 3
+        },
+        {
+          "pestana": "Diseño",
+          "titulo": "Haz las piezas del **grupo**",
+          "texto": "Láminas, reels y presentaciones.",
+          "nivel": 2
+        },
+        {
+          "pestana": "Contenido",
+          "titulo": "Escribe y graba **guías**",
+          "texto": "Tips cortos y explicaciones claras.",
+          "nivel": 2
+        },
+        {
+          "pestana": "Tecnología",
+          "titulo": "Construye herramientas **internas**",
+          "texto": "Bots, páginas y automatizaciones.",
+          "nivel": 3
+        }
+      ]
+    },
+    {
+      "tipo": "camino",
+      "modo": "lista",
+      "duracion": 6.0,
+      "titulo": "Qué **buscamos**",
+      "items": [
+        {
+          "titulo": "Tiempo cada semana, aunque sea poco"
+        },
+        {
+          "titulo": "Ganas de aprender con otros"
+        },
+        {
+          "titulo": "Compromiso hasta el fin del semestre"
+        }
+      ]
+    },
+    {
+      "tipo": "ventana",
+      "duracion": 5.0,
+      "titulo": "Conoce al equipo en la primera **reunión**",
+      "medio": "claudetec-posts/assets/videos-prueba/campus.mp4",
+      "proporcion": "3:2",
+      "texto": "Jueves 15 de enero, 18:00 (ejemplo)."
+    },
+    {
+      "tipo": "trazo",
+      "duracion": 4.5,
+      "forma": "lazo",
+      "titulo": "Aplica con un formulario **corto**",
+      "subtitulo": "Te contestamos antes de que empiecen las clases."
+    },
+    {
+      "tipo": "cierre",
+      "duracion": 5.5,
+      "frase": "El enlace está en la **bio**",
+      "clawd": {
+        "pose": "caminando",
+        "ancho": 0.22
+      }
+    }
+  ]
+}

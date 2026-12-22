@@ -1,0 +1,77 @@
+{
+  "nombre": "4 pasos para preparar tu proyecto final con Claude Code",
+  "duracion_objetivo": 45,
+  "notas": "Guía: sin Clawd. Usa el modo «pasos» (un paso por pantalla). La sesión de terminal y el clip son ilustrativos (clip de prueba de videos-prueba). «Cada jueves» es de ejemplo.",
+  "fondo": "lavanda",
+  "escenas": [
+    {
+      "tipo": "titular",
+      "duracion": 4.0,
+      "alineacion": "izquierda",
+      "titulo": "4 pasos para tu **proyecto final** con Claude Code",
+      "subtitulo": "Antes de que llegue la semana de entregas."
+    },
+    {
+      "tipo": "pasos",
+      "duracion": 15.6,
+      "titulo": "Proyecto final con Claude Code",
+      "pasos": [
+        {
+          "titulo": "Escribe qué debe **hacer** tu proyecto",
+          "texto": "Una página: objetivo, entradas y qué cuenta como terminado."
+        },
+        {
+          "titulo": "Pide un **plan** antes de editar",
+          "texto": "Revisa qué archivos va a tocar y en qué orden."
+        },
+        {
+          "titulo": "Avanza en cambios **chicos**",
+          "texto": "Prueba cada cambio antes de pedir el siguiente."
+        },
+        {
+          "titulo": "Guarda tu avance con **commits**",
+          "texto": "Si algo se rompe, vuelves a la última versión que servía."
+        }
+      ]
+    },
+    {
+      "tipo": "codigo",
+      "duracion": 6.0,
+      "estilo": "terminal",
+      "titulo": "El paso 2, en la **terminal**",
+      "lineas": [
+        "> lee el repo y explícamelo",
+        "> haz un plan, no edites aún",
+        "plan: 3 cambios en 2 archivos",
+        "> adelante con el primero"
+      ]
+    },
+    {
+      "tipo": "ventana",
+      "duracion": 5.0,
+      "titulo": "Revisa cada cambio **antes** de aceptarlo",
+      "medio": "claudetec-posts/assets/videos-prueba/terminal.mp4",
+      "proporcion": "3:2",
+      "texto": "Si no entiendes un cambio, pregunta por qué."
+    },
+    {
+      "tipo": "trazo",
+      "duracion": 4.5,
+      "forma": "lazo",
+      "titulo": "Tu proyecto, tus **decisiones**",
+      "subtitulo": "Tú entiendes y defiendes cada parte."
+    },
+    {
+      "tipo": "foto",
+      "duracion": 4.5,
+      "foto": "claudetec-posts/assets/fotos/libres/12-codigo-en-pantalla-primer-plano.jpg",
+      "foco_x": 0.45,
+      "texto": "Empieza hoy, no la noche **anterior**"
+    },
+    {
+      "tipo": "cierre",
+      "duracion": 5.0,
+      "frase": "Resolvemos dudas cada **jueves**"
+    }
+  ]
+}

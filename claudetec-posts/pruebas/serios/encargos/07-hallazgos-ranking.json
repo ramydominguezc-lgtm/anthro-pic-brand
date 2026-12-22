@@ -1,0 +1,30 @@
+{
+ "tipo": "hallazgos",
+ "fondo": "marfil",
+ "titulo": "Dónde se nos va el **tiempo** al estudiar",
+ "estilo": "ranking",
+ "unidad": "%",
+ "items": [
+  {
+   "titulo": "Buscar el material",
+   "valor": 34
+  },
+  {
+   "titulo": "Releer apuntes",
+   "valor": 27
+  },
+  {
+   "titulo": "Hacer ejercicios",
+   "valor": 21
+  },
+  {
+   "titulo": "Repasar errores",
+   "valor": 11
+  },
+  {
+   "titulo": "Planear la semana",
+   "valor": 7
+  }
+ ],
+ "fuente": "Datos de ejemplo · bitácoras de 60 miembros, 2 semanas"
+}

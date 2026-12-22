@@ -9,9 +9,13 @@ Cada cuadro se arma como SVG en Python y se rasteriza con resvg (resvg-py); los
 cuadros se juntan con ffmpeg (H.264, yuv420p). Junto al MP4 se guarda una hoja
 de cuadros (<salida>-cuadros.png) para revisar el reel de un vistazo.
 
-Tipos de escena: titular, foto, notificaciones, codigo, trazo, cierre.
+Tipos de escena: titular, foto, notificaciones, codigo, trazo, cierre, y las listas
+y recursos de los reels largos: pasos (un paso por pantalla), carpetas (una carpeta
+con pestaña por elemento), camino (línea de tiempo o lista que se palomea), pila
+(hojas que se apilan en un marco) y ventana (foto o clip en una tarjeta).
 Cualquier escena acepta "clawd" (la mascota en pixel art, con su animación por
-cuadros) y el brief acepta "life" (el bloque LiFE, fijo en el cierre).
+cuadros y, en temporada, "accesorio": "gorro") y "nieve"; el brief acepta "life"
+(el bloque LiFE, fijo en el cierre). foto y ventana aceptan clips de video.
 Las reglas de movimiento (palabra por palabra, curva sin rebote, trazo que se
 dibuja, zoom lento, empuje de 0.4 s, cierre en dos tiempos) viven aquí y no se
 cambian desde el brief: el brief solo trae texto, fondo, fotos y duraciones.
@@ -54,7 +58,9 @@ ARCHIVO = {
     ("mono", 400): "dm-mono-latin-400-normal.ttf", ("mono", 500): "dm-mono-latin-500-normal.ttf",
 }
 
-DURACION_DEF = {"titular": 3.0, "foto": 3.0, "notificaciones": 4.0, "codigo": 4.0, "trazo": 3.0, "cierre": 4.5}
+DURACION_DEF = {"titular": 3.0, "foto": 3.0, "notificaciones": 4.0, "codigo": 4.0, "trazo": 3.0, "cierre": 4.5,
+                "camino": 6.5, "pila": 6.5, "ventana": 4.0}
+VIDEO_EXT = (".mp4", ".mov", ".webm", ".m4v")
 
 
 # ---------------------------------------------------------------- curva
@@ -119,7 +125,12 @@ def rico(texto):
             # una marca corta en negrita («Claude Code») no se parte entre líneas
             out.append((" ".join(palabras), True))
         else:
-            out.extend((p, neg) for p in palabras)
+            for p in palabras:
+                if out and p[0] in ",.;:!?)»" and not neg:
+                    # la puntuación que sigue a una palabra en negrita («**pregunte**, no») no queda suelta
+                    out[-1] = (out[-1][0] + p, out[-1][1])
+                else:
+                    out.append((p, neg))
     return out
 
 
@@ -298,34 +309,148 @@ def ruta_foto(r):
     raise SystemExit(f"No encuentro la foto «{r}». Las rutas son relativas a la raíz del repo.")
 
 
-@lru_cache(maxsize=None)
-def foto_b64(ruta, foco_x=0.5, foco_y=0.5):
-    """Recorta la foto a 9:16 (cubrir) y la deja en 1080x1920 como JPEG."""
-    from PIL import Image
-    im = Image.open(ruta_foto(ruta)).convert("RGB")
-    w, h = im.size
-    obj = W / H
+def recorte(w, h, ow, oh, foco_x, foco_y):
+    """Caja (x0, y0, x1, y1) que recorta una imagen w x h a la proporción ow:oh (cubrir), centrada en el foco."""
+    obj = ow / oh
     if w / h > obj:
         nw = h * obj
         x = clamp(foco_x * w - nw / 2, 0, w - nw)
-        im = im.crop((int(x), 0, int(x + nw), h))
-    else:
-        nh = w / obj
-        y = clamp(foco_y * h - nh / 2, 0, h - nh)
-        im = im.crop((0, int(y), w, int(y + nh)))
-    im = im.resize((W, H), Image.LANCZOS)
+        return int(x), 0, int(x + nw), h
+    nh = w / obj
+    y = clamp(foco_y * h - nh / 2, 0, h - nh)
+    return 0, int(y), w, int(y + nh)
+
+
+def es_video(r):
+    return str(r).lower().endswith(VIDEO_EXT)
+
+
+@lru_cache(maxsize=None)
+def foto_b64(ruta, foco_x=0.5, foco_y=0.5, ow=W, oh=H):
+    """Recorta la foto a ow:oh (cubrir) y la deja en ow x oh como JPEG."""
+    from PIL import Image
+    im = Image.open(ruta_foto(ruta)).convert("RGB")
+    im = im.crop(recorte(*im.size, ow, oh, foco_x, foco_y)).resize((ow, oh), Image.LANCZOS)
     buf = io.BytesIO()
     im.save(buf, "JPEG", quality=88)
     return base64.b64encode(buf.getvalue()).decode()
+
+
+@lru_cache(maxsize=None)
+def video_b64(ruta, foco_x=0.5, foco_y=0.5, ow=W, oh=H):
+    """Cuadros de un clip (a 30 fps) recortados a ow:oh, como JPEG en base64. Se decodifica una vez, antes del render."""
+    import numpy as np
+    from PIL import Image
+    r = subprocess.run([ffmpeg_bin(), "-hide_banner", "-i", ruta_foto(ruta)], capture_output=True, text=True)
+    import re as _re
+    m = _re.search(r"Video: .*?, (\d{2,5})x(\d{2,5})", r.stderr)
+    if not m:
+        raise SystemExit(f"No puedo leer el video «{ruta}».")
+    vw, vh = int(m.group(1)), int(m.group(2))
+    x0, y0, x1, y1 = recorte(vw, vh, ow, oh, foco_x, foco_y)
+    cmd = [ffmpeg_bin(), "-v", "error", "-i", ruta_foto(ruta), "-vf",
+           f"fps={FPS},crop={x1 - x0}:{y1 - y0}:{x0}:{y0},scale={ow}:{oh}:flags=lanczos",
+           "-f", "rawvideo", "-pix_fmt", "rgb24", "-"]
+    datos = subprocess.run(cmd, capture_output=True).stdout
+    n = ow * oh * 3
+    out = []
+    for k in range(len(datos) // n):
+        im = Image.fromarray(np.frombuffer(datos[k * n:(k + 1) * n], dtype=np.uint8).reshape(oh, ow, 3))
+        buf = io.BytesIO()
+        im.save(buf, "JPEG", quality=84)
+        out.append(base64.b64encode(buf.getvalue()).decode())
+    if not out:
+        raise SystemExit(f"El video «{ruta}» no trae cuadros.")
+    return tuple(out)
+
+
+class Medio:
+    """Foto o clip de video recortado a un tamaño; cuadro(t) da el JPEG en base64 de ese momento (el clip no se repite: al acabarse se queda en su último cuadro y el zoom lento sigue)."""
+
+    def __init__(self, ruta, foco_x=0.5, foco_y=0.5, ow=W, oh=H, inicio=0.0):
+        self.video = es_video(ruta)
+        self.ow, self.oh, self.inicio = ow, oh, float(inicio)
+        if self.video:
+            self.cuadros = video_b64(ruta, foco_x, foco_y, ow, oh)
+        else:
+            self.cuadros = (foto_b64(ruta, foco_x, foco_y, ow, oh),)
+
+    def cuadro(self, t):
+        if len(self.cuadros) == 1:
+            return self.cuadros[0]
+        k = int(max(0.0, t + self.inicio) * FPS)
+        return self.cuadros[min(k, len(self.cuadros) - 1)]
+
+
+# ---------------------------------------------------------------- nieve
+def nieve_svg(t, oscuro, n=16, celda=7):
+    """Copos de pixel art (cruz de 5 celdas o un punto de 2x2) que caen despacio, con un vaivén leve. Deterministas."""
+    color = CREMA if oscuro else BLANCO
+    partes = []
+    for k in range(n):
+        h1 = (k * 7919 + 104729) % 1000 / 1000
+        h2 = (k * 3571 + 7907) % 1000 / 1000
+        h3 = (k * 2711 + 6151) % 1000 / 1000
+        vel = 34 + 26 * h3
+        x = 40 + h1 * (W - 80) + 14 * math.sin(t * 1.4 + k)
+        y = (h2 * (H + 120) + vel * t) % (H + 120) - 60
+        x, y = round(x / celda) * celda, round(y / celda) * celda
+        op = 0.55 + 0.35 * h3
+        if k % 3 == 0:              # cruz
+            c = celda
+            partes.append(f'<path d="M{x} {y - c}h{c}v{c}h{c}v{c}h{-c}v{c}h{-c}v{-c}h{-c}v{-c}h{c}z" fill="{color}" opacity="{op:.2f}"/>')
+        else:                       # punto
+            partes.append(f'<rect x="{x}" y="{y}" width="{celda}" height="{celda}" fill="{color}" opacity="{op:.2f}"/>')
+    return "".join(partes)
 
 
 # ---------------------------------------------------------------- Clawd
 POSES_FONDO_CLARO = {"bandera"}     # asta y damero negros: se pierden sobre tinta
 
 
+GORRO = [                   # gorro de temporada (como el «santa-clawd» de Claude, dic 2025), en unidades del dibujo
+    "W.........",
+    ".RRR......",
+    ".RRRRRR...",
+    ".RRRRRRRR.",
+    "WWWWWWWWWW",
+]
+GORRO_COLOR = {"R": (200, 55, 45, 255), "W": (251, 250, 247, 255)}
+POSES_CON_GORRO = {"base", "caminando", "saltando"}
+
+
+def poner_gorro(cuadros):
+    """Pinta el gorro sobre la cabeza de cada cuadro (sin tocar a Clawd) y agrega arriba el margen que haga falta."""
+    import numpy as np
+    def cabeza(a):
+        coral = (a[..., 3] > 128) & (a[..., 0] > 150) & (a[..., 1] < 150)
+        filas = np.nonzero(coral.any(axis=1))[0]
+        y = filas.min()
+        cols = np.nonzero(coral[y])[0]
+        return y, cols.min(), cols.max() + 1
+    datos = [cabeza(a) for a in cuadros]
+    u = max(1, round((datos[0][2] - datos[0][1]) / 8))     # una unidad del dibujo, en celdas
+    alto = len(GORRO) * u
+    pad = max(0, max(alto - y for y, _, _ in datos))
+    out = []
+    for a, (y, x1, x2) in zip(cuadros, datos):
+        b = np.zeros((a.shape[0] + pad, a.shape[1], 4), dtype=np.uint8)
+        b[pad:] = a
+        y0, x0 = y + pad - alto, x1 - u
+        for fi, fila in enumerate(GORRO):
+            for ci, ch in enumerate(fila):
+                if ch in GORRO_COLOR:
+                    yy, xx = y0 + fi * u, x0 + ci * u
+                    b[max(0, yy):yy + u, max(0, xx):min(b.shape[1], xx + u)] = GORRO_COLOR[ch]
+        out.append(b)
+    return out, pad
+
+
 @lru_cache(maxsize=None)
-def pose_clawd(pose):
-    """Carga una pose de assets/clawd/: pose.json y sus cuadros a 1 px por celda (arreglos RGBA)."""
+def pose_clawd(pose, accesorio=None):
+    """Carga una pose de assets/clawd/: pose.json y sus cuadros a 1 px por celda (arreglos RGBA).
+
+    accesorio «gorro»: el gorro de temporada pintado sobre la cabeza (solo base, caminando y saltando)."""
     import numpy as np
     from PIL import Image
     carpeta = os.path.join(CLAWD, pose)
@@ -339,15 +464,24 @@ def pose_clawd(pose):
     else:
         archivos = [os.path.join(carpeta, "estatico.png")]
     cuadros = [np.array(Image.open(a).convert("RGBA"))[k // 2::k, k // 2::k] for a in archivos]
+    if accesorio:
+        if accesorio != "gorro":
+            raise SystemExit(f"Accesorio de Clawd «{accesorio}» desconocido. Hay: gorro.")
+        if pose not in POSES_CON_GORRO:
+            raise SystemExit(f"El gorro va con {', '.join(sorted(POSES_CON_GORRO))}; «{pose}» trae otra cosa en la cabeza.")
+        cuadros, pad = poner_gorro(cuadros)
+        info = dict(info)
+        x, y, cw, ch = info["cuerpo"]
+        info["cuerpo"] = [x, y + pad, cw, ch]
     return info, cuadros
 
 
 @lru_cache(maxsize=None)
-def cuadro_clawd_b64(pose, i, factor):
+def cuadro_clawd_b64(pose, i, factor, accesorio=None):
     """Cuadro i de la pose subido a `factor` px por celda con vecino más cercano, como PNG en base64."""
     import numpy as np
     from PIL import Image
-    c = pose_clawd(pose)[1][i]
+    c = pose_clawd(pose, accesorio)[1][i]
     im = Image.fromarray(np.repeat(np.repeat(c, factor, 0), factor, 1), "RGBA")
     buf = io.BytesIO()
     im.save(buf, "PNG")
@@ -360,7 +494,7 @@ def alto_clawd(d):
         return 0
     if isinstance(d, str):
         d = {"pose": d}
-    info, cuadros = pose_clawd(d.get("pose", "base"))
+    info, cuadros = pose_clawd(d.get("pose", "base"), d.get("accesorio"))
     return cuadros[0].shape[0] * factor_clawd(info, float(d.get("ancho", 0.2)))
 
 
@@ -387,7 +521,8 @@ class Clawd:
             d = {"pose": d}
         self.d, self.e = d, escena
         self.pose = d.get("pose", "base")
-        self.info, cuadros = pose_clawd(self.pose)
+        self.accesorio = d.get("accesorio")
+        self.info, cuadros = pose_clawd(self.pose, self.accesorio)
         self.n = len(cuadros)
         hc, wc = cuadros[0].shape[:2]
         self.frac = float(d.get("ancho", 0.2))
@@ -457,7 +592,7 @@ class Clawd:
             k = int(max(0.0, t - self.entra) * fps)
             i = k % self.n if self.info.get("bucle", True) else min(k, self.n - 1)
         return (f'<image x="{round(x)}" y="{round(y + dy)}" width="{self.w}" height="{self.h}" opacity="{op:.3f}" '
-                f'image-rendering="optimizeSpeed" href="data:image/png;base64,{cuadro_clawd_b64(self.pose, i, self.factor)}"/>')
+                f'image-rendering="optimizeSpeed" href="data:image/png;base64,{cuadro_clawd_b64(self.pose, i, self.factor, self.accesorio)}"/>')
 
 
 # ---------------------------------------------------------------- LiFE
@@ -490,7 +625,8 @@ class Escena:
     def __init__(self, d, fondo, t0):
         self.d = d
         self.tipo = d["tipo"]
-        self.dur = float(d.get("duracion", DURACION_DEF[self.tipo]))
+        self.dur = float(d.get("duracion") or self.duracion_def(d))
+        self.nieve = bool(d.get("nieve"))
         self.fondo = FONDOS.get(d.get("fondo", fondo), FONDOS["greige"])
         self.oscuro = self.fondo == TINTA
         self.tinta = CREMA if self.oscuro else TINTA
@@ -502,6 +638,19 @@ class Escena:
         self.clawd = Clawd(d["clawd"], self) if d.get("clawd") else None
         if self.clawd:
             self.otros.append(("clawd", *self.clawd.caja(), f"Clawd {self.clawd.pose}", False))
+
+    def duracion_def(self, d):
+        return DURACION_DEF[d["tipo"]]
+
+    def momentos(self):
+        """Momentos (locales) para la hoja de cuadros: (segundo, prioridad); 0 = asentado, 1 = a media entrada."""
+        return [(min(0.9, self.dur * 0.3), 1), (self.dur * 0.82, 0)]
+
+    def fondo_svg(self, t):
+        """Fondo plano; con «nieve», unos copos de pixel art que caen despacio (detrás de todo)."""
+        if MASCARA:
+            return ""
+        return f'<rect width="{W}" height="{H}" fill="{self.fondo}"/>' + (nieve_svg(t, self.oscuro) if self.nieve else "")
 
     # dónde va Clawd si el brief no lo dice
     def posicion_clawd(self):
@@ -531,7 +680,9 @@ class Escena:
         pass
 
     def zoom(self, t):
-        return 1 + self.zoom_total * max(t, 0) / self.dur
+        # en escenas de más de 5 s el zoom lento sigue el mismo ritmo en vez de diluirse (nada se queda quieto)
+        total = self.zoom_total * max(1.0, self.dur / 5.0)
+        return 1 + total * max(t, 0) / self.dur
 
     def contenido(self, t, ctx):
         return ""
@@ -543,8 +694,7 @@ class Escena:
     def dibujar(self, t, ctx):
         z = self.zoom(t)
         tr = f"translate({W / 2:.1f} {CENTRO_Y:.1f}) scale({z:.5f}) translate({-W / 2:.1f} {-CENTRO_Y:.1f})"
-        fondo = "" if MASCARA else f'<rect width="{W}" height="{H}" fill="{self.fondo}"/>'
-        return fondo + f'<g transform="{tr}">{self.contenido(t, ctx)}</g>{self.fijo(t, ctx)}'
+        return self.fondo_svg(t) + f'<g transform="{tr}">{self.contenido(t, ctx)}</g>{self.fijo(t, ctx)}'
 
     def caja(self, x, y, w, h, texto, con_zoom=True):
         self.cajas.append((x, y, w, h, texto, con_zoom))
@@ -689,7 +839,8 @@ class Foto(Escena):
 
     def armar(self):
         d = self.d
-        self.b64 = foto_b64(d["foto"], float(d.get("foco_x", 0.5)), float(d.get("foco_y", 0.5)))
+        self.medio = Medio(d.get("foto") or d["video"], float(d.get("foco_x", 0.5)), float(d.get("foco_y", 0.5)),
+                           inicio=float(d.get("inicio_video", 0)))
         self.pie = None
         if d.get("texto"):
             self.pie = Bloque(d["texto"], "serif", int(d.get("tamano", 80)), 880, max_lineas=3)
@@ -723,7 +874,7 @@ class Foto(Escena):
                           f'<stop offset="1" stop-color="{TINTA}" stop-opacity="0.7"/></linearGradient>')
         s = "" if MASCARA else (f'<rect width="{W}" height="{H}" fill="{TINTA}"/>'
                                 f'<g transform="{tr}"><image width="{W}" height="{H}" preserveAspectRatio="xMidYMid slice" '
-                                f'href="data:image/jpeg;base64,{self.b64}"/></g>')
+                                f'href="data:image/jpeg;base64,{self.medio.cuadro(t)}"/></g>')
         if self.pie and not MASCARA:
             s += f'<rect y="{self.pie.top - 320:.0f}" width="{W}" height="{H - self.pie.top + 320:.0f}" fill="url(#velo)"/>'
             s += self.pie.svg(t, self.t0, 0.14, CREMA, ctx)
@@ -994,8 +1145,604 @@ class Cierre(Escena):
         return f'<g opacity="{fade_final:.3f}">{s}</g>'
 
 
+# ---------------------------------------------------------------- listas y recursos nuevos
+PASTELES = ["#ebc9b9", "#cdcada", "#bcd3cb", "#c5d3de", "#e3dad0"]     # arcilla, lavanda, salvia, azul, greige
+
+
+def mezcla(c1, c2, a):
+    """Color c1 al `a` sobre c2 (para tonos claros del mismo fondo)."""
+    x = [int(c1[i:i + 2], 16) for i in (1, 3, 5)]
+    y = [int(c2[i:i + 2], 16) for i in (1, 3, 5)]
+    return "#" + "".join(f"{round(x[k] * a + y[k] * (1 - a)):02x}" for k in range(3))
+
+
+def texto_svg(x, y, txt, fam, peso, px, color, opacidad=1.0, ancla="start", extra=""):
+    return (f'<text x="{x:.1f}" y="{y:.1f}" font-family="{FAMILIA[fam]}" font-weight="{peso}" font-size="{px}" '
+            f'fill="{color}" opacity="{opacidad:.3f}" text-anchor="{ancla}"{extra}>{escape(txt)}</text>')
+
+
+def trazo_parcial(d_path, largo, p, color, grosor, curva_extra=""):
+    """Path que se dibuja solo (stroke-dashoffset), p de 0 a 1."""
+    if p <= 0:
+        return ""
+    off = largo * (1 - p)
+    return (f'<path d="{d_path}" fill="none" stroke="{color}" stroke-width="{grosor}" stroke-linecap="round" '
+            f'stroke-linejoin="round" stroke-dasharray="{largo:.1f} {largo + 10:.1f}" stroke-dashoffset="{off:.1f}"{curva_extra}/>')
+
+
+def palomita(cx, cy, r, p, color, grosor):
+    """Palomita a mano dentro de un círculo o cuadro de radio r, que se dibuja sola (p de 0 a 1)."""
+    pts = [(cx - 0.45 * r, cy + 0.02 * r), (cx - 0.12 * r, cy + 0.36 * r), (cx + 0.5 * r, cy - 0.38 * r)]
+    d = f"M{pts[0][0]:.1f} {pts[0][1]:.1f} L{pts[1][0]:.1f} {pts[1][1]:.1f} L{pts[2][0]:.1f} {pts[2][1]:.1f}"
+    largo = math.dist(pts[0], pts[1]) + math.dist(pts[1], pts[2])
+    return trazo_parcial(d, largo, p, color, grosor)
+
+
+class Pasos(Escena):
+    """Un paso por pantalla. Arriba, la etiqueta de la guía y «Paso 2 de 4» con un riel de segmentos que se llena;
+    al centro, un numeral serif enorme en un tono claro del fondo, el título del paso en serif (palabra por palabra)
+    y una línea sans. Los pasos se reemplazan con un empuje de 0.45 s; el riel y la etiqueta no se mueven."""
+    zoom_total = 0.0
+    EMPUJE = 0.45
+    NUM_PX = 420
+
+    def duracion_def(self, d):
+        return 0.4 + 3.6 * len(d["pasos"][:6])
+
+    def armar(self):
+        d = self.d
+        self.items = d["pasos"][:6]
+        n = self.n = len(self.items)
+        if n < 2:
+            raise SystemExit("Escena pasos: hacen falta al menos 2 pasos.")
+        self.S = (self.dur - self.t0) / n
+        self.ts = [self.t0 + i * self.S for i in range(n)]
+        self.numeral = d.get("numeral", True)
+        self.etq = d.get("titulo", "")
+        self.y_etq = ZONA_SUP + 84
+        self.y_riel = ZONA_SUP + 116
+        self.caja(MARGEN, ZONA_SUP + 50, W - 2 * MARGEN, 76, self.etq or "riel de pasos")
+        self.bloques = []
+        for it in self.items:
+            tit = Bloque(it["titulo"], "serif", int(d.get("tamano", 100)), 880, alinear="izquierda", x0=MARGEN,
+                         max_lineas=3, px_min=64)
+            txt = (Bloque(it["texto"], "sans", 42, 860, interlinea=1.35, alinear="izquierda", x0=MARGEN + 2,
+                          max_lineas=3, px_min=32) if it.get("texto") else None)
+            self.bloques.append((tit, txt))
+        num_h = -fuente_pil("serif", 400, self.NUM_PX).getbbox("0123456789", anchor="ls")[1] if self.numeral else 0
+        sep = 70 if self.numeral else 0
+        alto = max(num_h + sep + tit.alto + ((34 + txt.alto) if txt else 0) for tit, txt in self.bloques)
+        arriba, abajo = self.y_riel + 50, ZONA_INF - 30
+        top = max(arriba, (arriba + abajo) / 2 - alto / 2 - 10)
+        self.num_base = top + num_h
+        if self.numeral:
+            self.caja(MARGEN - 6, top, 320, num_h + 12, "numeral")
+        for tit, txt in self.bloques:
+            tit.colocar_arriba(top + num_h + sep)
+            self.caja(*tit.caja(), " ".join(p[0] for p in tit.palabras))
+            if txt:
+                txt.colocar_arriba(tit.bottom + 34)
+                self.caja(*txt.caja(), " ".join(p[0] for p in txt.palabras))
+        self.c_num = mezcla(self.tinta, self.fondo, 0.2)
+        self.c_riel = mezcla(self.tinta, self.fondo, 0.16)
+
+    def momentos(self):
+        return [(self.ts[0] + 0.6, 1)] + [(ti + self.S * 0.78, 0) for ti in self.ts]
+
+    def paso(self, i, t, ctx):
+        tit, txt = self.bloques[i]
+        ti = self.ts[i]
+        s = ""
+        if self.numeral:
+            op, dy = 1.0, 0.0
+            if i == 0:
+                op = prog(t, ti, 0.6)
+                dy = 24 * (1 - op)
+            dy -= 14 * clamp((t - ti) / self.S)               # deriva lenta mientras dura el paso
+            if op > 0.001:
+                s += texto_svg(MARGEN - 8, self.num_base + dy, str(i + 1), "serif", 400, self.NUM_PX, self.c_num, op)
+        ini = ti + (0.2 if i == 0 else 0.3)
+        s += tit.svg(t, ini, 0.1, self.tinta, ctx)
+        if txt:
+            s += txt.svg(t, tit.fin(ini, 0.1) + 0.05, 0.04, self.muted, ctx, dur=0.4, desenfoque=4, subir=8)
+        return s
+
+    def contenido(self, t, ctx):
+        k = max(i for i in range(self.n) if t >= self.ts[i]) if t >= self.ts[0] else 0
+        # cabecera: etiqueta, contador y riel
+        op = prog(t, self.t0, 0.5)
+        s = f'<g opacity="{op:.3f}">'
+        if self.etq:
+            s += texto_svg(MARGEN, self.y_etq, self.etq, "sans", 500, 34, self.tinta)
+        cont_x, ancla = (W - MARGEN, "end") if self.etq else (MARGEN, "start")
+        for j in range(self.n):
+            a = prog(t, self.ts[j] - 0.05, 0.35) if j > 0 else 1.0
+            b = prog(t, self.ts[j + 1] - 0.05, 0.35) if j + 1 < self.n else 0.0
+            vis = a * (1 - b)
+            if vis > 0.001:
+                dy = 12 * (1 - a) - 12 * b
+                s += texto_svg(cont_x, self.y_etq + dy, f"Paso {j + 1} de {self.n}", "sans", 400, 34, self.muted, vis,
+                               ancla)
+        gap = 14
+        sw = (W - 2 * MARGEN - gap * (self.n - 1)) / self.n
+        for j in range(self.n):
+            x = MARGEN + j * (sw + gap)
+            s += f'<rect x="{x:.1f}" y="{self.y_riel}" width="{sw:.1f}" height="6" rx="3" fill="{self.c_riel}"/>'
+            f = prog(t, self.ts[j] + (0.1 if j else 0.3), 0.7)
+            if f > 0.001:
+                s += f'<rect x="{x:.1f}" y="{self.y_riel}" width="{sw * f:.1f}" height="6" rx="3" fill="{self.tinta}"/>'
+        s += "</g>"
+        # pasos con empuje
+        if k > 0 and t < self.ts[k] + self.EMPUJE:
+            p = EASE((t - self.ts[k]) / self.EMPUJE)
+            mb = 12 * math.sin(math.pi * p)
+            f = f' filter="url(#{ctx.blur(mb, True)})"' if mb >= 0.5 else ""
+            s += f'<g transform="translate({-p * W:.1f} 0)"{f}>{self.paso(k - 1, t, ctx)}</g>'
+            s += f'<g transform="translate({(1 - p) * W:.1f} 0)"{f}>{self.paso(k, t, ctx)}</g>'
+        else:
+            s += self.paso(k, t, ctx)
+        return s
+
+
+class Carpetas(Escena):
+    """Cada elemento es una carpeta con pestaña (como el carrusel «Elegir modelo» de Claude): las pestañas de las de
+    atrás asoman y sirven de índice; la de enfrente sale a la derecha y se mete detrás del montón, y la siguiente
+    queda al frente con su título serif, una línea sans y, si se pide, puntos de nivel (rellenos = nivel)."""
+    zoom_total = 0.0
+    TW, TH, DY = 250, 74, 30
+    ROT = [0.0, -1.8, 1.4, -1.0, 1.2, -0.7]
+    BARAJA = 1.0
+
+    def duracion_def(self, d):
+        return 1.2 + 3.6 * len(d["carpetas"][:5])
+
+    def armar(self):
+        d = self.d
+        self.items = d["carpetas"][:5]
+        n = self.n = len(self.items)
+        if n < 2:
+            raise SystemExit("Escena carpetas: hacen falta al menos 2 carpetas.")
+        colores = [c for c in PASTELES if c != self.fondo]
+        self.colores = [colores[i % len(colores)] for i in range(n)]
+        self.tit = None
+        arriba, abajo = ZONA_SUP + 40, ZONA_INF - 40
+        alto_tit = 0
+        if d.get("titulo"):
+            self.tit = Bloque(d["titulo"], "serif", int(d.get("tamano", 84)), 880, max_lineas=2)
+            alto_tit = self.tit.alto + 60
+        self.BX, self.BW = MARGEN, W - 2 * MARGEN
+        pila = self.TH + (n - 1) * self.DY
+        self.BH = min(760, abajo - arriba - alto_tit - pila)
+        top = arriba + (abajo - arriba - alto_tit - pila - self.BH) / 2
+        if self.tit:
+            self.tit.colocar_arriba(top)
+            self.caja(*self.tit.caja(), d["titulo"])
+            top = self.tit.bottom + 60
+        self.BT = top + pila
+        # pestañas sin encimarse: el ancho se reparte y la etiqueta se ajusta a su pestaña
+        self.TW = min(260, (self.BW - 48 - 12 * (n - 1)) / n)
+        paso_tab = (self.BW - 48 - self.TW) / (n - 1)
+        self.tabs = [self.BX + 24 + i * paso_tab for i in range(n)]
+        self.caja(self.BX, top, self.BW, self.BT + self.BH - top, "montón de carpetas")
+        self.cont = []
+        etq_nivel = d.get("etiqueta_nivel", "")
+        for i, it in enumerate(self.items):
+            tit = Bloque(it["titulo"], "serif", int(d.get("tamano_carpeta", 76)), self.BW - 130, alinear="izquierda",
+                         x0=self.BX + 60, max_lineas=3, px_min=56).colocar_arriba(self.BT + 64)
+            txt = None
+            if it.get("texto"):
+                txt = Bloque(it["texto"], "sans", 38, self.BW - 130, interlinea=1.35, alinear="izquierda",
+                             x0=self.BX + 62, max_lineas=3, px_min=30).colocar_arriba(tit.bottom + 30)
+            nivel = it.get("nivel")
+            etq = it.get("pestana") or f"{i + 1:02d}"
+            px_tab = 30
+            while medir(etq, "sans", 500, px_tab) > self.TW - 44 and px_tab > 22:
+                px_tab -= 1
+            if medir(etq, "sans", 500, px_tab) > self.TW - 44:
+                raise SystemExit(f"Escena carpetas: la pestaña «{etq}» no cabe; usa una palabra más corta.")
+            self.cont.append({"tit": tit, "txt": txt, "pestana": etq, "px_tab": px_tab,
+                              "nivel": None if nivel is None else int(clamp(nivel, 0, 4)),
+                              "etq_nivel": it.get("etiqueta_nivel", etq_nivel)})
+            fondo_txt = (txt or tit).bottom
+            if fondo_txt > self.BT + self.BH - (110 if nivel is not None else 40):
+                raise SystemExit(f"Escena carpetas: el texto de «{it['titulo']}» no cabe en la carpeta; acórtalo.")
+        self.t1 = (self.tit.fin(self.t0, 0.12) - 0.25) if self.tit else self.t0
+        self.S = (self.dur - self.t1 - 0.2) / n
+        self.tc = [self.t1 + i * self.S for i in range(n)]
+        self.c_txt = "#4a4842"
+
+    def momentos(self):
+        return [(self.t1 + 0.5, 1)] + [(tc + self.S * 0.8, 0) for tc in self.tc]
+
+    def estado(self, j, t):
+        """(profundidad, x extra, z) de la carpeta j en el momento t."""
+        n = self.n
+        k = 0
+        for i in range(1, n):
+            if t >= self.tc[i]:
+                k = i
+        if k == 0 or t >= self.tc[k] + self.BARAJA:
+            return float((j - k) % n), 0.0, float((j - k) % n)
+        p = (t - self.tc[k]) / self.BARAJA
+        if j == k - 1:                                           # la que se va
+            if p < 0.5:
+                return 0.0, 780 * SUAVE(p / 0.5), -1.0
+            return float(n - 1), 780 * (1 - SUAVE((p - 0.5) / 0.5)), float(n)
+        q = SUAVE(clamp((p - 0.1) / 0.55))
+        d0, d1 = (j - k + 1) % n, (j - k) % n
+        dd = d0 + (d1 - d0) * q
+        return dd, 0.0, dd
+
+    def carpeta(self, j, prof, dx, t, ctx, con_contenido):
+        c = self.cont[j]
+        col = self.colores[j]
+        lo = int(prof)
+        fr = prof - lo
+        rot = self.ROT[min(lo, 5)] * (1 - fr) + self.ROT[min(lo + 1, 5)] * fr
+        dy = -prof * self.DY
+        cx, cy = self.BX + self.BW / 2, self.BT + self.BH / 2
+        rot += 4 * clamp(dx / 780)                               # se ladea un poco al salir
+        tx = self.tabs[j]
+        g = [f'<g transform="translate({dx:.1f} {dy:.1f}) rotate({rot:.2f} {cx:.1f} {cy:.1f})">',
+             f'<rect x="{tx:.1f}" y="{self.BT - self.TH}" width="{self.TW}" height="{self.TH + 40}" rx="22" fill="{col}" '
+             f'stroke="{TINTA}" stroke-width="3"/>',
+             f'<rect x="{self.BX}" y="{self.BT}" width="{self.BW}" height="{self.BH}" rx="34" fill="{col}" '
+             f'stroke="{TINTA}" stroke-width="3"/>',
+             f'<rect x="{tx + 1.5:.1f}" y="{self.BT - 3}" width="{self.TW - 3}" height="9" fill="{col}"/>',
+             texto_svg(tx + 22, self.BT - self.TH + 48, c["pestana"], "sans", 500, c["px_tab"], TINTA)]
+        if con_contenido:
+            # numeral grande y claro en la esquina inferior derecha: la lista sigue numerada sin «1. 2. 3.»
+            g.append(texto_svg(self.BX + self.BW - 50, self.BT + self.BH - 44, str(j + 1), "serif", 400, 300,
+                               mezcla(TINTA, col, 0.14), ancla="end"))
+            ini = self.tc[j] + (0.35 if j == 0 else 0.55)
+            g.append(c["tit"].svg(t, ini, 0.1, TINTA, ctx))
+            fin = c["tit"].fin(ini, 0.1)
+            if c["txt"]:
+                g.append(c["txt"].svg(t, fin + 0.05, 0.04, self.c_txt, ctx, dur=0.4, desenfoque=4, subir=8))
+                fin = c["txt"].fin(fin + 0.05, 0.04, 0.4)
+            if c["nivel"] is not None:
+                y = self.BT + self.BH - 70
+                x = self.BX + 62
+                q = prog(t, fin + 0.05, 0.4)
+                if q > 0.001:
+                    if c["etq_nivel"]:
+                        g.append(texto_svg(x, y + 11, c["etq_nivel"], "sans", 500, 30, self.c_txt, q))
+                        x += medir(c["etq_nivel"], "sans", 500, 30) + 34
+                    for k in range(4):
+                        r = prog(t, fin + 0.15 + k * 0.12, 0.3)
+                        relleno = TINTA if k < c["nivel"] and r > 0.5 else "none"
+                        g.append(f'<circle cx="{x + 16 + k * 46:.1f}" cy="{y:.1f}" r="15" fill="{relleno}" '
+                                 f'stroke="{TINTA}" stroke-width="3" opacity="{q:.3f}"/>')
+        g.append("</g>")
+        return "".join(g)
+
+    def contenido(self, t, ctx):
+        s = self.tit.svg(t, self.t0, 0.12, self.tinta, ctx) if self.tit else ""
+        e = prog(t, self.tc[0], 0.7)
+        if e <= 0.001:
+            return s
+        orden = []
+        for j in range(self.n):
+            prof, dx, z = self.estado(j, t)
+            visible = z < 0.5 or z == -1
+            orden.append((z, j, prof, dx, visible))
+        cuerpo = "".join(self.carpeta(j, prof, dx, t, ctx, vis)
+                         for z, j, prof, dx, vis in sorted(orden, key=lambda o: -o[0]))
+        return s + f'<g opacity="{e:.3f}" transform="translate(0 {70 * (1 - e):.1f})">{cuerpo}</g>'
+
+
+class Camino(Escena):
+    """Lista con recorrido. modo «camino»: una línea naranja a mano baja por estaciones; al llegar a cada una, la
+    estación se rellena, se dibuja su palomita y aparece el elemento (los anteriores se atenúan y al final vuelven).
+    modo «lista»: casillas; se marcan una por una con una palomita naranja y lo ya marcado pasa a gris."""
+    zoom_total = 0.015
+
+    def armar(self):
+        d = self.d
+        self.modo = d.get("modo", "camino")
+        if self.modo not in ("camino", "lista"):
+            raise SystemExit(f"Escena camino: modo «{self.modo}» desconocido (camino o lista).")
+        self.items = d["items"][:6]
+        n = self.n = len(self.items)
+        self.tit = (Bloque(d["titulo"], "serif", int(d.get("tamano", 84)), 880, alinear="izquierda", x0=MARGEN,
+                           max_lineas=3) if d.get("titulo") else None)
+        self.x_est = MARGEN + 36
+        x_txt = MARGEN + 120
+        ancho = W - MARGEN - x_txt
+        px_t = int(d.get("tamano_item", 64 if self.modo == "lista" else 60))
+        self.els = []
+        for it in self.items:
+            dato = it.get("dato")
+            tit = Bloque(it["titulo"], "serif", px_t, ancho, alinear="izquierda", x0=x_txt, max_lineas=2, px_min=44)
+            txt = (Bloque(it["texto"], "sans", 34, ancho, interlinea=1.3, alinear="izquierda", x0=x_txt + 2,
+                          max_lineas=2, px_min=28) if it.get("texto") else None)
+            h = (48 if dato else 0) + tit.alto + ((10 + txt.alto) if txt else 0)
+            self.els.append({"dato": dato, "tit": tit, "txt": txt, "h": h})
+        sep_tit = 90
+        arriba, abajo = ZONA_SUP + 40, ZONA_INF - 40
+        total_items = sum(e["h"] for e in self.els)
+        alto_tit = (self.tit.alto + sep_tit) if self.tit else 0
+        gap = clamp((abajo - arriba - alto_tit - total_items) / max(n - 1, 1), 34, 84)
+        alto = alto_tit + total_items + gap * (n - 1)
+        if alto > abajo - arriba + 1:
+            raise SystemExit("Escena camino: los elementos no caben; usa menos o textos más cortos.")
+        y = arriba + (abajo - arriba - alto) / 2
+        if self.tit:
+            self.tit.colocar_arriba(y)
+            self.caja(*self.tit.caja(), d["titulo"])
+            y = self.tit.bottom + sep_tit
+        for e in self.els:
+            if e["dato"]:
+                e["y_dato"] = y + 30
+                self.caja(x_txt, y, medir(e["dato"], "mono", 400, 30), 40, e["dato"])
+                y += 48
+            e["tit"].colocar_arriba(y)
+            self.caja(*e["tit"].caja(), " ".join(p[0] for p in e["tit"].palabras))
+            y = e["tit"].bottom
+            if e["txt"]:
+                e["txt"].colocar_arriba(y + 10)
+                self.caja(*e["txt"].caja(), " ".join(p[0] for p in e["txt"].palabras))
+                y = e["txt"].bottom
+            e["y_est"] = e["tit"].base(0) - e["tit"].px * 0.32
+            self.caja(self.x_est - 30, e["y_est"] - 30, 60, 60, "estación")
+            y += gap
+        ini = (self.tit.fin(self.t0, 0.12) + 0.2) if self.tit else self.t0 + 0.2
+        if self.modo == "camino":
+            self.S = clamp((self.dur - ini - 1.8) / max(n - 1, 1), 0.7, 2.4)
+            self.ti = [ini + 0.6 + i * self.S for i in range(n)]
+            pts = []
+            for i, e in enumerate(self.els):
+                pts.append((self.x_est, e["y_est"]))
+                if i + 1 < n:
+                    ym = (e["y_est"] + self.els[i + 1]["y_est"]) / 2
+                    pts.append((self.x_est + (10 if i % 2 == 0 else -10), ym))
+            self.puntos = Trazo._catmull(pts, 18)
+            self.d_path = "M" + " L".join(f"{x:.1f} {y:.1f}" for x, y in self.puntos)
+            acum, self.L = [0.0], {}
+            for a, b in zip(self.puntos, self.puntos[1:]):
+                acum.append(acum[-1] + math.dist(a, b))
+            self.largo = acum[-1]
+            self.Ls = []
+            for i, e in enumerate(self.els):
+                k = min(range(len(self.puntos)), key=lambda q: abs(self.puntos[q][1] - e["y_est"])
+                        + (0 if abs(self.puntos[q][0] - self.x_est) < 0.5 else 0.01))
+                self.Ls.append(acum[k])
+        else:
+            self.ta = [ini + i * 0.16 for i in range(n)]
+            self.S = clamp((self.dur - ini - 1.0 - 1.4) / max(n - 1, 1), 0.6, 2.0)
+            self.tk = [ini + 1.0 + i * self.S for i in range(n)]
+
+    def momentos(self):
+        if self.modo == "camino":
+            return [(self.ti[min(1, self.n - 1)] + 0.5, 1), (self.dur * 0.86, 0)]
+        return [(self.tk[0] + 0.5, 1), (self.dur * 0.86, 0)]
+
+    def item(self, e, t, inicio, opac, color_tit):
+        s = ""
+        if e["dato"]:
+            q = prog(t, inicio, 0.4)
+            if q > 0.001:
+                s += texto_svg(e["tit"].palabras[0][2], e["y_dato"] + 8 * (1 - q), e["dato"], "mono", 400, 32,
+                               self.muted, q * opac)
+        s += e["tit"].svg(t, inicio + 0.05, 0.08, color_tit, self._ctx, opacidad=opac)
+        if e["txt"]:
+            s += e["txt"].svg(t, e["tit"].fin(inicio + 0.05, 0.08), 0.03, self.muted, self._ctx, dur=0.4,
+                              desenfoque=4, subir=8, opacidad=opac)
+        return s
+
+    def contenido(self, t, ctx):
+        self._ctx = ctx
+        s = self.tit.svg(t, self.t0, 0.12, self.tinta, ctx) if self.tit else ""
+        if self.modo == "camino":
+            return s + self._camino(t, ctx)
+        return s + self._lista(t, ctx)
+
+    def _camino(self, t, ctx):
+        n = self.n
+        # largo dibujado: de una estación a la siguiente en los 0.75 s antes de llegar
+        L = 0.0
+        for i in range(1, n):
+            L = max(L, self.Ls[i - 1] + (self.Ls[i] - self.Ls[i - 1]) * prog(t, self.ti[i] - 0.8, 0.75, SUAVE))
+        s = ""
+        if L > 0:
+            s += trazo_parcial(self.d_path, self.largo, L / self.largo, NARANJA, 8)
+        aparece = prog(t, self.t0 + 0.2, 0.5)
+        final = prog(t, self.dur - 1.2, 0.6) if n >= 3 else 0.0
+        for i, e in enumerate(self.els):
+            cx, cy = self.x_est, e["y_est"]
+            lleno = prog(t, self.ti[i] - 0.05, 0.3)
+            s += (f'<circle cx="{cx}" cy="{cy:.1f}" r="24" fill="{self.fondo}" stroke="{self.tinta}" stroke-width="3" '
+                  f'opacity="{(0.35 + 0.65 * lleno) * aparece:.3f}"/>')
+            if lleno > 0.001:
+                s += f'<circle cx="{cx}" cy="{cy:.1f}" r="{24 * lleno:.1f}" fill="{self.tinta}"/>'
+                s += palomita(cx, cy, 20, prog(t, self.ti[i] + 0.12, 0.35, SUAVE), self.fondo, 4.5)
+            sig = prog(t, self.ti[i + 1], 0.5) if i + 1 < n else 0.0
+            op = 1 - 0.55 * sig * (1 - final)
+            s += self.item(e, t, self.ti[i], op, self.tinta)
+        return s
+
+    def _lista(self, t, ctx):
+        s = ""
+        for i, e in enumerate(self.els):
+            a = prog(t, self.ta[i], 0.5)
+            if a <= 0.001:
+                continue
+            hecho = prog(t, self.tk[i] + 0.25, 0.5)
+            op = 1 - 0.55 * hecho
+            dy = 18 * (1 - a)
+            cx, cy = self.x_est, e["y_est"] + dy
+            s += (f'<rect x="{cx - 23}" y="{cy - 23:.1f}" width="46" height="46" rx="10" fill="none" '
+                  f'stroke="{self.tinta}" stroke-width="3" opacity="{a * (1 - 0.4 * hecho):.3f}"/>')
+            s += palomita(cx + 4, cy - 4, 30, prog(t, self.tk[i], 0.4, SUAVE), NARANJA, 7)
+            g = self.item(e, t, self.ta[i], op, self.tinta)
+            s += f'<g transform="translate(0 {dy:.1f})">{g}</g>' if dy > 0.05 else g
+        return s
+
+
+class Pila(Escena):
+    """Hojas que caen y se apilan dentro de un marco punteado (la idea de «apilar documentos»). Con «desborde», cuando
+    ya no cabe una más, la de abajo (la más vieja) sale por la izquierda y las demás bajan un lugar."""
+    zoom_total = 0.02
+    SW, SH, GAP = 600, 132, 22
+    JX = [-18, 16, -8, 22, -14, 10, -20]
+    ROT = [-1.2, 0.9, -0.6, 1.1, -0.9, 0.7, -1.0]
+
+    def armar(self):
+        d = self.d
+        self.hojas = d["hojas"][:7]
+        n = self.n = len(self.hojas)
+        self.tit = None
+        if d.get("titulo"):
+            self.tit = Bloque(d["titulo"], "serif", int(d.get("tamano", 84)), 880, max_lineas=3)
+        self.marco = d.get("marco")
+        self.FX, self.FW = 150, W - 300
+        # capacidad: con «desborde», la que diga el brief (por defecto dos menos que las hojas); si no, todas
+        self.cap = int(d.get("capacidad", n - 2 if d.get("desborde") else n))
+        if n > self.cap and not d.get("desborde"):
+            raise SystemExit(f"Escena pila: caben {self.cap} hojas; usa menos o «desborde»: true.")
+        alto_marco = 70 + self.cap * self.SH + (self.cap - 1) * self.GAP + 36
+        arriba, abajo = ZONA_SUP + 40, ZONA_INF - 50
+        alto = alto_marco + ((self.tit.alto + 100) if self.tit else 0)
+        if alto > abajo - arriba:
+            raise SystemExit(f"Escena pila: {self.cap} hojas no caben en el marco; baja «capacidad».")
+        y = arriba + (abajo - arriba - alto) / 2
+        if self.tit:
+            self.tit.colocar_arriba(y)
+            self.caja(*self.tit.caja(), d["titulo"])
+            y = self.tit.bottom + 100
+        self.FT, self.FB = y, y + alto_marco
+        self.caja(self.FX, self.FT - 24, self.FW, self.FB - self.FT + 24, self.marco or "pila")
+        ini = (self.tit.fin(self.t0, 0.12) + 0.1) if self.tit else self.t0 + 0.2
+        self.S = clamp((self.dur - ini - 1.4) / max(n - 1, 1), 0.5, 1.8)
+        self.ta = [ini + 0.3 + i * self.S for i in range(n)]
+        # salidas: al llegar la hoja m >= cap sale la hoja m - cap
+        self.sale = {m - self.cap: self.ta[m] - 0.15 for m in range(self.cap, n)}
+        self.c_barra = mezcla(TINTA, BLANCO, 0.1)
+
+    def momentos(self):
+        return [(self.ta[min(1, self.n - 1)] + 0.3, 1), (self.dur * 0.86, 0)]
+
+    def y_slot(self, k):
+        return self.FB - 36 - (k + 1) * self.SH - k * self.GAP
+
+    def slot(self, i, t):
+        """Lugar (fraccional) de la hoja i: baja uno cada vez que sale una de las de abajo."""
+        k = float(i)
+        for j, ts in self.sale.items():
+            if j < i:
+                k -= prog(t, ts + 0.1, 0.55)
+        return k
+
+    def hoja(self, i, x, y, rot, op, ctx):
+        h = self.hojas[i]
+        cx, cy = x + self.SW / 2, y + self.SH / 2
+        anchos = [0.78, 0.62, 0.7, 0.55, 0.82][i % 5], [0.5, 0.66, 0.42, 0.6, 0.48][i % 5]
+        g = [f'<g opacity="{op:.3f}" transform="rotate({rot:.2f} {cx:.1f} {cy:.1f})">',
+             f'<rect x="{x + 8:.1f}" y="{y + 14:.1f}" width="{self.SW - 16}" height="{self.SH}" rx="18" fill="{TINTA}" '
+             f'opacity="0.10" filter="url(#{ctx.sombra()})"/>',
+             f'<rect x="{x:.1f}" y="{y:.1f}" width="{self.SW}" height="{self.SH}" rx="18" fill="{BLANCO}"/>',
+             texto_svg(x + 34, y + 50, h["etiqueta"], "sans", 600, 32, TINTA)]
+        for k, a in enumerate(anchos[:int(h.get("lineas", 2))]):
+            g.append(f'<rect x="{x + 34:.1f}" y="{y + 74 + k * 24:.1f}" width="{(self.SW - 68) * a:.1f}" height="12" '
+                     f'rx="6" fill="{self.c_barra}"/>')
+        g.append("</g>")
+        return "".join(g)
+
+    def contenido(self, t, ctx):
+        s = self.tit.svg(t, self.t0, 0.12, self.tinta, ctx) if self.tit else ""
+        a = prog(t, self.t0 + 0.15, 0.6)
+        if a > 0.001:
+            s += (f'<rect x="{self.FX}" y="{self.FT}" width="{self.FW}" height="{self.FB - self.FT}" rx="30" fill="none" '
+                  f'stroke="{self.tinta}" stroke-width="3" stroke-dasharray="16 12" opacity="{a:.3f}"/>')
+            if self.marco:
+                ancho = medir(self.marco, "mono", 400, 30)
+                s += (f'<rect x="{self.FX + 30}" y="{self.FT - 22}" width="{ancho + 36:.1f}" height="44" '
+                      f'fill="{self.fondo}" opacity="{a:.3f}"/>')
+                s += texto_svg(self.FX + 48, self.FT + 10, self.marco, "mono", 400, 30, self.tinta, a)
+        for i in range(self.n):
+            p = prog(t, self.ta[i], 0.6)
+            if p <= 0.001:
+                continue
+            q = prog(t, self.sale[i], 0.6, SUAVE) if i in self.sale else 0.0
+            if q >= 0.999:
+                continue
+            k = self.slot(i, t)
+            x = (W - self.SW) / 2 + self.JX[i % 7] - 760 * q
+            y = self.y_slot(k) - 260 * (1 - p)
+            rot = self.ROT[i % 7] * (1 + 3 * (1 - p)) - 6 * q
+            s += self.hoja(i, x, y, rot, p * (1 - q), ctx)
+        return s
+
+
+class Ventana(Escena):
+    """Una foto o un clip dentro de una tarjeta redondeada con sombra suave que sube y se asienta; adentro, zoom lento.
+    Arriba un titular serif opcional y abajo un pie sans opcional."""
+    zoom_total = 0.0
+    PROP = {"4:5": 4 / 5, "1:1": 1.0, "3:4": 3 / 4, "16:9": 16 / 9, "3:2": 3 / 2, "9:16": 9 / 16}
+
+    def armar(self):
+        d = self.d
+        top = ZONA_SUP + 40
+        self.tit = None
+        if d.get("titulo"):
+            self.tit = Bloque(d["titulo"], "serif", int(d.get("tamano", 84)), 880, max_lineas=3)
+        self.pie = (Bloque(d["texto"], "sans", 38, 860, interlinea=1.35, max_lineas=2, px_min=30)
+                    if d.get("texto") else None)
+        prop = self.PROP.get(d.get("proporcion", "4:5"), 4 / 5)
+        self.cw = 900
+        self.ch = round(self.cw / prop)
+        alto_tit = (self.tit.alto + 70) if self.tit else 0
+        alto_pie = (40 + self.pie.alto) if self.pie else 0
+        disp = ZONA_INF - 40 - top - alto_tit - alto_pie
+        if self.ch > disp:
+            self.ch = int(disp)
+        y = top + max(0, (ZONA_INF - 40 - top - alto_tit - alto_pie - self.ch) / 2)
+        if self.tit:
+            self.tit.colocar_arriba(y)
+            self.caja(*self.tit.caja(), d["titulo"])
+            y = self.tit.bottom + 70
+        self.cx_, self.cy_ = (W - self.cw) / 2, y
+        self.otros.append(("tarjeta", self.cx_, self.cy_, self.cw, self.ch + 70, "ventana", False))
+        if self.pie:
+            self.pie.colocar_arriba(y + self.ch + 40)
+            self.caja(*self.pie.caja(), d["texto"], False)
+        self.medio = Medio(d.get("medio") or d.get("foto") or d["video"], float(d.get("foco_x", 0.5)),
+                           float(d.get("foco_y", 0.5)), self.cw, int(self.ch), float(d.get("inicio_video", 0)))
+        self.ta = (self.tit.fin(self.t0, 0.12) - 0.2) if self.tit else self.t0
+
+    def repisa(self):
+        return (self.cx_, self.cx_ + self.cw, self.cy_)
+
+    def entrada_clawd(self):
+        return self.ta + 0.7
+
+    def contenido(self, t, ctx):
+        s = self.tit.svg(t, self.t0, 0.12, self.tinta, ctx) if self.tit else ""
+        p = prog(t, self.ta, 0.65)
+        if p > 0.001:
+            dy = 70 * (1 - p)
+            x, y, w, h = self.cx_, self.cy_ + dy, self.cw, self.ch
+            cid = f"vent{id(self) % 100000}"
+            ctx.extra(cid, f'<clipPath id="{cid}"><rect x="{x:.1f}" y="{self.cy_:.1f}" width="{w}" height="{h}" rx="36"/></clipPath>')
+            z = 1 + 0.06 * max(0.0, t - self.ta) / max(self.dur, 3)
+            mx, my = x + w / 2, self.cy_ + h / 2
+            img = "" if MASCARA else (
+                f'<g clip-path="url(#{cid})"><g transform="translate({mx:.1f} {my:.1f}) scale({z:.5f}) translate({-mx:.1f} {-my:.1f})">'
+                f'<image x="{x:.1f}" y="{self.cy_:.1f}" width="{w}" height="{h}" preserveAspectRatio="xMidYMid slice" '
+                f'href="data:image/jpeg;base64,{self.medio.cuadro(t - self.ta)}"/></g></g>')
+            s += (f'<g opacity="{p:.3f}" transform="translate(0 {dy:.1f})">'
+                  f'<rect x="{x + 12:.1f}" y="{self.cy_ + 22:.1f}" width="{w - 24}" height="{h}" rx="36" fill="{TINTA}" '
+                  f'opacity="0.16" filter="url(#{ctx.sombra()})"/>'
+                  + (f'<rect x="{x:.1f}" y="{self.cy_:.1f}" width="{w}" height="{h}" rx="36" fill="{TINTA}"/>' if MASCARA else "")
+                  + img + '</g>')
+        if self.pie:
+            s += self.pie.svg(t, self.ta + 0.5, 0.04, self.muted, ctx, dur=0.4, desenfoque=4, subir=8)
+        return s
+
+
 TIPOS = {"titular": Titular, "trazo": Trazo, "foto": Foto, "notificaciones": Notificaciones,
-         "codigo": Codigo, "cierre": Cierre}
+         "codigo": Codigo, "cierre": Cierre, "pasos": Pasos, "carpetas": Carpetas, "camino": Camino,
+         "pila": Pila, "ventana": Ventana}
 
 
 # ---------------------------------------------------------------- reel
@@ -1010,6 +1757,8 @@ class Reel:
         for i, d in enumerate(brief["escenas"]):
             if d.get("tipo") not in TIPOS:
                 raise SystemExit(f"Escena {i + 1}: tipo «{d.get('tipo')}» desconocido. Tipos: {', '.join(TIPOS)}.")
+            if brief.get("nieve") and "nieve" not in d and d["tipo"] not in ("foto",):
+                d = dict(d, nieve=True)
             if d["tipo"] == "cierre":
                 for k in ("life", "life_ancho", "life_posicion", "life_placa"):
                     if k in brief and k not in d:
@@ -1118,17 +1867,22 @@ def _cuadro(t):
 
 
 def tiempos_hoja(reel):
-    """Momentos para la hoja de cuadros: cada escena a media entrada y ya asentada; máximo 8."""
+    """Momentos para la hoja de cuadros: por escena, a media entrada y ya asentada (en pasos y carpetas, uno por
+    elemento). Máximo 8 en reels cortos y 16 en los de más de 16 s."""
+    maximo = 8 if reel.total <= 16 else 16
     ts = []
     for e, ini in zip(reel.escenas, reel.inicios):
-        ts.append((ini + min(0.9, e.dur * 0.3), e.tipo))
-        ts.append((ini + e.dur * 0.82 if e.tipo != "cierre" else ini + e.dur - 0.7, e.tipo))
-    if len(ts) > 8:
-        # quita primero los de media entrada de escenas centrales
-        medios = [k for k in range(2, len(ts) - 2, 2)]
-        while len(ts) > 8 and medios:
-            ts.pop(medios.pop())
-    return ts
+        if e.tipo == "cierre":
+            ts += [(ini + min(0.9, e.dur * 0.3), e.tipo, 1), (ini + e.dur - 0.7, e.tipo, 0)]
+        else:
+            ts += [(ini + lt, e.tipo, pr) for lt, pr in e.momentos()]
+    while len(ts) > maximo:
+        medios = [k for k in range(1, len(ts) - 1) if ts[k][2] == 1]
+        if medios:
+            ts.pop(medios[len(medios) // 2])
+        else:
+            ts.pop(len(ts) // 2)
+    return [(t, tipo) for t, tipo, _ in ts]
 
 
 def hoja(cuadros, salida):

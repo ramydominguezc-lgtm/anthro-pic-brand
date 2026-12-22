@@ -1,0 +1,34 @@
+{
+ "carrusel": true,
+ "tema": "navidad",
+ "variante": "terminal",
+ "laminas": [
+  {
+   "tipo": "postal",
+   "animar": true,
+   "motivo": "clawd",
+   "pose_clawd": "caminando",
+   "archivo": "santa-clawd",
+   "titulo": "Felices fiestas desde ClaudeTec",
+   "bajada": "Gracias por construir con nosotros este año."
+  },
+  {
+   "tipo": "postal",
+   "motivo": "regalo",
+   "archivo": "regalo.txt",
+   "titulo": "Tu regalo: una guía de estudio",
+   "bajada": "Disponible en el enlace de la bio hasta el 6 de enero."
+  },
+  {
+   "tipo": "texto",
+   "texto": "Durante las vacaciones el grupo de estudio sigue abierto los martes, en línea y sin registro.",
+   "marcar": "sigue abierto los martes"
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Nos vemos en **enero**",
+   "enlace": "claudetec.mx",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

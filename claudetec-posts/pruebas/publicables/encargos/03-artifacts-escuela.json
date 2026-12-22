@@ -1,0 +1,82 @@
+{
+ "carrusel": true,
+ "fondo": "azul",
+ "laminas": [
+  {
+   "tipo": "portada",
+   "titulo": "**Artifacts**: lo que Claude hace y tú enseñas",
+   "bajada": "Ideas para usarlos en la escuela.",
+   "foto": "assets/fotos/libres/03-post-its-plumon.jpg",
+   "prompt": "Haz el diagrama de flujo de mi práctica de laboratorio"
+  },
+  {
+   "tipo": "texto",
+   "texto": "Un artifact es algo independiente que Claude hace para ti, como un documento, un diseño o una app pequeña. Se abre junto a la conversación para que lo edites, vuelvas a él y lo compartas.",
+   "marcar": "junto a la conversación"
+  },
+  {
+   "tipo": "paso",
+   "texto_arriba": false,
+   "titulo": "Qué puede **ser**",
+   "texto": "Documentos, fragmentos de código, sitios de una página, diagramas de flujo, dashboards y herramientas interactivas pequeñas.",
+   "rotulo": "Idea de estudiante",
+   "prompt": "Haz una calculadora pequeña para revisar mis ejercicios de la semana."
+  },
+  {
+   "tipo": "paso",
+   "texto_arriba": true,
+   "titulo": "Plantillas para entregas y **exposiciones**",
+   "texto": "Idea: la primera versión de tu presentación de equipo, para luego pulirla.",
+   "ui": {
+    "encabezado": "Plantillas",
+    "sub": "Algunas de las que hay",
+    "filas": [
+     [
+      "Docs",
+      "Documentos"
+     ],
+     [
+      "Slides",
+      "Se exportan a PowerPoint o PDF"
+     ],
+     [
+      "Sheets",
+      "Hojas de cálculo"
+     ],
+     [
+      "Whiteboards",
+      "Pizarrones"
+     ]
+    ]
+   }
+  },
+  {
+   "tipo": "paso",
+   "texto_arriba": true,
+   "titulo": "Disponible en **todos** los planes",
+   "texto": "Incluido el gratuito. Solo revisa que tengas activada la ejecución de código y creación de archivos.",
+   "ui": {
+    "encabezado": "Antes de empezar",
+    "sub": "Revisa que esté activada",
+    "filas": [
+     [
+      "Cloud code execution and file creation",
+      "Para crear y editar artifacts en el chat"
+     ]
+    ]
+   },
+   "flecha": true
+  },
+  {
+   "tipo": "texto",
+   "texto": "Tus artifacts empiezan privados. Si abres uno público de alguien más, ve con cuidado: algunos corren código de quien los hizo y Anthropic no los verifica.",
+   "marcar": "empiezan privados"
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Cuéntanos qué artifact te ha servido más",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey.",
+   "enlace": "claude.ai"
+  }
+ ]
+}

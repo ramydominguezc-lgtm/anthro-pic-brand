@@ -4,7 +4,11 @@
     python3 scripts/revisar_reel.py brief.json reel.mp4 [--life ruta/life-ge_negro_flor-color.png]
 
 Revisa:
-  - duración 6–15 s, 1080x1920, 30 fps (lee el MP4 con ffmpeg)
+  - duración 6–60 s, 1080x1920, 30 fps (lee el MP4 con ffmpeg); si el brief trae
+    «duracion_objetivo», que el total quede cerca (±1.5 s; ±5 s en reels de 30 s o más)
+  - en reels largos (más de 20 s): 6–10 escenas, planos de 3–7 s (en pasos y carpetas
+    cuenta cada elemento como un plano, de 2.8–5 s), gancho con texto en pantalla antes
+    de 1.2 s, al menos 4 tipos de escena y nunca 3 escenas seguidas del mismo tipo
   - vicios del texto del brief (emoji, guion largo, mayúsculas sostenidas,
     más de un «!», frases de plantilla, titulares de más de 10 palabras)
   - que nada caiga en las zonas que tapa Reels (arriba 250 px, abajo 380 px), de dos
@@ -28,7 +32,10 @@ CLICHES = ["revoluciona", "potencia tu", "descubre el poder", "no te lo pierdas"
            "el futuro es ahora", "lleva tu", "al siguiente nivel", "imperdible", "únete a la revolución",
            "game changer", "desbloquea"]
 SIGLAS = {"FEMSA", "ITESM", "CDMX", "UNESCO", "OXXO", "ITESM"}
-CAMPOS_TEXTO = ("titulo", "subtitulo", "texto", "pildora", "frase", "legal", "lineas", "tarjetas", "hora")
+CAMPOS_TEXTO = ("titulo", "subtitulo", "texto", "pildora", "frase", "legal", "lineas", "tarjetas", "hora",
+                "pasos", "carpetas", "items", "hojas", "marco", "etiqueta_nivel")
+SIN_CLAWD = ("codigo", "pasos", "carpetas", "pila")      # guías, pasos y explicaciones: Claude no lo usa ahí
+LARGO = 20.0           # a partir de aquí se revisa el ritmo de reel largo
 CAMPOS_TITULAR = ("titulo", "frase", "texto")
 LIM_QUIETO = 2.5
 LIM_NARANJA = 0.04
@@ -48,7 +55,8 @@ def textos(brief):
                     elif isinstance(x, dict):
                         for kk, y in x.items():
                             if isinstance(y, str):
-                                yield f"escena {i} · {k}.{kk}", y, kk
+                                # el «texto» de un elemento (paso, carpeta, tarjeta) es una línea de apoyo, no un titular
+                                yield f"escena {i} · {k}.{kk}", y, ("linea_apoyo" if kk == "texto" else kk)
 
 
 def vicios(brief):
@@ -71,6 +79,8 @@ def vicios(brief):
                 out.append(f"Frase de plantilla en {donde}: «{c}».")
         if campo in CAMPOS_TITULAR and len(limpio.split()) > 10:
             out.append(f"Titular de {len(limpio.split())} palabras en {donde}: más de 10 se lee como párrafo.")
+        if campo == "linea_apoyo" and len(limpio.split()) > 14:
+            out.append(f"Línea de apoyo de {len(limpio.split())} palabras en {donde}: más de 14 no se alcanza a leer.")
     return out
 
 
@@ -163,8 +173,10 @@ def revisar_clawd(brief, reel, elems):
         c = e.clawd
         nombre = f"escena {i + 1} ({e.tipo})"
         poses.append(c.pose)
-        if e.tipo == "codigo":
-            problemas.append(f"{nombre}: Clawd no va en pasos, tips técnicos ni código")
+        if e.tipo in SIN_CLAWD:
+            problemas.append(f"{nombre}: Clawd no va en guías, pasos, explicaciones ni código")
+        if c.accesorio == "gorro" and e.fondo in (R.FONDOS["crema"], R.FONDOS["marfil"]):
+            problemas.append(f"{nombre}: el borde blanco del gorro se pierde sobre crema o marfil")
         frac = c.cuerpo_w / R.W
         if not 0.14 <= frac <= 0.26:
             problemas.append(f"{nombre}: el cuerpo de Clawd mide {frac * 100:.0f} % del ancho (15–25 %)")
@@ -203,6 +215,48 @@ def tramos_quietos(frames, fps, ventana=0.5, umbral=0.002):
     return tramos
 
 
+def planos(reel):
+    """Planos del reel: (escena, etiqueta, duración, mínimo, máximo). Pasos y carpetas cuentan un plano por elemento."""
+    out = []
+    for i, e in enumerate(reel.escenas):
+        nombre = f"escena {i + 1} ({e.tipo})"
+        if e.tipo in ("pasos", "carpetas"):
+            for k in range(e.n):
+                out.append((i, f"{nombre}, elemento {k + 1}", e.S, 2.8, 5.0))
+        else:
+            out.append((i, nombre, e.dur, 3.0, 7.0))
+    return out
+
+
+def ritmo_largo(reel):
+    """Ritmo de un reel largo (~45 s): arco, planos, variedad y gancho."""
+    import io
+    import numpy as np
+    from PIL import Image
+    res = []
+    n = len(reel.escenas)
+    res.append((6 <= n <= 10, f"Reel largo: {n} escenas (6–10)"))
+    malos = [f"{etq}: {d:.1f} s ({a:g}–{b:g} s)" for _, etq, d, a, b in planos(reel) if not a - 0.05 <= d <= b + 0.05]
+    res.append((not malos, "Planos de 3–7 s (pasos y carpetas: 2.8–5 s por elemento)" + ("" if not malos else ": " + "; ".join(malos))))
+    tipos = [e.tipo for e in reel.escenas]
+    seguidos = any(tipos[k] == tipos[k + 1] == tipos[k + 2] for k in range(len(tipos) - 2))
+    distintos = len(set(tipos))
+    res.append((distintos >= 4 and not seguidos, f"Variedad: {distintos} tipos de escena, ninguno 3 veces seguidas"))
+    res.append((tipos[0] != "cierre" and tipos[-1] == "cierre", "Arco: abre con gancho y cierra con la escena «cierre»"))
+    e0 = reel.escenas[0]
+    if e0.tipo == "foto":
+        # el pie de foto no sale en la máscara (va sobre la foto): basta con que exista, entra desde los 0.3 s
+        tinta = 0.01 if e0.pie else 0.0
+    else:
+        a = np.array(Image.open(io.BytesIO(R.mascara(reel, 1.2, 0.5))))[..., 3]
+        tinta = float((a > R_ALFA_GANCHO).mean())
+    res.append((tinta > 0.004, f"Gancho: a los 1.2 s ya hay texto en pantalla ({tinta * 100:.1f} % del cuadro)"))
+    return res
+
+
+R_ALFA_GANCHO = 128
+
+
 def revisar(brief, mp4):
     reel = R.Reel(brief)
     ok_total = True
@@ -214,7 +268,14 @@ def revisar(brief, mp4):
         lineas.append(("✓ " if ok else "✗ ") + texto)
 
     # brief
-    linea(6 <= reel.total <= 15, f"Duración del brief: {reel.total:.1f} s (6–15 s)")
+    linea(6 <= reel.total <= 60, f"Duración del brief: {reel.total:.1f} s (6–60 s)")
+    obj = brief.get("duracion_objetivo")
+    if obj:
+        tol = 5.0 if obj >= 30 else 1.5
+        linea(abs(reel.total - obj) <= tol, f"Duración contra el objetivo: {reel.total:.1f} s para {obj:g} s (±{tol:g} s)")
+    if reel.total > LARGO:
+        for ok, txt in ritmo_largo(reel):
+            linea(ok, txt)
     vs = vicios(brief)
     linea(not vs, "Texto sin vicios" if not vs else f"Vicios de texto: {len(vs)}")
     for v in vs:
@@ -262,9 +323,10 @@ def revisar(brief, mp4):
     (vw, vh), fps, dur = info_video(mp4)
     linea((vw, vh) == (R.W, R.H), f"Tamaño {vw}x{vh} (1080x1920)")
     linea(abs(fps - R.FPS) < 0.01, f"Cuadros por segundo: {fps:g} (30)")
-    linea(6 <= dur <= 15.05, f"Duración del MP4: {dur:.2f} s (6–15 s)")
+    linea(6 <= dur <= 60.05 and abs(dur - reel.total) < 0.2, f"Duración del MP4: {dur:.2f} s (6–60 s, igual al brief)")
     mb = os.path.getsize(mp4) / 1e6
-    linea(mb < 4, f"Peso: {mb:.2f} MB (menos de 4 MB)")
+    lim = 4 if reel.total <= 15.5 else 8
+    linea(mb < lim, f"Peso: {mb:.2f} MB (menos de {lim} MB)")
 
     frames = cuadros(mp4)
     if not frames:

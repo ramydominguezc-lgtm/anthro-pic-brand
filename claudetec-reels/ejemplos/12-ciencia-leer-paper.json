@@ -1,0 +1,85 @@
+{
+  "nombre": "Cómo usar Claude para leer un paper sin perderte",
+  "duracion_objetivo": 45,
+  "notas": "Pieza seria, estilo divulgación: fondo crema, serif sobria, sin Clawd y sin cifras. El método es general (pregunta, glosario, método, resultados contra interpretación) y siempre termina en verificar en el PDF, porque Claude puede equivocarse. El prompt es ilustrativo. «Cada martes» es de ejemplo.",
+  "fondo": "crema",
+  "escenas": [
+    {
+      "tipo": "trazo",
+      "duracion": 4.0,
+      "forma": "circulo",
+      "titulo": "Lee un **paper** sin perderte",
+      "subtitulo": "Un método en cuatro pasos, con Claude."
+    },
+    {
+      "tipo": "pasos",
+      "duracion": 15.2,
+      "titulo": "Leer un paper con Claude",
+      "pasos": [
+        {
+          "titulo": "Pide primero la **pregunta** del paper",
+          "texto": "Qué querían averiguar y por qué importa, en tres líneas."
+        },
+        {
+          "titulo": "Arma un **glosario** antes de leer",
+          "texto": "Los términos clave, con una definición corta cada uno."
+        },
+        {
+          "titulo": "Entiende el **método**",
+          "texto": "Qué midieron, con qué datos y contra qué lo compararon."
+        },
+        {
+          "titulo": "Separa lo que **demuestra** de lo que sugiere",
+          "texto": "Los resultados por un lado y las interpretaciones por otro."
+        }
+      ]
+    },
+    {
+      "tipo": "codigo",
+      "duracion": 6.0,
+      "estilo": "plano",
+      "titulo": "Un prompt que **ayuda**",
+      "lineas": [
+        "> adjunto el PDF del artículo",
+        "> explícame la figura 2",
+        "> cita la sección de cada idea"
+      ]
+    },
+    {
+      "tipo": "camino",
+      "modo": "lista",
+      "duracion": 6.0,
+      "titulo": "Antes de **citarlo**",
+      "items": [
+        {
+          "titulo": "Busca en el PDF cada dato que vas a usar"
+        },
+        {
+          "titulo": "Lee tú la sección de limitaciones"
+        },
+        {
+          "titulo": "Contrasta con otra fuente"
+        }
+      ]
+    },
+    {
+      "tipo": "foto",
+      "duracion": 4.5,
+      "foto": "claudetec-posts/assets/fotos/libres/08-biblioteca-estantes-focos.jpg",
+      "texto": "Ten el PDF **abierto** mientras lees",
+      "pildora": "Claude puede equivocarse"
+    },
+    {
+      "tipo": "titular",
+      "duracion": 4.0,
+      "fondo": "tinta",
+      "titulo": "Claude te ayuda a **leer**, no lee por ti",
+      "subtitulo": "La lectura y el criterio siguen siendo tuyos."
+    },
+    {
+      "tipo": "cierre",
+      "duracion": 5.0,
+      "frase": "Una guía nueva cada **martes**"
+    }
+  ]
+}

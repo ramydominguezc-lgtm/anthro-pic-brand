@@ -1,0 +1,87 @@
+{
+ "carrusel": true,
+ "fondo": "#e8e6dc",
+ "laminas": [
+  {
+   "tipo": "portada",
+   "titulo": "**Skills** en 1 minuto",
+   "bajada": "Qué son, cómo funcionan y dónde se activan.",
+   "flecha": true,
+   "carpetas": [
+    [
+     "Instrucciones",
+     "salvia"
+    ],
+    [
+     "Scripts",
+     "lavanda"
+    ],
+    [
+     "Recursos",
+     "azul"
+    ]
+   ]
+  },
+  {
+   "tipo": "texto",
+   "texto": "Una Skill es una carpeta con instrucciones, scripts y recursos que Claude carga para una tarea específica. Su corazón es un archivo de instrucciones.",
+   "marcar": "una tarea específica"
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Se cargan solo cuando hacen **falta**",
+   "anchos": [
+    0.45,
+    0.55
+   ],
+   "filas": [
+    [
+     "Cuándo",
+     "Qué lee Claude"
+    ],
+    [
+     "Siempre",
+     "El nombre y la descripción"
+    ],
+    [
+     "Si tu pedido coincide",
+     "Las instrucciones completas"
+    ],
+    [
+     "Solo si hacen falta",
+     "Los archivos extra"
+    ]
+   ],
+   "fuente": "Así no repites la misma guía en cada conversación."
+  },
+  {
+   "tipo": "practica",
+   "titulo": "La descripción lo decide **todo**",
+   "rotulo": "Descripción de la Skill",
+   "mal": "Ayuda con reportes",
+   "bien": "Revisa reportes de laboratorio con el formato del equipo. Úsala cuando pida revisar o dar formato a un reporte.",
+   "por_que": "Es lo único que Claude ve antes de decidir si la usa. Di qué hace y cuándo usarla."
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Dónde se **activan**",
+   "enlace": "claude.ai",
+   "pasos": [
+    "En claude.ai o la app de escritorio, abre Customize > Skills",
+    "Con un plan de pago y la ejecución de código activada, presiona Turn on",
+    "Para elegir una, escribe «/» en el chat"
+   ]
+  },
+  {
+   "tipo": "texto",
+   "texto": "Una Skill trae instrucciones y a veces código. Anthropic recomienda usar solo Skills de fuentes confiables y revisar sus archivos antes de activarlas.",
+   "marcar": "fuentes confiables"
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Cuéntanos si quieres un taller de Skills",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey.",
+   "enlace": "claude.com/docs/skills"
+  }
+ ]
+}

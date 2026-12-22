@@ -1,0 +1,86 @@
+{
+ "carrusel": true,
+ "fondo": "crema",
+ "trazo": true,
+ "semilla": 3,
+ "laminas": [
+  {
+   "tipo": "portada",
+   "titulo": "Cuatro ideas para tus **vacaciones** con Claude",
+   "bajada": "Para descansar, aprender algo nuevo y llegar listo a enero.",
+   "flecha": true,
+   "carpetas": [
+    [
+     "Aprender",
+     "salvia"
+    ],
+    [
+     "Proyecto",
+     "arcilla"
+    ],
+    [
+     "Herramienta",
+     "marfil"
+    ],
+    [
+     "Curso",
+     "azul"
+    ]
+   ]
+  },
+  {
+   "tipo": "paso",
+   "foto": "assets/fotos/libres/05-laptop-cafe-escritorio.jpg",
+   "pildora": "Ese tema pendiente del semestre",
+   "titulo": "Activa la Skill Learning y aprende con preguntas, como con un **tutor**"
+  },
+  {
+   "tipo": "paso",
+   "texto_arriba": true,
+   "titulo": "Arma tu proyecto para el próximo **semestre**",
+   "texto": "Crea un proyecto, sube el programa de la materia y escribe cómo quieres que te explique. En enero ya tienes el contexto listo.",
+   "ui": {
+    "encabezado": "Mi materia de enero",
+    "sub": "Proyecto",
+    "filas": [
+     [
+      "Conocimiento",
+      "El programa de la materia"
+     ],
+     [
+      "Instrucciones",
+      "Cómo quieres que te explique"
+     ]
+    ]
+   }
+  },
+  {
+   "tipo": "paso",
+   "texto_arriba": false,
+   "titulo": "Haz una herramienta pequeña para **ti**",
+   "texto": "Los artifacts pueden ser herramientas interactivas pequeñas, como una lista de propósitos o un diagrama de tus metas, y empiezan privados.",
+   "rotulo": "Pídele un artifact",
+   "prompt": "Hazme un organizador para las lecturas que quiero terminar en vacaciones."
+  },
+  {
+   "tipo": "texto",
+   "texto": "Toma un curso gratuito de Anthropic. Claude Academy tiene cursos como AI Fluency: Framework and foundations y Claude Code 101.",
+   "marcar": "curso gratuito"
+  },
+  {
+   "tipo": "texto",
+   "texto": "Gracias por aprender con nosotros este año. Nos vemos en enero.",
+   "marcar": "Nos vemos en enero",
+   "clawd": {
+    "pose": "base",
+    "posicion": "esquina-inf-der",
+    "ancho": 264
+   }
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Felices fiestas de parte de ClaudeTec",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

@@ -1,0 +1,76 @@
+{
+ "carrusel": true,
+ "fondo": "crema",
+ "laminas": [
+  {
+   "tipo": "portada",
+   "titulo": "Usar Claude para **aprender**, no para copiar",
+   "bajada": "Cuatro ideas de Anthropic para usar la inteligencia artificial con criterio en tus clases.",
+   "foto": "assets/fotos/libres/08-biblioteca-estantes-focos.jpg"
+  },
+  {
+   "tipo": "paso",
+   "texto_arriba": false,
+   "titulo": "Un tutor que te **pregunta**",
+   "texto": "El modo de aprendizaje te hace preguntas para que encuentres la respuesta tú. En claude.ai es la Skill Learning, en Customize > Skills.",
+   "rotulo": "Con la Skill Learning",
+   "prompt": "Quiero entender la segunda ley de la termodinámica.",
+   "respuesta": "Va. Antes de explicarte, ¿qué sabes ya de la entropía?"
+  },
+  {
+   "tipo": "paso",
+   "texto_arriba": true,
+   "titulo": "Si programas, también puedes **practicar**",
+   "texto": "En Claude Code, el estilo Learning explica sus decisiones y te deja pequeñas partes del código para que las escribas tú.",
+   "rotulo": "Claude Code · estilo Learning",
+   "prompt": "def promedio(calificaciones):\n    # TODO(human): escribe esta parte\n    pass"
+  },
+  {
+   "tipo": "texto",
+   "texto": "Verifica siempre. Claude puede equivocarse y dar citas que suenan convincentes pero no son ciertas. No lo uses como fuente única y revisa las fuentes que te cita.",
+   "marcar": "Verifica siempre"
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Las 4D de **AI Fluency**",
+   "anchos": [
+    0.4,
+    0.6
+   ],
+   "filas": [
+    [
+     "Las 4D",
+     "Qué significa"
+    ],
+    [
+     "Delegation",
+     "Decidir qué haces con la IA y qué haces tú"
+    ],
+    [
+     "Description",
+     "Comunicarte con claridad"
+    ],
+    [
+     "Discernment",
+     "Evaluar con ojo crítico"
+    ],
+    [
+     "Diligence",
+     "Usarla de forma responsable"
+    ]
+   ],
+   "fuente": "Marco de AI Fluency de Anthropic, en Claude Academy."
+  },
+  {
+   "tipo": "texto",
+   "texto": "Cada profesor define cómo se puede usar la inteligencia artificial en su materia. Pregunta antes de entregar. Para aprender más, Claude Academy tiene cursos gratuitos de Anthropic.",
+   "marcar": "Pregunta antes de entregar"
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Y sigue las reglas de tu clase",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey.",
+   "enlace": "academy.claude.com"
+  }
+ ]
+}

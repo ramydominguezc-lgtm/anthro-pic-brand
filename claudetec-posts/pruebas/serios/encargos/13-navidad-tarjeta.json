@@ -1,0 +1,38 @@
+{
+ "carrusel": true,
+ "tema": "navidad",
+ "variante": "tarjeta",
+ "laminas": [
+  {
+   "tipo": "postal",
+   "animar": true,
+   "titulo": "Un poco más de tiempo para pensar",
+   "bajada": "Cerramos el semestre. Nos vemos en enero con talleres nuevos."
+  },
+  {
+   "tipo": "hallazgos",
+   "estilo": "entradilla",
+   "titulo": "Lo que **construimos** este semestre",
+   "items": [
+    {
+     "titulo": "Doce talleres",
+     "texto": "De prompting, Claude Code y reportes; la mitad con cupo lleno."
+    },
+    {
+     "titulo": "Un hackathon",
+     "texto": "Con equipos de cinco carreras distintas."
+    },
+    {
+     "titulo": "Un grupo de estudio",
+     "texto": "Se reunió cada semana, incluso en finales."
+    }
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Descansa. Volvemos en **enero**",
+   "enlace": "claudetec.mx",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

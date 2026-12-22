@@ -1,0 +1,49 @@
+{
+ "tipo": "grafica",
+ "fondo": "figura",
+ "titulo": "Para qué usamos Claude",
+ "grafica": {
+  "forma": "barras_h",
+  "barras": [
+   {
+    "nombre": "Explicar un tema",
+    "valor": 31
+   },
+   {
+    "nombre": "Revisar un borrador",
+    "valor": 22
+   },
+   {
+    "nombre": "Depurar código",
+    "valor": 17
+   },
+   {
+    "nombre": "Preparar un examen",
+    "valor": 12
+   },
+   {
+    "nombre": "Planear un proyecto",
+    "valor": 8
+   },
+   {
+    "nombre": "Escribir un correo",
+    "valor": 4
+   },
+   {
+    "nombre": "Sin un uso claro",
+    "valor": 6,
+    "otros": true
+   }
+  ],
+  "unidad": "%",
+  "eje_x": {
+   "titulo": "% de las respuestas",
+   "max": 40,
+   "paso": 10
+  }
+ },
+ "figura": "Figura 2",
+ "hallazgo": "Explicar un tema es el uso más común, antes que escribir",
+ "descripcion": "Respuesta principal a «¿para qué usaste Claude esta semana?». Una respuesta por persona.",
+ "fuente": "Datos de ejemplo · encuesta interna ClaudeTec, n = 214"
+}

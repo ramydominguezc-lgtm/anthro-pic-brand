@@ -15,7 +15,7 @@ contra las publicaciones de Claude.
 1. **Decide qué es:** guía o "para qué sirve" (carrusel de pasos), convocatoria,
    evento, buena práctica, dato, o solo información. Un carrusel tiene 3 a 6
    láminas: portada, una idea por lámina y un cierre o "Empieza en 3 pasos".
-2. **Escribe el encargo** en JSON con `references/encargos.md` (formato y los 12
+2. **Escribe el encargo** en JSON con `references/encargos.md` (formato y los
    tipos de lámina). Lee antes `references/vicios.md`: es corto y es donde se cae
    la mayoría.
 3. **Compón:** `python3 scripts/laminas.py encargo.json salida/` (saca un PNG y un
@@ -49,6 +49,16 @@ bienvenidas y cierres; el motor busca dónde no pise texto ni logos. Ver
 `portada`, `paso`, `pasos`, `nivel`, `tabla`, `resultado`, `practica`,
 `convocatoria`, `evento`, `texto`, `collage`, `cierre`. Qué lleva cada uno y cómo se ve está
 en `references/encargos.md`; un ejemplo de cada uno en `ejemplos/carruseles/`.
+
+**Posts serios** (ciencia, datos, investigación, como el Science Blog y el Índice Económico de
+Anthropic): `grafica` (líneas, barras, puntos, con marco greige, tarjeta marfil y pie
+«FIGURA 1» + hallazgo), `hallazgos` (índice 01 02 en mono, entradilla o ranking; nunca
+«1. 2. 3.»), `paper`, `cifra_contexto`, `diagrama` (regiones o apilado) y `titulo_partido`
+(portada sans + serif con un collage de archivo y un solo punto resaltado). Un color de dato
+por lámina: naranja de datos para lo protagonista, azul para comparar, grises para lo demás.
+**Temporada:** `"tema": "navidad"` con `"variante": "tarjeta"` o `"terminal"` y el tipo
+`postal` (regalo a mano, regalo braille o Clawd con gorro). Campos en `references/encargos.md`;
+ejemplos en `pruebas/serios/encargos/`.
 
 El motor viejo (`scripts/componer.py`, seis plantillas oscuras con foto a sangre)
 sigue para stories 9:16 y piezas de una foto grande: ver `ejemplos/*.json`.

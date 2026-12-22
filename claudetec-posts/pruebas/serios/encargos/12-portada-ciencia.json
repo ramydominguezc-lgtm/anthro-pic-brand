@@ -1,0 +1,72 @@
+{
+ "carrusel": true,
+ "fondo": "marfil",
+ "laminas": [
+  {
+   "tipo": "titulo_partido",
+   "titulo": "Claude en la ciencia:",
+   "subtitulo": "lo que dicen los datos del grupo",
+   "boton": "Desliza para ver las figuras",
+   "collage": {
+    "foto": "assets/fotos/libres/10-aerea-lago-verde-arena-portada.jpg",
+    "panel": "noche",
+    "resalte": {
+     "fila": 6,
+     "col": 2
+    }
+   }
+  },
+  {
+   "tipo": "grafica",
+   "fondo": "figura",
+   "titulo": "Para qué usamos Claude",
+   "grafica": {
+    "forma": "barras_h",
+    "eje": false,
+    "unidad": "%",
+    "barras": [
+     {
+      "nombre": "Explicar un tema",
+      "valor": 31
+     },
+     {
+      "nombre": "Revisar un borrador",
+      "valor": 22
+     },
+     {
+      "nombre": "Depurar código",
+      "valor": 17
+     },
+     {
+      "nombre": "Preparar un examen",
+      "valor": 12
+     },
+     {
+      "nombre": "Otros usos",
+      "valor": 18,
+      "otros": true
+     }
+    ]
+   },
+   "figura": "Figura 1",
+   "hallazgo": "Explicar un tema va antes que escribir",
+   "fuente": "Datos de ejemplo · encuesta interna, n = 214"
+  },
+  {
+   "tipo": "cifra_contexto",
+   "despues": {
+    "cifra": "31 de 40",
+    "etiqueta": "proyectos empezaron por escribir el problema"
+   },
+   "frase": "Los que lo hicieron terminaron antes y con menos versiones.",
+   "fuente": "Datos de ejemplo · proyectos finales ago–dic 2026",
+   "titulo": "Empezar por el **problema**"
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Las figuras completas, en el **reporte**",
+   "enlace": "claudetec.mx/reportes",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

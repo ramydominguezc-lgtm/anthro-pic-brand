@@ -1,0 +1,59 @@
+{
+ "tipo": "grafica",
+ "fondo": "figura",
+ "titulo": "Antes y después del taller",
+ "grafica": {
+  "forma": "barras_v",
+  "categorias": [
+   "Plantear el problema",
+   "Pedir contexto",
+   "Verificar fuentes",
+   "Iterar el borrador"
+  ],
+  "series": [
+   {
+    "nombre": "Antes",
+    "valores": [
+     2.1,
+     1.6,
+     1.4,
+     2.4
+    ],
+    "error": [
+     0.3,
+     0.3,
+     0.2,
+     0.3
+    ]
+   },
+   {
+    "nombre": "Después",
+    "valores": [
+     3.4,
+     3.1,
+     2.9,
+     3.6
+    ],
+    "error": [
+     0.3,
+     0.2,
+     0.3,
+     0.2
+    ],
+    "resaltar": true
+   }
+  ],
+  "eje_y": {
+   "titulo": "Autoevaluación (1 a 5)",
+   "min": 0,
+   "max": 5,
+   "paso": 1
+  },
+  "error": true,
+  "decimales": 1
+ },
+ "figura": "Figura 3",
+ "hallazgo": "Verificar fuentes fue lo que más mejoró después del taller",
+ "descripcion": "Promedio por habilidad, escala de 1 a 5. Las líneas marcan el error estándar.",
+ "fuente": "Datos de ejemplo · taller de prompting, nov 2026, n = 38"
+}

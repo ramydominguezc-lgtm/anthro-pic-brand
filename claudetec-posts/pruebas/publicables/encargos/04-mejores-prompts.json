@@ -1,0 +1,54 @@
+{
+ "carrusel": true,
+ "fondo": "arcilla",
+ "laminas": [
+  {
+   "tipo": "portada",
+   "titulo": "Mejores prompts, según la guía de **Anthropic**",
+   "bajada": "Consejos de la guía oficial, sin trucos raros.",
+   "flecha": true,
+   "prompt": "Es para una exposición de cinco minutos. Resume este artículo en las ideas que alcance a explicar."
+  },
+  {
+   "tipo": "texto",
+   "texto": "Trata a Claude como alguien brillante pero nuevo: no conoce tus normas ni tu forma de trabajar. Entre más preciso seas, mejor el resultado. Si una persona sin contexto se confundiría con tu prompt, Claude también.",
+   "marcar": "brillante pero nuevo"
+  },
+  {
+   "tipo": "practica",
+   "titulo": "Explica el **porqué**",
+   "mal": "Hazlo corto",
+   "bien": "Es para una exposición de cinco minutos.",
+   "por_que": "Dar el porqué ayuda: Claude generaliza a partir de la explicación."
+  },
+  {
+   "tipo": "paso",
+   "texto_arriba": true,
+   "titulo": "Enseña con **ejemplos**",
+   "texto": "Unos cuantos ejemplos bien hechos mejoran la precisión y la consistencia. La guía sugiere de 3 a 5.",
+   "rotulo": "Prompt",
+   "prompt": "Aquí van tres ejemplos de cómo quiero cada resumen. Escribe los siguientes con el mismo formato."
+  },
+  {
+   "tipo": "practica",
+   "titulo": "Di qué hacer, no qué **evitar**",
+   "mal": "No uses viñetas",
+   "bien": "Respóndeme en párrafos.",
+   "por_que": "Y si le das un rol, aunque sea en una frase, enfocas su tono."
+  },
+  {
+   "tipo": "paso",
+   "texto_arriba": false,
+   "titulo": "Con documentos largos, la pregunta va al **final**",
+   "texto": "Pon primero el material y tu pregunta hasta abajo. Pídele que cite las partes relevantes antes de responder; así revisas de dónde sale cada idea.",
+   "rotulo": "Prompt",
+   "prompt": "[Aquí va el material completo]\n\nPrimero cita las partes relevantes. Luego responde mi pregunta."
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Pruébalo en tu siguiente tarea",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey.",
+   "enlace": "platform.claude.com"
+  }
+ ]
+}

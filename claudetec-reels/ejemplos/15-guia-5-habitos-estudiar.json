@@ -1,0 +1,80 @@
+{
+  "nombre": "5 hábitos para estudiar con Claude",
+  "duracion_objetivo": 45,
+  "notas": "Guía: sin Clawd. Usa el modo «carpetas» (cada hábito es una carpeta con pestaña, como el carrusel «Elegir modelo» de Claude). Los puntos de «Esfuerzo» son una estimación cualitativa del staff, no una medición. El prompt es ilustrativo.",
+  "fondo": "crema",
+  "escenas": [
+    {
+      "tipo": "trazo",
+      "duracion": 4.0,
+      "forma": "lazo",
+      "titulo": "Cinco **hábitos** para estudiar con Claude"
+    },
+    {
+      "tipo": "carpetas",
+      "duracion": 19.4,
+      "titulo": "Un hábito por **carpeta**",
+      "etiqueta_nivel": "Esfuerzo",
+      "carpetas": [
+        {
+          "pestana": "Explica",
+          "titulo": "Explícale el tema con tus **palabras**",
+          "texto": "Y pídele que corrija lo que entendiste mal.",
+          "nivel": 2
+        },
+        {
+          "pestana": "Pregunta",
+          "titulo": "Pide preguntas, no **respuestas**",
+          "texto": "Un examen corto al final de cada sesión.",
+          "nivel": 2
+        },
+        {
+          "pestana": "Repasa",
+          "titulo": "Repasa al día **siguiente**",
+          "texto": "Diez minutos con las preguntas que fallaste.",
+          "nivel": 1
+        },
+        {
+          "pestana": "Conecta",
+          "titulo": "Conecta con lo que ya **sabes**",
+          "texto": "Pide ejemplos de tu carrera o de tu día.",
+          "nivel": 3
+        },
+        {
+          "pestana": "Verifica",
+          "titulo": "Verifica con tus **apuntes**",
+          "texto": "Claude puede equivocarse; tu clase manda.",
+          "nivel": 1
+        }
+      ]
+    },
+    {
+      "tipo": "codigo",
+      "duracion": 6.0,
+      "estilo": "plano",
+      "titulo": "El hábito 2, en un **prompt**",
+      "lineas": [
+        "tema: leyes de Newton",
+        "pídeme: 5 preguntas, una por una",
+        "regla: no me des la respuesta aún"
+      ]
+    },
+    {
+      "tipo": "foto",
+      "duracion": 4.5,
+      "foto": "claudetec-posts/assets/fotos/libres/01-estudiantes-laptops-mesa.jpg",
+      "texto": "Estudien juntos y comparen **respuestas**"
+    },
+    {
+      "tipo": "titular",
+      "duracion": 4.5,
+      "titulo": "Un hábito a la **vez**",
+      "subtitulo": "Empieza por el que te cueste menos."
+    },
+    {
+      "tipo": "cierre",
+      "duracion": 5.5,
+      "frase": "Guarda este reel para tu próximo **examen**"
+    }
+  ]
+}

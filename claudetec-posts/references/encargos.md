@@ -7,7 +7,7 @@ El motor es `scripts/laminas.py`. Un encargo es un JSON: una lámina suelta o un
  "foto_fondo": null, "laminas": [ {"tipo": "portada", ...}, {"tipo": "paso", ...} ]}
 ```
 
-- `fondo`: `greige`, `arcilla`, `lavanda`, `salvia`, `marfil`, `azul`, `crema` o un hex. Un solo fondo para todo el carrusel (así lo hace Claude). Una lámina puede cambiarlo con su propio `fondo`, pero úsalo poco.
+- `fondo`: `greige`, `arcilla`, `lavanda`, `salvia`, `marfil`, `azul`, `crema`, `figura` (greige de las figuras de Anthropic, para `grafica` y `diagrama`), `melocoton` (diagrama `apilado`) o un hex. Un solo fondo para todo el carrusel (así lo hace Claude). Una lámina puede cambiarlo con su propio `fondo`, pero úsalo poco.
 - `trazo: true`: una línea naranja con rizos que cruza todas las láminas (guía de Claude Duet). Va mejor con `crema` y con foto. No se pinta en el cierre.
 - `foto_fondo`: foto desenfocada detrás de la portada y el cierre; el texto pasa a blanco.
 - `contador: true`: "2/5" abajo a la derecha. Úsalo en series largas, no siempre.
@@ -122,3 +122,91 @@ mezclar imágenes y videos en un mismo carrusel.
 | `portada` + `foto` | La tarjeta de foto o video sube desde abajo; encima, el prompt o las notificaciones como siempre |
 | `collage` | Las piezas aparecen escalonadas (0.2 s) y cada una se acerca 3 % despacio (los videos corren); en la `pila` las tarjetas caen una por una sobre el montón |
 | Clawd | Entra al final (opacidad y subida corta, o baja hasta posarse en el canto) y repite su animación por cuadros |
+
+## Tipos serios (ciencia, investigación, datos)
+
+Salen de `investigacion/serios.md` (40 piezas de Anthropic y Claude: Índice Económico 2026,
+Science Blog, interpretabilidad) y viven en `scripts/laminas_serios.py`; `laminas.py` lo carga
+solo cuando un encargo los pide. Sirven para posts serios: una figura con su hallazgo, un
+reporte citado, varios resultados, un flujo. La revisión los mide con la familia `figura` de
+`rangos.json`.
+
+**Regla de color:** un solo color de dato por lámina. Lo protagonista va en naranja de datos
+`#eb6834`, la comparación en azul `#4a8fde` y lo demás en grises (`#73726d`, `#cfcbc2`). No
+pongas el naranja del logo en datos. Datos inventados: «Datos de ejemplo» en `fuente`.
+Nunca personas reales con frases inventadas; en `paper`, autores solo si el texto es real.
+
+| Tipo | Para qué | Campos |
+|---|---|---|
+| `grafica` | Una figura de datos con su hallazgo | `titulo` (corto, ≤5 palabras: va en sans negrita arriba), `subtitulo` (opcional), `grafica` {…} (abajo), y el pie de figura: `figura` («Figura 1»; sale en mono mayúsculas), `hallazgo` (la conclusión en una frase, sans negrita), `descripcion` (método, gris), `fuente` (mono gris). Usa `"fondo": "figura"` (greige `#e8e5dc`): es el marco; la gráfica va en una tarjeta marfil |
+| `hallazgos` | Varios resultados sin «1. 2. 3.» | `titulo` (serif, `**clave**`), `texto` (opcional), `estilo`, `items` o `grupos`, `fuente`. Estilos abajo |
+| `paper` | Citar un paper, reporte o artículo | `titulo` (primera línea, sans negrita; termina en «:» si sigue el subtítulo), `subtitulo` (segunda línea, serif), `autores` (opcional, serif itálica), `boton` («Leer el estudio»), `imagen` (foto o video, miniatura 16:9) o `collage` {…} (ver `titulo_partido`), ficha: `fecha` (Publicado), `equipo` (Equipo), `temas` [hasta 3] (Temas), `resumen` (opcional, serif itálica con filete), `enlace` (mono, abajo), `logo` (false) |
+| `cifra_contexto` | Una cifra con su comparación y su fuente | `titulo` (opcional), `antes` {`cifra`, `etiqueta`} (opcional, serif gris), `despues` {`cifra`, `etiqueta`} (serif tinta con subrayado naranja de datos), `frase` (contexto, serif; obligatoria si no hay `antes`), `fuente` |
+| `diagrama` | Un flujo de 3 a 8 nodos, de arriba abajo | `titulo` (corto, sans negrita), `estilo` (`regiones` o `apilado`), `nodos` [{`id`, `texto`, `codigo` (mono, opcional), `grupo`, `final`, `fila`}], `flechas` [[desde, hasta]], `grupos` [{`id`, `nombre`, `sub`, `color`: salvia, azul, rosa, greige}], `numerar` (01, 02… en mono en la esquina del nodo), y el mismo pie que `grafica` (`figura`, `hallazgo`, `descripcion`, `fuente`). Usa `"fondo": "figura"`, o `"melocoton"` para `apilado` |
+| `titulo_partido` | Portada de un carrusel de ciencia | `titulo` (sans negrita), `subtitulo` (serif), `bajada` (opcional), `boton` (opcional), `collage` {`foto`, `panel`, `resalte`, `division`, `foco`}, `pie`, `logo` |
+
+### `grafica` {…}
+
+| Campo | Qué es |
+|---|---|
+| `forma` | `lineas`, `barras_h`, `barras_v` o `puntos` |
+| `categorias` | Etiquetas del eje x (`lineas`, `barras_v`; en `barras_h` los nombres de las barras si usas `series`). `\n` parte una etiqueta en dos renglones |
+| `series` | [{`nombre`, `valores` [uno por categoría; `null` deja hueco], `resaltar` (la protagonista, naranja; solo una), `comparar` (azul), `color` (hex, si hace falta), `error` [± por categoría, en `barras_v`]}]. Máximo 4. Sin `resaltar`, la primera es la naranja |
+| `barras` | Solo `barras_h`: [{`nombre`, `valor`, `otros` (gris, va al final), `resaltar` (esa en naranja y las demás tenues)}]. Máximo 12. Se ordenan de mayor a menor (`"ordenar": false` lo evita) |
+| `eje_y`, `eje_x` | {`titulo`, `min`, `max`, `paso`}. Lo que falte se redondea solo |
+| `unidad`, `decimales` | Para los valores que se escriben («%», 1) |
+| `bandas` | `lineas`: [{`desde`, `hasta`, `rotulo`}] en posiciones de categoría (0 = la primera; acepta decimales) |
+| `referencia` | `lineas`: {`valor`, `rotulo`} línea punteada horizontal. `puntos`: {`diagonal`: true, `rotulo`, `posicion` (0 a 1 a lo largo de la diagonal; 0.16 por defecto)} |
+| `anotacion` | {`texto`, `x`, `y`} píldora con borde; x, y de 0 a 1 dentro del área (y = 1 arriba) |
+| `error` | `barras_v`: true para dibujar las barras de error de cada serie |
+| `eje` | `barras_h`: false quita el eje de abajo (ranking) |
+| `valores_visibles` | `barras_v`: escribe el valor sobre cada barra (por defecto sí con 10 barras o menos y sin error) |
+| `puntos` (en cada serie) | `puntos`: [[x, y], …]; `tendencia`: true dibuja la recta de ajuste punteada; `rotulo_en` [x, y] pone el nombre de la serie ahí |
+
+Las etiquetas van al final de cada línea, no en leyenda. `barras_v` con dos series sí lleva una
+leyenda chica arriba (punto + nombre).
+
+### `hallazgos`: estilos
+
+| Estilo | Cómo se ve | `items` |
+|---|---|---|
+| `indice` (por defecto) | Filas con filete: 01, 02… en mono gris, título del ítem en sans negrita, una o dos frases en serif gris; `cifra` opcional a la derecha en serif. Hasta 5 | [{`titulo`, `texto`, `cifra`}] |
+| `entradilla` | Párrafos de entrada en negrita + frase serif, en la misma línea. Con `grupos` [{`nombre`, `items`}] (máximo 2 de 3) cada grupo lleva su nombre con un filete corto: naranja el primero, gris el segundo («Lo que hace bien» / «Lo que todavía falla») | [{`titulo`, `texto`}] (el texto empieza con mayúscula) |
+| `ranking` | Barras con la etiqueta encima y el valor al final, sin eje; la primera en naranja de datos y las demás en gris (`todas_iguales`: todas en naranja). `unidad`, `decimales` | [{`titulo`, `valor`, `texto` (opcional, al lado)}] |
+
+### `collage` {…} (en `titulo_partido` y `paper`)
+
+Díptico de archivo: a la izquierda la `foto` en dos tonos (tinta y papel) con grano y un
+margen de papel; a la derecha un panel plano (`panel`: `noche` `#0f2f5c` por defecto, `salvia`,
+`lavanda`, `tinta` o un hex) con retícula de puntos y **un** punto distinto, corrido de su lugar
+(`resalte` {`fila`, `col`, `color`: `dato` o `amarillo`}). `division` (0.5) es la parte de la
+foto; `foco` como en las fotos. Un video se usa por su cuadro de póster.
+
+## Tema navidad
+
+`"tema": "navidad"` en el encargo (o en una lámina) con `"variante": "tarjeta"` (por defecto) o
+`"terminal"`. No cambia los tipos: cambia el fondo y agrega el tipo `postal`. Sin nieve, pinos,
+dorado ni rojo y verde saturados juntos; un motivo por lámina. La revisión usa la familia
+`navidad`.
+
+| Variante | Qué hace con las láminas | `postal` |
+|---|---|---|
+| `tarjeta` | Marco salvia `#728a5a` con líneas onduladas tenues y una tarjeta marfil `#f6f6f0` encima (como la felicitación de dic 2025). El margen sube para que todo quede dentro de la tarjeta: úsala con `postal`, `texto`, `hallazgos`, `cifra_contexto` y `cierre` (los tipos que se salen por un borde quedarían sobre el marco) | Regalo dibujado a mano, `titulo` serif y `bajada` serif, centrados; logo abajo (o arriba con LiFE) |
+| `terminal` | La `postal` es una ventana de terminal `#1e1e1c` (barra con semáforo y nombre de archivo, borde punteado rosa viejo `#b86a80`); las demás láminas van en greige `#e8e5dc` con el mismo borde punteado | `motivo`: `regalo` (regalo en puntos braille, verde `#427260` y rosa) o `clawd` (Clawd pixel con gorro de Santa; `pose_clawd`: `base`, `caminando` o `saltando`), `archivo` («regalo.txt», «santa-clawd»), `titulo` y `bajada` en mono, cursor de bloque al final. LiFE y logo en su versión clara |
+
+El copy es un guiño, no «¡Feliz Navidad!» en grande: «Un poco más de tiempo para pensar»,
+«Lo que construimos este semestre», «Nos vemos en enero».
+
+### Animación de los tipos serios
+
+| Tipo | Qué se mueve |
+|---|---|
+| `grafica` `lineas` | La tarjeta aparece, ejes y bandas en 0.4 s; cada línea se dibuja de izquierda a derecha en 1.2 s (la naranja primero) y su etiqueta aparece al llegar; la anotación entra al final y luego el pie |
+| `grafica` `barras_h` / `barras_v` | Las barras crecen desde el eje con 60 ms de desfase y su valor aparece al terminar |
+| `grafica` `puntos` | Los puntos aparecen uno tras otro (la serie gris primero), luego la recta de tendencia se dibuja |
+| `hallazgos` | Fila por fila: el filete se dibuja y luego entra su texto; en `entradilla` el filete corto de cada grupo; en `ranking` cada barra crece |
+| `paper` / `titulo_partido` | Título por palabras (la línea serif después), el botón con escala, el collage se revela con un barrido y el punto distinto aparece al final con un anillo |
+| `cifra_contexto` | `antes` sube, el filete con flecha se dibuja, la cifra de `despues` cuenta hacia arriba y su subrayado se dibuja |
+| `diagrama` | Las regiones aparecen, cada flecha se dibuja antes de su nodo, los nodos entran en orden de fila y el final hace un pulso; en `apilado` las tres tarjetas de cada pila caen una sobre otra |
+| `postal` `tarjeta` | El regalo se dibuja trazo por trazo, sale la etiqueta, tres rayitas de brillo y luego el titular; las líneas del marco se corren 20 px en todo el clip |
+| `postal` `terminal` | El regalo braille se imprime por filas (40 ms por fila) o Clawd con gorro entra y repite su paso; el texto y el cursor de bloque parpadeando |

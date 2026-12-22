@@ -1,0 +1,89 @@
+{
+ "tipo": "grafica",
+ "fondo": "figura",
+ "titulo": "El semestre en sesiones",
+ "grafica": {
+  "forma": "lineas",
+  "categorias": [
+   "Sem 1",
+   "Sem 3",
+   "Sem 5",
+   "Sem 7",
+   "Sem 9",
+   "Sem 11",
+   "Sem 13",
+   "Sem 15"
+  ],
+  "series": [
+   {
+    "nombre": "Ingeniería",
+    "valores": [
+     12,
+     15,
+     24,
+     18,
+     17,
+     29,
+     21,
+     34
+    ],
+    "resaltar": true
+   },
+   {
+    "nombre": "Negocios",
+    "valores": [
+     9,
+     10,
+     14,
+     12,
+     11,
+     16,
+     13,
+     19
+    ],
+    "comparar": true
+   },
+   {
+    "nombre": "Otras",
+    "valores": [
+     6,
+     7,
+     9,
+     8,
+     8,
+     10,
+     9,
+     12
+    ]
+   }
+  ],
+  "eje_y": {
+   "titulo": "Sesiones por semana",
+   "min": 0,
+   "max": 40,
+   "paso": 10
+  },
+  "bandas": [
+   {
+    "desde": 1.6,
+    "hasta": 2.4,
+    "rotulo": "Parciales"
+   },
+   {
+    "desde": 4.6,
+    "hasta": 5.4,
+    "rotulo": "Parciales"
+   },
+   {
+    "desde": 6.6,
+    "hasta": 7.4,
+    "rotulo": "Finales"
+   }
+  ]
+ },
+ "figura": "Figura 1",
+ "hallazgo": "Las sesiones de estudio suben antes de cada periodo de exámenes",
+ "descripcion": "Sesiones de estudio con Claude registradas por el grupo, por semana del semestre.",
+ "fuente": "Datos de ejemplo · ClaudeTec, ago–dic 2026",
+ "animar": true
+}

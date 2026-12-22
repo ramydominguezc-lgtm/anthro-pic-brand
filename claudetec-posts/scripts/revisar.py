@@ -14,6 +14,13 @@ RAIZ = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 R = json.load(open(os.path.join(RAIZ, "references", "rangos.json"), encoding="utf-8"))
 
 SIGLAS = {"FEMSA", "ITESM", "CDMX", "UNESCO", "OXXO"}
+# La etiqueta de figura en mono mayúsculas («FIGURA 1») es la única excepción aceptada a las
+# mayúsculas sostenidas: así rotula Anthropic sus figuras (Índice Económico 2026).
+ROTULOS_FIGURA = {"FIGURA", "FIGURE", "TABLA", "DIAGRAMA"}
+# Campos de los tipos serios que no son texto visible.
+NO_TEXTO = {"estilo", "forma", "tema", "variante", "motivo", "pose_clawd", "imagen", "collage", "direccion",
+            "flechas", "panel", "resalte", "icono", "id", "grupo", "color", "valores", "puntos", "error", "x", "y",
+            "desde", "hasta", "min", "max", "paso", "decimales", "rotulo_en", "foco"}
 
 CLICHES = ["revoluciona", "potencia tu", "descubre el poder", "no te lo pierdas", "increíble", "next level",
            "el futuro es ahora", "al siguiente nivel", "imperdible", "únete a la revolución",
@@ -27,7 +34,12 @@ def textos(enc):
     for k, v in enc.items():
         if k in ("tipo", "formato", "foto", "foto2", "life", "resaltar_columna", "resaltar_fila", "fondo",
                  "foto_fondo", "captura", "color", "foco", "anchos", "carpetas", "datos_iconos",
-                 "medios", "focos", "inicio_video", "disposicion", "clawd", "_fondo"):
+                 "medios", "focos", "inicio_video", "disposicion", "clawd", "_fondo", "_tema") or k in NO_TEXTO:
+            continue
+        if k in ("grafica", "items", "grupos", "nodos", "antes", "despues", "bandas", "barras", "series"):
+            # tipos serios: el texto viene anidado en diccionarios y listas
+            for t in _anidados(v):
+                yield k, t
             continue
         if isinstance(v, str):
             yield k, v
@@ -49,6 +61,18 @@ def textos(enc):
                                 yield k, str(z)
 
 
+def _anidados(v):
+    if isinstance(v, str):
+        yield v
+    elif isinstance(v, dict):
+        for k, x in v.items():
+            if k not in NO_TEXTO:
+                yield from _anidados(x)
+    elif isinstance(v, list):
+        for x in v:
+            yield from _anidados(x)
+
+
 def vicios(enc):
     v = []
     todo = list(textos(enc))
@@ -63,7 +87,7 @@ def vicios(enc):
         if re.search(r"\s/\s", t):
             v.append(f"Diagonal como separador en «{k}»: usa un punto medio o una línea.")
         for palabra in re.findall(r"\b[A-ZÁÉÍÓÚÑ]{5,}\b", t):
-            if palabra in SIGLAS:
+            if palabra in SIGLAS or (k == "figura" and palabra in ROTULOS_FIGURA):
                 continue
             v.append(f"Mayúsculas sostenidas en «{k}»: {palabra}.")
         bajo = t.lower()
@@ -75,7 +99,8 @@ def vicios(enc):
     tit = (enc.get("titular") or enc.get("titulo") or enc.get("frase") or "").replace("**", "")
     # Portadas, convocatorias, eventos y cierres: 10 palabras. Láminas interiores de un
     # carrusel: hasta 14, como las de Claude ("Skills teach Claude your specific workflows...").
-    limite = 14 if enc.get("_lamina") and enc["tipo"] in ("paso", "practica", "tabla", "resultado", "nivel") else 10
+    limite = 14 if enc.get("_lamina") and enc["tipo"] in ("paso", "practica", "tabla", "resultado", "nivel", "grafica",
+                                                         "hallazgos", "diagrama", "cifra_contexto") else 10
     if len(tit.split()) > limite:
         v.append(f"Titular de {len(tit.split())} palabras: más de {limite} se lee como párrafo.")
     for prohibido in ("etiqueta", "kicker", "sobretitulo", "emoji"):
@@ -91,7 +116,8 @@ def vicios(enc):
 
 # Clawd va en eventos, convocatorias, celebraciones, bienvenidas y cierres informales; nunca en
 # datos, comparativas ni pasos de cómo hacer algo (assets/clawd/LEEME.md).
-SIN_CLAWD = ("tabla", "resultado", "practica", "pasos", "nivel", "paso")
+SIN_CLAWD = ("tabla", "resultado", "practica", "pasos", "nivel", "paso", "grafica", "hallazgos", "paper",
+             "cifra_contexto", "diagrama", "titulo_partido")
 OSCUROS = {"tinta", "#141413"}
 
 
@@ -121,7 +147,12 @@ def vicios_clawd(enc):
 
 def familia(enc):
     """Láminas del motor de carruseles: 'foto' si la foto manda (fondo desenfocado o media
-    lámina de foto), 'plano' en lo demás. Piezas del motor viejo: por tipo."""
+    lámina de foto), 'plano' en lo demás. Piezas del motor viejo: por tipo. Tipos serios:
+    'figura'; tema navidad o postal: 'navidad'."""
+    if (enc.get("tema") or enc.get("_tema")) == "navidad" or enc["tipo"] == "postal":
+        return "navidad"
+    if enc["tipo"] in R["familias"]["figura"]["tipos"]:
+        return "figura"
     if enc.get("_lamina"):
         if enc.get("foto_fondo") or (enc["tipo"] == "paso" and enc.get("foto")):
             return "foto"

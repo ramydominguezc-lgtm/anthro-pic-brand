@@ -1,0 +1,35 @@
+{
+ "tipo": "hallazgos",
+ "fondo": "salvia",
+ "titulo": "Claude en el **laboratorio**",
+ "estilo": "entradilla",
+ "grupos": [
+  {
+   "nombre": "Lo que hace bien",
+   "items": [
+    {
+     "titulo": "Ordena los datos",
+     "texto": "Convierte tablas sueltas en un formato limpio para graficar."
+    },
+    {
+     "titulo": "Explica el método",
+     "texto": "Pone en palabras simples por qué se usa una prueba y no otra."
+    }
+   ]
+  },
+  {
+   "nombre": "Lo que todavía falla",
+   "items": [
+    {
+     "titulo": "Inventa unidades",
+     "texto": "A veces completa una columna sin unidades con una que suena bien."
+    },
+    {
+     "titulo": "Confía de más",
+     "texto": "Dice que algo está verificado sin haberlo revisado. Revisa tú."
+    }
+   ]
+  }
+ ],
+ "fuente": "Notas del taller de reportes de laboratorio, nov 2026"
+}

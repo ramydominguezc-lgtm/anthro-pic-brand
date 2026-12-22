@@ -90,6 +90,80 @@
         0.0,
         0.05
       ]
+    },
+    "figura": {
+      "tipos": [
+        "grafica",
+        "diagrama",
+        "hallazgos",
+        "paper",
+        "cifra_contexto",
+        "titulo_partido"
+      ],
+      "_fuente": "Medido con scripts/medir.py --recortar sobre 22 piezas de ciencia e investigación de Anthropic (Índice Económico 2026, Science Blog, interpretabilidad, BioMysteryBench, «How scientists use Claude», NLA; investigacion/serios/ 01-12, 14, 16, 17, 22-25, 30, 31): saturación 0.01–0.13, densidad 0.06–0.50, sangra 0–0.33, aire 0–0.16, naranja de datos 0–0.093 (el naranja de datos #eb6834 cae dentro del umbral del naranja de marca). Las capturas son pantallas reducidas: su contraste medido (2.3–7.3) sale bajo por el suavizado; las láminas propias rinden nítido. Los rangos se ensanchan un poco para fondos pastel del carrusel y portadas con collage.",
+      "fondo": [
+        "claro",
+        "medio/foto"
+      ],
+      "saturacion_media": [
+        0.0,
+        0.3
+      ],
+      "densidad_tinta": [
+        0.04,
+        0.6
+      ],
+      "sangra": [
+        0.0,
+        0.7
+      ],
+      "aire_max": [
+        0.0,
+        0.2
+      ],
+      "contraste": [
+        4.5,
+        30.0
+      ],
+      "naranja_area": [
+        0.0,
+        0.1
+      ]
+    },
+    "navidad": {
+      "tipos": [
+        "postal"
+      ],
+      "_fuente": "Medido sobre la felicitación de dic 2025 de Claude (tarjeta marfil sobre marco salvia, 3 cuadros) y gift.txt (terminal), investigacion/serios/ 26-29: saturación 0.09–0.13, densidad 0.15–0.33, sangra 0.33–0.96 (el marco salvia toca todo el borde), aire 0–0.05, fondo claro u oscuro. Aplica a toda lámina con \"tema\": \"navidad\".",
+      "fondo": [
+        "claro",
+        "oscuro",
+        "medio/foto"
+      ],
+      "saturacion_media": [
+        0.0,
+        0.25
+      ],
+      "densidad_tinta": [
+        0.05,
+        0.6
+      ],
+      "sangra": [
+        0.0,
+        1.0
+      ],
+      "aire_max": [
+        0.0,
+        0.23
+      ],
+      "contraste": [
+        3.0,
+        30.0
+      ],
+      "naranja_area": [
+        0.0,
+        0.05
+      ]
     }
   },
   "comunes": {

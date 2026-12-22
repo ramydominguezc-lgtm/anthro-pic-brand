@@ -1,0 +1,23 @@
+{
+ "tipo": "paper",
+ "fondo": "marfil",
+ "titulo": "Estudiar con IA:",
+ "subtitulo": "lo que funcionó este semestre",
+ "boton": "Leer el reporte",
+ "collage": {
+  "foto": "assets/fotos/libres/08-biblioteca-estantes-focos.jpg",
+  "panel": "noche",
+  "resalte": {
+   "fila": 3,
+   "col": 2
+  }
+ },
+ "fecha": "18 dic 2026",
+ "equipo": "Contenido ClaudeTec",
+ "temas": [
+  "Hábitos de estudio",
+  "Evaluación",
+  "Claude"
+ ],
+ "enlace": "claudetec.mx/reportes"
+}

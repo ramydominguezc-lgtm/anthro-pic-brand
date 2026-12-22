@@ -1,0 +1,114 @@
+{
+  "nombre": "Qué es una ventana de contexto, explicado en 45 segundos",
+  "duracion_objetivo": 45,
+  "notas": "Pieza explicativa seria, sin Clawd y sin cifras de ningún modelo. Solo hechos generales: la ventana de contexto es lo que el modelo tiene presente a la vez (instrucciones, archivos, mensajes y respuestas), se mide en tokens, y al llenarse cada herramienta lo maneja distinto (cortar, resumir o pedir una conversación nueva). La división en tokens del bloque de código es ilustrativa y el copy lo dice.",
+  "fondo": "greige",
+  "escenas": [
+    {
+      "tipo": "titular",
+      "duracion": 4.5,
+      "titulo": "Qué es una **ventana** de contexto",
+      "subtitulo": "Explicado en 45 segundos."
+    },
+    {
+      "tipo": "pila",
+      "duracion": 7.0,
+      "titulo": "Todo lo que Claude **tiene presente** a la vez",
+      "marco": "ventana de contexto",
+      "hojas": [
+        {
+          "etiqueta": "Instrucciones"
+        },
+        {
+          "etiqueta": "Tu archivo",
+          "lineas": 3
+        },
+        {
+          "etiqueta": "Tu pregunta"
+        },
+        {
+          "etiqueta": "Su respuesta",
+          "lineas": 3
+        }
+      ]
+    },
+    {
+      "tipo": "trazo",
+      "duracion": 4.5,
+      "forma": "circulo",
+      "titulo": "Se mide en **tokens**",
+      "subtitulo": "Pedazos de texto: a veces una palabra, a veces una parte."
+    },
+    {
+      "tipo": "codigo",
+      "duracion": 5.5,
+      "estilo": "plano",
+      "titulo": "Un texto, en **pedazos**",
+      "lineas": [
+        "texto: la ventana de contexto",
+        "tokens: la·vent·ana·de·cont·exto",
+        "nota: división ilustrativa"
+      ]
+    },
+    {
+      "tipo": "pila",
+      "duracion": 6.5,
+      "fondo": "azul",
+      "titulo": "Cuando ya no **cabe** más",
+      "marco": "ventana de contexto",
+      "desborde": true,
+      "hojas": [
+        {
+          "etiqueta": "Primer mensaje"
+        },
+        {
+          "etiqueta": "Un PDF largo",
+          "lineas": 3
+        },
+        {
+          "etiqueta": "Más preguntas"
+        },
+        {
+          "etiqueta": "Más respuestas",
+          "lineas": 3
+        },
+        {
+          "etiqueta": "Otro archivo"
+        },
+        {
+          "etiqueta": "Mensaje nuevo"
+        }
+      ]
+    },
+    {
+      "tipo": "titular",
+      "duracion": 4.5,
+      "fondo": "azul",
+      "transicion": "fundido",
+      "titulo": "Lo más **antiguo** puede quedar fuera",
+      "subtitulo": "Según la herramienta, se corta, se resume o te pide empezar otra conversación."
+    },
+    {
+      "tipo": "camino",
+      "modo": "lista",
+      "duracion": 6.5,
+      "titulo": "Para trabajar **mejor**",
+      "items": [
+        {
+          "titulo": "Un tema nuevo, una conversación nueva"
+        },
+        {
+          "titulo": "Pega solo lo que hace falta"
+        },
+        {
+          "titulo": "Pide un resumen antes de cambiar de conversación"
+        }
+      ]
+    },
+    {
+      "tipo": "cierre",
+      "duracion": 5.5,
+      "frase": "Otro concepto la próxima **semana**"
+    }
+  ]
+}

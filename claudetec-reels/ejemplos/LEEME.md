@@ -17,7 +17,24 @@ una persona real.
 | `08-bienvenida-enero.json` | Bienvenida de enero (salvia), **Clawd caminando** bajo el titular | foto 04 con píldora → titular + Clawd → notificaciones con fundido → cierre |
 | `09-resumen-semestre.json` | Resumen del semestre en datos (greige), sin Clawd | titular → trazo (lazo) → notificaciones con cifras marcadas «ejemplo» → cierre |
 
-Clawd va solo en 05, 07 y 08 (ganadores, comunidad, bienvenida); el tip de
+### Reels de 45 s (10–17)
+
+| Archivo | Qué prueba | Escenas |
+|---|---|---|
+| `10-navidad-lo-que-construimos.json` | Fin de año (azul con nieve, cierre en tinta), **Clawd caminando con gorro** | titular → camino (el año en 4 momentos) → código → foto 09 → ventana con clip → trazo → titular + Clawd → cierre |
+| `11-navidad-vacaciones-ritmo.json` | Ideas de vacaciones (arcilla con nieve), **Clawd con gorro** solo en la apertura | titular + Clawd → camino en modo lista → código plano → foto 13 → trazo → ventana con foto 03 → titular → cierre |
+| `12-ciencia-leer-paper.json` | Divulgación seria (crema), sin Clawd | trazo → **pasos** (4) → código plano → lista → foto 08 → titular en tinta → cierre |
+| `13-ciencia-ventana-contexto.json` | Explicación de un concepto (greige y azul), sin Clawd | titular → **pila** → trazo → código plano → pila con desborde → titular con fundido → lista → cierre |
+| `14-guia-proyecto-final-claude-code.json` | Guía de 4 pasos (lavanda), sin Clawd | titular a la izquierda → **pasos** (4) → código → ventana con clip de terminal → trazo → foto 12 → cierre |
+| `15-guia-5-habitos-estudiar.json` | Guía de 5 hábitos (crema), sin Clawd | trazo → **carpetas** (5, con nivel) → código plano → foto 01 → titular → cierre |
+| `16-comunidad-hackathon-invierno.json` | Evento (greige), **Clawd con bandera** en apertura y cierre | titular + Clawd → **camino** (agenda) → ventana con clip → notificaciones → código → trazo → foto 02 → cierre + Clawd |
+| `17-comunidad-staff-enero.json` | Convocatoria (salvia), **Clawd caminando** en titular y cierre | foto 11 → titular + Clawd → **carpetas** (4 áreas) → lista → ventana con clip → trazo → cierre + Clawd |
+
+Todo lo de 10–17 es de ejemplo: fechas, horarios, cupos, cifras, áreas y lugares
+(cada brief lo dice en `notas` y el copy lo marca donde aparece un dato). Los
+clips son los de prueba de `claudetec-posts/assets/videos-prueba/`.
+
+En los cortos, Clawd va solo en 05, 07 y 08 (ganadores, comunidad, bienvenida); el tip de
 Claude Code y la pieza de datos no lo llevan, como en el feed de Claude. Las
 cifras, equipos, fechas y puestos de 05–09 son de ejemplo (cada brief lo dice en
 `notas`; en 09 el propio copy lo marca).

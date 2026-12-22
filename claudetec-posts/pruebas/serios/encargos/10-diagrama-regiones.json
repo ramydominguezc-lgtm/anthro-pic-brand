@@ -1,0 +1,79 @@
+{
+ "tipo": "diagrama",
+ "fondo": "figura",
+ "animar": true,
+ "titulo": "Cómo revisamos un reporte",
+ "estilo": "regiones",
+ "grupos": [
+  {
+   "id": "tu",
+   "nombre": "Tú",
+   "sub": "lo que llevas",
+   "color": "azul"
+  },
+  {
+   "id": "claude",
+   "nombre": "Con Claude",
+   "sub": "paso a paso",
+   "color": "salvia"
+  }
+ ],
+ "nodos": [
+  {
+   "id": "datos",
+   "texto": "Tus datos y la rúbrica",
+   "grupo": "tu"
+  },
+  {
+   "id": "borrador",
+   "texto": "Tu borrador",
+   "grupo": "tu"
+  },
+  {
+   "id": "estructura",
+   "texto": "Revisar la estructura",
+   "grupo": "claude"
+  },
+  {
+   "id": "unidades",
+   "texto": "Revisar unidades y cifras",
+   "grupo": "claude"
+  },
+  {
+   "id": "tu2",
+   "texto": "Decides qué cambiar",
+   "fila": 3
+  },
+  {
+   "id": "fin",
+   "texto": "Reporte entregado",
+   "final": true
+  }
+ ],
+ "flechas": [
+  [
+   "datos",
+   "estructura"
+  ],
+  [
+   "borrador",
+   "unidades"
+  ],
+  [
+   "estructura",
+   "tu2"
+  ],
+  [
+   "unidades",
+   "tu2"
+  ],
+  [
+   "tu2",
+   "fin"
+  ]
+ ],
+ "numerar": true,
+ "figura": "Diagrama 1",
+ "hallazgo": "Claude revisa por partes; la decisión final es tuya",
+ "fuente": "Flujo del taller de reportes, nov 2026"
+}

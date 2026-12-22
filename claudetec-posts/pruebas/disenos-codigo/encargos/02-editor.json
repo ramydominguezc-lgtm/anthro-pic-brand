@@ -1,0 +1,27 @@
+{
+ "fondo": "marfil",
+ "tipo": "codigo",
+ "diseno": "editor",
+ "titulo": "Pídele que **revise** tu código, no que lo escriba",
+ "texto": "Claude te dice dónde está el problema y te deja arreglarlo.",
+ "archivo": "promedio.py",
+ "archivo2": "pruebas.py",
+ "ruta": "tarea-3  ›  promedio.py",
+ "codigo": [
+  "def promedio(notas):",
+  "    \"\"\"Promedio del parcial.\"\"\"",
+  "    total = 0",
+  "    for n in notas:",
+  "        total += n",
+  "    return total / len(notas)",
+  "",
+  "print(promedio([]))"
+ ],
+ "resaltar": 6,
+ "subrayar": "total / len(notas)",
+ "comentario": "Si la lista llega vacía, aquí divides entre cero. ¿Qué crees que debería devolver la función en ese caso?",
+ "botones": [
+  "Dame una pista",
+  "Lo intento yo"
+ ]
+}

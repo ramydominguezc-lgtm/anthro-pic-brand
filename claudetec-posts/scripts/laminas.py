@@ -895,10 +895,12 @@ def l_portada(L, lam, ctx):
         L.cursor(w / 2 + cw2 * 0.28, base_y + ch2 * 0.75, 64, llega)
     elif lam.get("notificaciones"):
         # se apilan una tras otra
-        for i, (tit, txt) in enumerate(lam["notificaciones"]):
-            x = [w * 0.42, -60, w * 0.50][i % 3]
+        xs = lam.get("notif_x") or [w * 0.42, -60, w * 0.50]     # notif_x: x de cada tarjeta (opcional)
+        for i, nt in enumerate(lam["notificaciones"]):
+            tit, txt = nt[0], nt[1]
+            x = xs[i % len(xs)]
             with L.entra(t1 - 0.15 + i * 0.25, 0.55, "sube", dy=36, opaco=2.5):
-                tarjeta_notif(L, x, y + i * 150, 600, tit, txt, opacidad=0.9)
+                tarjeta_notif(L, x, y + i * 150, 600, tit, txt, hora=nt[2] if len(nt) > 2 else None, opacidad=0.9)
     if lam.get("flecha", not foto):
         with L.entra(max(L.fin_anim - 0.5, 0.9), 0.6, "dibuja"):
             L.flecha_mano(w / 2 - 75, h - m * 1.25, 150, BLANCO if foto else color)
@@ -1066,7 +1068,11 @@ def _objeto(L, lam, ctx, y0, sale="abajo", limite=None, t0=0.8):
 def l_pasos(L, lam, ctx):
     """'Empieza en 3 pasos': tarjeta de enlace que se sale por la derecha, cursor encima,
     lista numerada debajo, todo a la izquierda (última lámina de Notion skills). El espacio
-    que sobra se reparte entre bloques en vez de quedar abajo."""
+    que sobra se reparte entre bloques en vez de quedar abajo. Con `estilo` (demo, nodos,
+    diagonal, tareas, tarjetas) la lista sale con los estilos de los reels (laminas_listas.py)."""
+    if lam.get("estilo"):
+        import laminas_listas
+        return laminas_listas.pasos_estilo(L, lam, ctx)
     w, h, m = ctx["w"], ctx["h"], ctx["m"]
     x_txt = m + 88
     # 44 px si cada paso cabe en dos renglones; si no, 40 (como antes de la ronda 7)
@@ -1544,7 +1550,7 @@ def l_cierre(L, lam, ctx):
         if len(prueba) <= 4 and cand * 1.08 * len(prueba) <= h * 0.44:
             px, ls = cand, prueba
             break
-    bloque = px * 1.08 * len(ls) + (150 if lam.get("enlace") else 0)
+    bloque = px * 1.08 * len(ls) + (150 if lam.get("enlace") else 0) + (90 if lam.get("datos") else 0)
     y = (h - bloque) / 2 + px * 0.8
     with L.palabras(0.2, por=0.1):
         yb = L.rico(ls, w / 2, y, "serif", px, color, 1.08, ancla="middle", tracking=-1.2)
@@ -1558,6 +1564,16 @@ def l_cierre(L, lam, ctx):
             L.caja(x, y, tw, 100, rx=50)
             L.icono("globo", x + 40, y + 31, 38)
             L.plano(lam["enlace"], x + 100, y + 63, "sans", 500, 34, TINTA)
+    if lam.get("datos"):
+        # píldoras con contorno bajo el enlace (fecha de cierre, lugar), centradas
+        px_d = 26
+        anchos = [ancho(t, "sans", 500, px_d) + round(px_d * 1.5) + round(px_d * 1.05) + px_d * 0.45 for _, t in lam["datos"]]
+        xd = (w - sum(anchos) - 16 * (len(anchos) - 1)) / 2
+        yd = (yb + 90 + 100 + 44) if lam.get("enlace") else yb + 60
+        with L.entra(t1 + 0.15, 0.45, "fade"):
+            for (ico, t), aw_ in zip(lam["datos"], anchos):
+                L.pildora(t, xd, yd, px_d, icono=ico, stroke=color, color=color)
+                xd += aw_ + 16
     if lam.get("aviso"):
         with L.entra(t1 + 0.2, 0.5, "fade"):
             if ctx.get("life"):
@@ -1697,6 +1713,9 @@ def _serios(encargo, lam):
     """Carga laminas_serios.py (tipos de ciencia y tema navidad) la primera vez que se pide.
     Devuelve el módulo, o None si el encargo no lo necesita y todavía no se ha cargado."""
     global _SERIOS
+    if lam["tipo"] == "codigo" and "codigo" not in TIPOS:
+        import laminas_codigo                       # lámina de prompt o código (diez diseños)
+        TIPOS.update(laminas_codigo.TIPOS_CODIGO)
     if _SERIOS is None and (lam["tipo"] not in TIPOS or encargo.get("tema") or lam.get("tema")):
         import laminas_serios
         TIPOS.update(laminas_serios.TIPOS_SERIOS)
@@ -1998,13 +2017,20 @@ def animar_lamina(encargo, i, base, vista=False, cuadros=True):
     t0 = time.time()
     ensayo = armar_lamina(encargo, i, t=0.0)          # solo para saber cuándo acaban las entradas
     fin = ensayo.fin_anim
+    # Láminas con escena larga (codigo, pasos con estilo): si las entradas no caben en el clip de
+    # 7 s, el reloj corre más rápido (k > 1) en vez de cortar lo último (notas, flechas).
+    lam = laminas_de(encargo)[i]
+    k = 1.0
+    if (lam["tipo"] == "codigo" or (lam["tipo"] == "pasos" and lam.get("estilo"))) and fin > 4.2:
+        k = fin / 4.2
+        fin = 4.2
     total = duracion(fin)
     fps = 15 if vista else FPS
     n_cuadros = round(total * fps)
     fondo = None
     svgs = []
-    for k in range(n_cuadros):
-        L = armar_lamina(encargo, i, k / fps, total)
+    for c in range(n_cuadros):
+        L = armar_lamina(encargo, i, c / fps * k, total * k)
         if L.fondo_n > 1 and not L.fondo_movil:
             # la foto de fondo desenfocada es cara de rasterizar: se hace una vez y se pega como imagen
             if fondo is None:
@@ -2025,8 +2051,8 @@ def animar_lamina(encargo, i, base, vista=False, cuadros=True):
     if cuadros:
         sel = []
         for ts in tiempos_hoja(fin, total):
-            k = min(n_cuadros - 1, max(0, round(ts * fps)))
-            sel.append((k / fps, pngs[k]))
+            c = min(n_cuadros - 1, max(0, round(ts * fps)))
+            sel.append((c / fps, pngs[c]))
         hoja_cuadros(sel, base + "-cuadros.jpg", fps)
     mb = os.path.getsize(base + ".mp4") / 1e6
     print(f"{os.path.basename(base)}.mp4: {total:.1f} s, entradas hasta {fin:.1f} s, {n_cuadros} cuadros "

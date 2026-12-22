@@ -59,7 +59,8 @@
         "convocatoria",
         "evento",
         "texto",
-        "cierre"
+        "cierre",
+        "codigo"
       ],
       "_fuente": "Medido sobre 6 láminas del carrusel Notion skills y 3 láminas planas de Claude (tanda2, dic 2026): saturación 0.02–0.10, densidad 0.17–0.48, sangra 0–0.62, aire 0–0.23, contraste 5.3–12.9. Los fondos pastel (arcilla, lavanda, salvia) suben la saturación media.",
       "fondo": [

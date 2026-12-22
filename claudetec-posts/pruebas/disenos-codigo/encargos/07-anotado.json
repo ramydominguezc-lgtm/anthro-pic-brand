@@ -1,0 +1,29 @@
+{
+ "fondo": "crema",
+ "tipo": "codigo",
+ "diseno": "anotado",
+ "titulo": "Un buen prompt tiene **cuatro** partes",
+ "partes": [
+  {
+   "etiqueta": "Contexto",
+   "texto": "Voy en segundo semestre y tengo examen de cálculo el lunes.",
+   "color": "salvia"
+  },
+  {
+   "etiqueta": "Tarea",
+   "texto": "Explícame la regla de la cadena con un ejemplo.",
+   "color": "azul"
+  },
+  {
+   "etiqueta": "Formato",
+   "texto": "Usa pasos cortos y una tabla al final.",
+   "color": "lavanda"
+  },
+  {
+   "etiqueta": "Límite",
+   "texto": "No resuelvas mi tarea: solo el ejemplo.",
+   "color": "arena"
+  }
+ ],
+ "tip": "No hace falta que vayan en orden ni que siempre estén las cuatro. Con el contexto y la tarea ya se nota la diferencia."
+}

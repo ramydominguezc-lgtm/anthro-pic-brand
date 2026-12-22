@@ -1,0 +1,108 @@
+{
+ "carrusel": true,
+ "fondo": "greige",
+ "formato": "post",
+ "animar": true,
+ "laminas": [
+  {
+   "tipo": "portada",
+   "serie": "Convocatoria abierta · cierra el 18 de diciembre",
+   "titulo": "Te estamos **buscando**",
+   "bajada": "Se abren dos coordinaciones en ClaudeTec.",
+   "notificaciones": [
+    [
+     "Director de TI",
+     "Herramientas, web y soporte en eventos",
+     "Abierta"
+    ],
+    [
+     "Director de Sostenibilidad",
+     "Eventos con menos huella y más impacto",
+     "Abierta"
+    ]
+   ],
+   "notif_x": [
+    430,
+    150
+   ],
+   "foto": "assets/fotos/libres/07-hackathon-sala-equipos-laptops.jpg"
+  },
+  {
+   "tipo": "pasos",
+   "estilo": "tareas",
+   "titulo": "Se busca director de **TI**",
+   "texto": "Mantén funcionando la tecnología de ClaudeTec: herramientas, web y eventos.",
+   "panel": "Director de TI",
+   "contador": "Qué harás",
+   "foco": 0,
+   "pasos": [
+    {
+     "titulo": "Herramientas y cuentas",
+     "texto": "Administrar las herramientas y cuentas del grupo."
+    },
+    {
+     "titulo": "Web y automatizaciones",
+     "texto": "Construir y mantener nuestra web y automatizaciones."
+    },
+    {
+     "titulo": "Soporte en eventos",
+     "texto": "Dar soporte técnico en talleres y hackathons."
+    }
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "estilo": "diagonal",
+   "titulo": "Se busca director de **Sostenibilidad**",
+   "texto": "Haz que cada evento de ClaudeTec deje menos huella y más impacto.",
+   "rotulo_paso": "Qué harás · {k} de {n}",
+   "pasos": [
+    {
+     "titulo": "Eventos con menos **huella**",
+     "texto": "Diseñar iniciativas para reducir el impacto de nuestros eventos."
+    },
+    {
+     "titulo": "IA con **impacto**",
+     "texto": "Impulsar proyectos de IA con impacto social y ambiental."
+    },
+    {
+     "titulo": "Medir y **comunicar**",
+     "texto": "Medir y comunicar lo que logramos como grupo."
+    }
+   ]
+  },
+  {
+   "tipo": "convocatoria",
+   "estado": "Abierta · cierra el 18 de diciembre",
+   "titulo": "**Postúlate** aquí",
+   "texto": "El link está en claudetec.com y en nuestra bio.",
+   "datos": [
+    [
+     "calendario",
+     "Cierre: 18 de diciembre"
+    ],
+    [
+     "globo",
+     "claudetec.com"
+    ]
+   ],
+   "foto": "assets/fotos/libres/01-estudiantes-laptops-mesa.jpg",
+   "clawd": {
+    "pose": "bandera",
+    "posicion": "repisa"
+   }
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Súmate al equipo de **ClaudeTec**",
+   "enlace": "claudetec.com",
+   "datos": [
+    [
+     "calendario",
+     "Cierre: 18 de diciembre"
+    ]
+   ],
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

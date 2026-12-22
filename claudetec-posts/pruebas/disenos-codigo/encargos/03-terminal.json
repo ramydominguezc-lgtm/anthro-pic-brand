@@ -1,0 +1,48 @@
+{
+ "fondo": "salvia",
+ "tipo": "codigo",
+ "diseno": "terminal",
+ "titulo": "En tu proyecto, pide **pruebas** y que te las explique",
+ "carpeta": "~/proyecto-final",
+ "pedido": "agrega pruebas a calculadora.py y explícame qué revisa cada una",
+ "lineas": [
+  {
+   "tipo": "herramienta",
+   "texto": "Read(calculadora.py)"
+  },
+  {
+   "tipo": "salida",
+   "texto": "Leí 42 líneas"
+  },
+  {
+   "tipo": "herramienta",
+   "texto": "Write(test_calculadora.py)"
+  },
+  {
+   "tipo": "mas",
+   "texto": "def test_divide_entre_cero():"
+  },
+  {
+   "tipo": "mas",
+   "texto": "    with pytest.raises(ZeroDivisionError):"
+  },
+  {
+   "tipo": "mas",
+   "texto": "        dividir(5, 0)"
+  },
+  {
+   "tipo": "herramienta",
+   "texto": "Bash(pytest -q)"
+  },
+  {
+   "tipo": "ok",
+   "texto": "6 passed in 0.04s"
+  },
+  {
+   "tipo": "texto",
+   "texto": "La 4 revisa qué pasa si divides entre cero."
+  }
+ ],
+ "nota": "Pídele que explique cada prueba antes de aceptarla: así aprendes a escribir las tuyas.",
+ "apunta": 8
+}

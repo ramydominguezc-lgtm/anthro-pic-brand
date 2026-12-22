@@ -35,6 +35,13 @@ pública design-without-ai-look.
 - **Muchos elementos chicos compitiendo** (la pieza de Talleres: tablas,
   íconos, cintillas y logos de patrocinadores juntos). → Una pieza, una idea. Si
   hay cuatro talleres, es un carrusel de cuatro fichas.
+- **Una sola tarjeta y una flecha** (un prompt o 3 líneas de código y medio lienzo vacío).
+  → Una escena completa: `codigo` con un `diseno` (conversación con notas, editor con el
+  comentario de Claude, terminal con diff, antes y después…).
+- **Panel con interruptores inventado** para una función de la app. → La captura real de
+  Claude (`captura` en `paso`); para lo que no es de la app, `pasos` con `estilo`.
+- **Lista 01 02 03 con filetes y numeral gris** que deja la lámina vacía. → `pasos` con
+  `estilo` (`nodos`, `diagonal`, `tareas`, `tarjetas`, `demo`).
 - **Franja vacía grande.** → La plantilla hace crecer el texto o la foto.
   (auto: `aire_max` ≤ 13 % del alto)
 - **La foto en un recuadro con margen.** → A sangre, tocando el borde.

@@ -1,0 +1,44 @@
+{
+ "fondo": "salvia",
+ "tipo": "codigo",
+ "diseno": "antes_despues",
+ "titulo": "De apuntes revueltos a una **guía** de estudio",
+ "antes": {
+  "lineas": [
+   "clase 12, respiración",
+   "glucólisis en citoplasma",
+   "ATP: cuántos?",
+   "mitocondria = Krebs",
+   "cadena de electrones",
+   "ver diapo 14",
+   "fermentación?? examen",
+   "oxígeno al final"
+  ],
+  "tachar": [
+   5
+  ]
+ },
+ "prompt": "Ordena mis apuntes en una guía con 3 temas y 3 preguntas para practicar.",
+ "despues": {
+  "titulo": "Respiración celular",
+  "secciones": [
+   {
+    "titulo": "Glucólisis",
+    "texto": "En el citoplasma. La glucosa se parte en dos piruvatos."
+   },
+   {
+    "titulo": "Ciclo de Krebs",
+    "texto": "En la mitocondria. Libera CO₂ y carga transportadores."
+   },
+   {
+    "titulo": "Cadena de electrones",
+    "texto": "El oxígeno recibe los electrones al final."
+   }
+  ],
+  "preguntas": [
+   "¿Dónde ocurre la glucólisis?",
+   "¿Qué pasa sin oxígeno?",
+   "¿Qué fase produce más ATP?"
+  ]
+ }
+}

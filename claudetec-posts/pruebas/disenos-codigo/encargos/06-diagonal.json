@@ -1,0 +1,26 @@
+{
+ "fondo": "azul",
+ "tipo": "codigo",
+ "diseno": "diagonal",
+ "titulo": "De un prompt a tus **tarjetas** de estudio",
+ "tarjetas": [
+  {
+   "tipo": "prompt",
+   "etiqueta": "Tu prompt",
+   "texto": "Hazme 3 tarjetas de estudio sobre la mitosis: una pregunta por tarjeta y la respuesta atrás."
+  },
+  {
+   "tipo": "respuesta",
+   "etiqueta": "Claude",
+   "texto": "Listo. Van de la más fácil a la más difícil. Voltea cada una solo cuando ya tengas tu respuesta."
+  },
+  {
+   "tipo": "resultado",
+   "etiqueta": "Lo que sale",
+   "texto": "¿En qué fase se separan las cromátidas hermanas?",
+   "boton": "Voltear",
+   "pie": "Tarjeta 1 de 3",
+   "total": 3
+  }
+ ]
+}

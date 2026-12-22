@@ -47,9 +47,16 @@ bienvenidas y cierres; el motor busca dónde no pise texto ni logos. Ver
 
 ## Tipos de lámina
 
-`portada`, `paso`, `pasos`, `nivel`, `tabla`, `resultado`, `practica`,
+`portada`, `paso`, `pasos`, `nivel`, `tabla`, `resultado`, `practica`, `codigo`,
 `convocatoria`, `evento`, `texto`, `collage`, `cierre`. Qué lleva cada uno y cómo se ve está
 en `references/encargos.md`; un ejemplo de cada uno en `ejemplos/carruseles/`.
+
+**Prompt o código (`codigo`)**: diez diseños con `diseno` (`conversacion`, `editor`, `terminal`,
+`contraste`, `foco`, `diagonal`, `anotado`, `foto`, `antes_despues`, `plantilla`). Úsalos en vez de
+un `paso` con una sola tarjeta de prompt: una lámina de una tarjeta y una flecha se ve vacía.
+**Listas**: `pasos` con `estilo` (`demo`, `nodos`, `diagonal`, `tareas`, `tarjetas`) en vez del
+índice 01 02 03. Si la lámina es de una función de la app, usa una captura real (`captura`), no un
+panel con interruptores inventado.
 
 **Posts serios** (ciencia, datos, investigación, como el Science Blog y el Índice Económico de
 Anthropic): `grafica` (líneas, barras, puntos, con marco greige, tarjeta marfil y pie

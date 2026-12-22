@@ -1,0 +1,14 @@
+{
+ "fondo": "marfil",
+ "tipo": "codigo",
+ "diseno": "plantilla",
+ "titulo": "Una plantilla para **estudiar** cualquier tema",
+ "plantilla": "Explícame [tema] como si yo fuera [nivel]. Luego hazme [número] preguntas, una a la vez, y no me des la respuesta hasta que lo intente.",
+ "ejemplo": "Explícame la oferta y la demanda como si yo fuera de primer semestre. Luego hazme 3 preguntas, una a la vez, y no me des la respuesta hasta que lo intente.",
+ "valores": [
+  "la oferta y la demanda",
+  "de primer semestre",
+  "3 preguntas"
+ ],
+ "tip": "Guárdala en tus notas y cambia solo lo que va en los huecos."
+}

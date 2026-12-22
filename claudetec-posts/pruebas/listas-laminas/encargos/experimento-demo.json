@@ -1,0 +1,40 @@
+{
+ "fondo": "greige",
+ "tipo": "pasos",
+ "estilo": "demo",
+ "titulo": "Un experimento",
+ "pasos": [
+  {
+   "titulo": "Haz una **pregunta** que se pueda medir",
+   "texto": "No si la música sirve, sino cuánto cambia tu calificación.",
+   "muestra": {
+    "etiqueta": "Pregunta",
+    "texto": "¿Cuántos puntos sube mi calificación si estudio con música?"
+   }
+  },
+  {
+   "titulo": "Cambia **una** sola cosa",
+   "texto": "Si cambias dos a la vez, no sabrás cuál funcionó.",
+   "muestra": {
+    "etiqueta": "Lo único que cambia",
+    "texto": "Con música. Mismo horario, mismo lugar, mismas horas."
+   }
+  },
+  {
+   "titulo": "Ten un grupo de **control**",
+   "texto": "Gente parecida, sin el cambio, para comparar.",
+   "muestra": {
+    "etiqueta": "Grupos",
+    "texto": "Grupo A estudia con música. Grupo B, en silencio."
+   }
+  },
+  {
+   "titulo": "Decide **antes** qué vas a medir",
+   "texto": "Así no eliges el resultado que te conviene.",
+   "muestra": {
+    "tipo": "prompt",
+    "texto": "Antes de empezar, ayúdame a definir qué voy a medir y cómo."
+   }
+  }
+ ]
+}

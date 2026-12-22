@@ -22,6 +22,9 @@ NO_TEXTO = {"estilo", "forma", "tema", "variante", "motivo", "pose_clawd", "imag
             "flechas", "panel", "resalte", "icono", "id", "grupo", "color", "valores", "puntos", "error", "x", "y",
             "desde", "hasta", "min", "max", "paso", "decimales", "rotulo_en", "foco"}
 
+# Campos con código o comandos: ahí « / » es una división, no un separador decorativo.
+CODIGO = {"codigo", "subrayar", "lineas", "pedido"}
+
 CLICHES = ["revoluciona", "potencia tu", "descubre el poder", "no te lo pierdas", "increíble", "next level",
            "el futuro es ahora", "al siguiente nivel", "imperdible", "únete a la revolución",
            "game changer", "desbloquea"]
@@ -84,7 +87,7 @@ def vicios(enc):
             v.append(f"Emoji o símbolo decorativo en «{k}».")
         if "—" in t or " – " in t:
             v.append(f"Guion largo en «{k}»: usa coma, punto o dos puntos.")
-        if re.search(r"\s/\s", t):
+        if re.search(r"\s/\s", t) and k not in CODIGO:
             v.append(f"Diagonal como separador en «{k}»: usa un punto medio o una línea.")
         for palabra in re.findall(r"\b[A-ZÁÉÍÓÚÑ]{5,}\b", t):
             if palabra in SIGLAS or (k == "figura" and palabra in ROTULOS_FIGURA):
@@ -99,7 +102,7 @@ def vicios(enc):
     tit = (enc.get("titular") or enc.get("titulo") or enc.get("frase") or "").replace("**", "")
     # Portadas, convocatorias, eventos y cierres: 10 palabras. Láminas interiores de un
     # carrusel: hasta 14, como las de Claude ("Skills teach Claude your specific workflows...").
-    limite = 14 if enc.get("_lamina") and enc["tipo"] in ("paso", "practica", "tabla", "resultado", "nivel", "grafica",
+    limite = 14 if enc.get("_lamina") and enc["tipo"] in ("paso", "practica", "tabla", "resultado", "nivel", "grafica", "codigo",
                                                          "hallazgos", "diagrama", "cifra_contexto") else 10
     if len(tit.split()) > limite:
         v.append(f"Titular de {len(tit.split())} palabras: más de {limite} se lee como párrafo.")
@@ -134,7 +137,7 @@ def vicios_collage(enc):
 
 # Clawd va en eventos, convocatorias, celebraciones, bienvenidas y cierres informales; nunca en
 # datos, comparativas ni pasos de cómo hacer algo (assets/clawd/LEEME.md).
-SIN_CLAWD = ("tabla", "resultado", "practica", "pasos", "nivel", "paso", "grafica", "hallazgos", "paper",
+SIN_CLAWD = ("tabla", "resultado", "practica", "pasos", "nivel", "paso", "codigo", "grafica", "hallazgos", "paper",
              "cifra_contexto", "diagrama", "titulo_partido")
 OSCUROS = {"tinta", "#141413"}
 

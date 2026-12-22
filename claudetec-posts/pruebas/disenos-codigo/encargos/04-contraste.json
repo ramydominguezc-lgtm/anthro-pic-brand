@@ -1,0 +1,15 @@
+{
+ "fondo": "lavanda",
+ "tipo": "codigo",
+ "diseno": "contraste",
+ "titulo": "Pide una **pista**, no el resultado",
+ "mal": {
+  "prompt": "Resuélveme el ejercicio 4 de la tarea de física.",
+  "respuesta": "Claro. La velocidad final es 3.2 m/s. Primero se aplica la conservación del momento..."
+ },
+ "bien": {
+  "prompt": "Este es el ejercicio 4. Dame solo la primera pista y espera a que lo intente.",
+  "respuesta": "Pista: en un choque elástico se conservan dos cosas. ¿Cuáles? Plantea la ecuación y me la enseñas."
+ },
+ "por_que": "Si te da el resultado, la tarea la hizo Claude. Si te da una pista, el ejercicio sigue siendo tuyo y lo vas a recordar en el examen."
+}

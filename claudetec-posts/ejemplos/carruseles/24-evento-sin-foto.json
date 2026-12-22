@@ -1,0 +1,42 @@
+{
+ "tipo": "evento",
+ "fondo": "marfil",
+ "titulo": "Noche de demos",
+ "subtitulo": "Cinco equipos muestran lo que construyeron con Claude este semestre",
+ "datos": [
+  [
+   "calendario",
+   "Jueves 5 de febrero"
+  ],
+  [
+   "reloj",
+   "18:30"
+  ],
+  [
+   "lugar",
+   "Biblioteca, sala 3"
+  ]
+ ],
+ "agenda": [
+  [
+   "Movilidad",
+   "Equipo Ruta"
+  ],
+  [
+   "Salud",
+   "Equipo Pulso"
+  ],
+  [
+   "Finanzas",
+   "Equipo Caja"
+  ],
+  [
+   "Educación",
+   "Equipo Tutor"
+  ],
+  [
+   "Energía",
+   "Equipo Watt"
+  ]
+ ]
+}

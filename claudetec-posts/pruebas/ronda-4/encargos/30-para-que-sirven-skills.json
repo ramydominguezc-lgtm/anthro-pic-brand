@@ -1,0 +1,91 @@
+{
+ "carrusel": true,
+ "fondo": "azul",
+ "contador": true,
+ "laminas": [
+  {
+   "tipo": "portada",
+   "serie": "Para qué sirve · Ep. 1",
+   "titulo": "Para qué sirven las **Skills** de Claude",
+   "bajada": "Enséñale una vez cómo haces las cosas",
+   "flecha": true,
+   "carpetas": [
+    [
+     "Reportes",
+     "marfil"
+    ],
+    [
+     "Citas APA",
+     "salvia"
+    ],
+    [
+     "Minutas",
+     "lavanda"
+    ]
+   ]
+  },
+  {
+   "tipo": "paso",
+   "titulo": "Una **Skill** es una carpeta de instrucciones que Claude abre cuando la necesita",
+   "texto": "Guarda ahí tu formato, tus ejemplos y tus reglas.",
+   "ui": {
+    "encabezado": "Tus Skills",
+    "sub": "3 instaladas",
+    "filas": [
+     [
+      "reporte-lab",
+      "Formato de tus reportes de laboratorio"
+     ],
+     [
+      "citas-apa",
+      "Referencias en APA 7"
+     ],
+     [
+      "minutas",
+      "Acuerdos de cada junta de equipo"
+     ]
+    ]
+   },
+   "flecha": true
+  },
+  {
+   "tipo": "paso",
+   "titulo": "Claude la usa solo cuando tu pedido coincide",
+   "prompt": "Arma el reporte de la práctica 4 con estos datos del osciloscopio.",
+   "respuesta": "Usé tu Skill de reportes: portada, objetivo, resultados y conclusiones en tu formato."
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Prompt, Proyecto o **Skill**: cuándo usar cada uno",
+   "anchos": [
+    0.34,
+    0.66
+   ],
+   "resaltar_fila": 3,
+   "filas": [
+    [
+     "Herramienta",
+     "Úsala para"
+    ],
+    [
+     "Prompt",
+     "Algo que pides una sola vez"
+    ],
+    [
+     "Proyecto",
+     "El material de una materia"
+    ],
+    [
+     "Skill",
+     "Un proceso que repites cada semana"
+    ]
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Escribe tu primera Skill esta semana",
+   "enlace": "docs.claude.com",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

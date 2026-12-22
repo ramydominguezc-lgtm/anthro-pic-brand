@@ -1,0 +1,91 @@
+{
+ "carrusel": true,
+ "fondo": "greige",
+ "foto_fondo": "assets/fotos/libres/09-grupo-celebrando-luz-calida.jpg",
+ "laminas": [
+  {
+   "tipo": "portada",
+   "titulo": "Así se vio nuestro **semestre** de otoño",
+   "bajada": "Cuatro meses de talleres, charlas y proyectos",
+   "flecha": true,
+   "carpetas": [
+    [
+     "Talleres",
+     "marfil"
+    ],
+    [
+     "Charlas",
+     "salvia"
+    ],
+    [
+     "Proyectos",
+     "lavanda"
+    ],
+    [
+     "Comunidad",
+     "arcilla"
+    ]
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "El semestre en **números**",
+   "carpeta": "Otoño 2026",
+   "anchos": [
+    0.46,
+    0.27,
+    0.27
+   ],
+   "resaltar_columna": 2,
+   "filas": [
+    [
+     "Actividad",
+     "Sesiones",
+     "Asistentes"
+    ],
+    [
+     "Talleres",
+     "12",
+     "418"
+    ],
+    [
+     "Charlas",
+     "6",
+     "530"
+    ],
+    [
+     "Proyectos guiados",
+     "4",
+     "76"
+    ]
+   ],
+   "fuente": "Datos de ejemplo. Cambia por los reales antes de publicar."
+  },
+  {
+   "tipo": "resultado",
+   "titulo": "Quienes fueron a tres talleres terminaron más **proyectos**",
+   "texto": "Proyectos terminados por cada 40 miembros. Datos de ejemplo.",
+   "opciones": [
+    {
+     "nombre": "Fueron a 3 talleres o más",
+     "valor": 27,
+     "de": 40,
+     "propia": true
+    },
+    {
+     "nombre": "Fueron a uno o dos",
+     "valor": 13,
+     "de": 40,
+     "propia": false
+    }
+   ],
+   "fuente": "Datos de ejemplo. Registro de asistencia de otoño."
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Gracias por un semestre lleno de preguntas",
+   "enlace": "claudetec.mx/otono",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

@@ -1,0 +1,38 @@
+{
+ "tipo": "evento",
+ "fondo": "salvia",
+ "titulo": "Club de **lectura** sobre IA, un capítulo a la vez",
+ "subtitulo": "Leemos por nuestra cuenta, platicamos en persona y usamos Claude para preparar preguntas",
+ "datos": [
+  [
+   "calendario",
+   "Martes, cada dos semanas"
+  ],
+  [
+   "reloj",
+   "18:00"
+  ],
+  [
+   "lugar",
+   "Centro de estudiantes, sala 3"
+  ]
+ ],
+ "agenda": [
+  [
+   "Capítulos 1 y 2",
+   "26 de enero"
+  ],
+  [
+   "Capítulos 3 y 4",
+   "9 de febrero"
+  ],
+  [
+   "Capítulos 5 y 6",
+   "23 de febrero"
+  ],
+  [
+   "Cierre y siguiente libro",
+   "9 de marzo"
+  ]
+ ]
+}

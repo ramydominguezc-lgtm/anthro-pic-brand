@@ -2,25 +2,117 @@
   "_fuente": "Medido con scripts/medir.py sobre 9 publicaciones de @claudeai en Threads (dic 2026): portada de carrusel, 3 láminas con ficha, tabla, infografía, gráfica, video de persona y video documental. Muestra chica: los rangos se ensanchan un poco respecto a lo medido.",
   "familias": {
     "foto": {
-      "tipos": ["portada", "ficha", "evento", "cierre"],
-      "fondo": ["claro", "oscuro", "medio/foto"],
-      "saturacion_media": [0.08, 0.85],
-      "densidad_tinta": [0.40, 0.92],
-      "sangra": [0.30, 0.92]
+      "tipos": [
+        "portada",
+        "ficha",
+        "evento",
+        "cierre"
+      ],
+      "fondo": [
+        "claro",
+        "oscuro",
+        "medio/foto"
+      ],
+      "saturacion_media": [
+        0.08,
+        0.85
+      ],
+      "densidad_tinta": [
+        0.4,
+        0.92
+      ],
+      "sangra": [
+        0.3,
+        0.92
+      ]
     },
     "editorial": {
-      "tipos": ["dato", "cita"],
-      "fondo": ["claro"],
-      "saturacion_media": [0.0, 0.08],
-      "densidad_tinta": [0.05, 0.40],
-      "sangra": [0.0, 0.20]
+      "tipos": [
+        "dato",
+        "cita"
+      ],
+      "fondo": [
+        "claro"
+      ],
+      "saturacion_media": [
+        0.0,
+        0.08
+      ],
+      "densidad_tinta": [
+        0.05,
+        0.4
+      ],
+      "sangra": [
+        0.0,
+        0.2
+      ]
+    },
+    "plano": {
+      "tipos": [
+        "portada",
+        "paso",
+        "pasos",
+        "nivel",
+        "tabla",
+        "resultado",
+        "practica",
+        "convocatoria",
+        "evento",
+        "texto",
+        "cierre"
+      ],
+      "_fuente": "Medido sobre 6 láminas del carrusel Notion skills y 3 láminas planas de Claude (tanda2, dic 2026): saturación 0.02–0.10, densidad 0.17–0.48, sangra 0–0.62, aire 0–0.23, contraste 5.3–12.9. Los fondos pastel (arcilla, lavanda, salvia) suben la saturación media.",
+      "fondo": [
+        "claro",
+        "medio/foto"
+      ],
+      "saturacion_media": [
+        0.0,
+        0.3
+      ],
+      "densidad_tinta": [
+        0.05,
+        0.6
+      ],
+      "sangra": [
+        0.0,
+        0.7
+      ],
+      "aire_max": [
+        0.0,
+        0.23
+      ],
+      "contraste": [
+        4.5,
+        30.0
+      ],
+      "naranja_area": [
+        0.0,
+        0.05
+      ]
     }
   },
   "comunes": {
-    "naranja_area": [0.0, 0.04],
-    "aire_max": [0.0, 0.133],
-    "colores_presentes": [1, 6],
-    "contraste": [7.0, 30.0]
+    "naranja_area": [
+      0.0,
+      0.04
+    ],
+    "aire_max": [
+      0.0,
+      0.133
+    ],
+    "colores_presentes": [
+      1,
+      6
+    ],
+    "contraste": [
+      7.0,
+      30.0
+    ]
   },
-  "proporciones": {"post": 0.8, "story": 0.5625, "cuadrado": 1.0}
+  "proporciones": {
+    "post": 0.8,
+    "story": 0.5625,
+    "cuadrado": 1.0
+  }
 }

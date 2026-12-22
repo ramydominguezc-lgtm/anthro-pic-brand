@@ -1,0 +1,23 @@
+{
+ "tipo": "convocatoria",
+ "fondo": "salvia",
+ "estado": "Abierta · cierra el 14 de febrero",
+ "pregunta": "¿Tienes una idea para mejorar el campus?",
+ "titulo": "Reto **Campus con IA**",
+ "texto": "Equipos de 3 a 5. Mentoría cada semana y demo final con jurado.",
+ "datos": [
+  [
+   "usuarios",
+   "Todas las carreras"
+  ],
+  [
+   "calendario",
+   "6 semanas"
+  ],
+  [
+   "lugar",
+   "Presencial y en línea"
+  ]
+ ],
+ "foto": "assets/fotos/libres/04-campus-estudiantes-arco.jpg"
+}

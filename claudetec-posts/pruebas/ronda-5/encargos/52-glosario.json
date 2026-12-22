@@ -1,0 +1,81 @@
+{
+ "carrusel": true,
+ "fondo": "azul",
+ "contador": true,
+ "laminas": [
+  {
+   "tipo": "portada",
+   "serie": "Glosario · Ep. 1",
+   "titulo": "Cuatro **palabras** que vas a oír en cada taller",
+   "flecha": true,
+   "prompt": "Explícame qué es un token como si fuera mi primer día usando Claude.",
+   "respuesta": "Un token es un pedazo de texto: a veces una palabra entera y a veces solo una parte."
+  },
+  {
+   "tipo": "paso",
+   "titulo": "La **ventana de contexto** es todo lo que Claude tiene a la vista",
+   "texto": "Si algo no está ahí, Claude no lo sabe. Por eso conviene adjuntar tu material.",
+   "ui": {
+    "encabezado": "Contexto de este chat",
+    "sub": "Lo que Claude puede leer ahora",
+    "filas": [
+     [
+      "Tu mensaje",
+      "La pregunta de hoy"
+     ],
+     [
+      "apuntes.pdf",
+      "32 páginas de Mecánica"
+     ],
+     [
+      "Historial",
+      "Lo que hablaron antes en el chat"
+     ]
+    ]
+   },
+   "flecha": true
+  },
+  {
+   "tipo": "texto",
+   "texto": "Un agente es Claude trabajando en varios pasos con herramientas: busca, lee archivos y decide qué sigue hasta terminar.",
+   "marcar": "decide qué sigue"
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "El **glosario** completo, para guardar",
+   "anchos": [
+    0.3,
+    0.7
+   ],
+   "resaltar_fila": 1,
+   "filas": [
+    [
+     "Palabra",
+     "Qué significa"
+    ],
+    [
+     "Prompt",
+     "Tu pedido a Claude"
+    ],
+    [
+     "Token",
+     "Pedazo de texto que procesa"
+    ],
+    [
+     "Contexto",
+     "Lo que Claude ve ahora"
+    ],
+    [
+     "Agente",
+     "Claude trabajando con herramientas"
+    ]
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Guarda el glosario para tu próximo taller",
+   "enlace": "claudetec.mx/glosario",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

@@ -1,0 +1,66 @@
+{
+ "carrusel": true,
+ "fondo": "arcilla",
+ "laminas": [
+  {
+   "tipo": "convocatoria",
+   "estado": "Abierta · cierra el 13 de febrero",
+   "pregunta": "¿Tienes una idea que resuelve algo del campus?",
+   "titulo": "Concurso de **pitch**: tres minutos para tu idea",
+   "texto": "Presenta tu idea construida con Claude frente a un jurado de alumnos y profesores.",
+   "datos": [
+    [
+     "calendario",
+     "Final el 5 de marzo"
+    ],
+    [
+     "usuarios",
+     "Equipos de 1 a 3"
+    ]
+   ],
+   "foto": "assets/fotos/libres/13-monterrey-vista-cerro-de-la-silla-nubes.jpg",
+   "foco": "xMidYMid",
+   "pie": "Sin costo de inscripción"
+  },
+  {
+   "tipo": "nivel",
+   "pestana": "Categoría 1",
+   "color": "salvia",
+   "para": "Tu idea está en papel",
+   "nivel": 1,
+   "nombre": "Idea",
+   "texto": "Presenta el problema, a quién afecta y cómo lo resolverías con Claude.",
+   "etiqueta_lista": "Llevas",
+   "lista": [
+    "El problema en una frase",
+    "Un boceto o diagrama",
+    "Tu pitch de tres minutos"
+   ]
+  },
+  {
+   "tipo": "nivel",
+   "pestana": "Categoría 2",
+   "color": "lavanda",
+   "para": "Ya tienes un prototipo",
+   "nivel": 3,
+   "nombre": "Prototipo",
+   "texto": "Muestra algo que funcione, aunque sea sencillo, y lo que aprendiste al construirlo.",
+   "etiqueta_lista": "Llevas",
+   "lista": [
+    "Una demo de un minuto",
+    "Opiniones de cinco usuarios",
+    "Tu pitch de tres minutos"
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Inscríbete en 3 pasos",
+   "enlace": "claudetec.mx/pitch",
+   "pasos": [
+    "Registra a tu equipo",
+    "Sube un video de 60 segundos",
+    "Checa los finalistas el 20 de febrero"
+   ]
+  }
+ ]
+}

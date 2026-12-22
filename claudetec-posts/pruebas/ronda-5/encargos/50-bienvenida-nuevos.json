@@ -1,0 +1,63 @@
+{
+ "carrusel": true,
+ "fondo": "crema",
+ "trazo": true,
+ "semilla": 5,
+ "laminas": [
+  {
+   "tipo": "portada",
+   "titulo": "Bienvenida a **ClaudeTec**, esto es lo que sigue",
+   "bajada": "Lo que pasa en tu primer mes con nosotros",
+   "notificaciones": [
+    [
+     "ClaudeTec",
+     "Ya eres parte de la célula de Contenido"
+    ],
+    [
+     "Taller de bienvenida",
+     "Jueves 21 de enero a las 17:00"
+    ]
+   ]
+  },
+  {
+   "tipo": "paso",
+   "foto": "assets/fotos/libres/04-campus-estudiantes-arco.jpg",
+   "pildora": "Primera semana",
+   "titulo": "Conoce a tu **célula** y elige en qué quieres ayudar",
+   "notificacion": [
+    "Célula de Contenido",
+    "Junta corta el jueves a las 13:00"
+   ],
+   "hora": "ahora"
+  },
+  {
+   "tipo": "paso",
+   "titulo": "Cada lunes te llega lo que pasa en la **semana**",
+   "texto": "Talleres, pendientes de tu célula y lugares libres, en un solo mensaje.",
+   "notificaciones": [
+    [
+     "Resumen semanal",
+     "Dos talleres y una charla esta semana"
+    ],
+    [
+     "Taller de Artifacts",
+     "Quedan 8 lugares, apártalo hoy"
+    ],
+    [
+     "Célula de Contenido",
+     "Tu primer post sale el viernes"
+    ]
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Tu primer mes en 3 pasos",
+   "enlace": "claudetec.mx/bienvenida",
+   "pasos": [
+    "Ven al taller de bienvenida",
+    "Elige la célula que te late",
+    "Propón un tema para el semestre"
+   ]
+  }
+ ]
+}

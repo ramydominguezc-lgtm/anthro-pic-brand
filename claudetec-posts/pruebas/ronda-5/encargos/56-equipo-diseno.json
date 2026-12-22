@@ -1,0 +1,20 @@
+{
+ "tipo": "convocatoria",
+ "fondo": "lavanda",
+ "estado": "Abierta · cierra el 29 de enero",
+ "pregunta": "¿Te gusta más diseñar que programar?",
+ "titulo": "Buscamos equipo de **diseño** para la imagen de ClaudeTec",
+ "texto": "Diseña carteles, carruseles y la señalética de nuestros eventos. Trae dos trabajos tuyos, aunque sean de clase.",
+ "datos": [
+  [
+   "usuarios",
+   "5 lugares"
+  ],
+  [
+   "reloj",
+   "3 horas por semana"
+  ]
+ ],
+ "foto": "assets/fotos/libres/03-post-its-plumon.jpg",
+ "pie": "claudetec.mx/diseno"
+}

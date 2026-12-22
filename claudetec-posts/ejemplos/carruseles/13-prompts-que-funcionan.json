@@ -1,0 +1,35 @@
+{
+ "carrusel": true,
+ "fondo": "lavanda",
+ "contador": true,
+ "laminas": [
+  {
+   "tipo": "portada",
+   "serie": "Prompts que sí funcionan · Ep. 2",
+   "titulo": "Pide **contexto**, no solo respuestas",
+   "flecha": true,
+   "prompt": "Tengo examen de Termo el jueves y me cuesta la segunda ley. ¿Me ayudas a practicar?",
+   "respuesta": "Claro. Primero dime qué tema te cuesta más: la entropía o los ciclos de potencia."
+  },
+  {
+   "tipo": "practica",
+   "titulo": "Di para quién es y qué vas a hacer con ello",
+   "mal": "Explícame la segunda ley de la termodinámica",
+   "bien": "Tengo examen de Termo el jueves. Explícame la segunda ley con un ejemplo de motor y hazme 3 preguntas para practicar.",
+   "por_que": "Con el para qué, Claude elige el nivel y el formato correctos."
+  },
+  {
+   "tipo": "practica",
+   "titulo": "Comparte el material en lugar de describirlo",
+   "mal": "Resume el artículo que nos dejaron",
+   "bien": "Te paso el PDF del artículo. Resúmelo en 5 puntos y dime cuál contradice lo que vimos en clase.",
+   "por_que": "Adjunta el archivo: así no adivina."
+  },
+  {
+   "tipo": "texto",
+   "texto": "La regla corta: escribe el prompt como si se lo pidieras a alguien listo que no estuvo en tu clase.",
+   "marcar": "no estuvo en tu clase",
+   "pie": "Guarda este post para tu próximo examen"
+  }
+ ]
+}

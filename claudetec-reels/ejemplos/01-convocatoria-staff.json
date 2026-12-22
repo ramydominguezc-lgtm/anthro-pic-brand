@@ -1,0 +1,21 @@
+{
+  "nombre": "Convocatoria de staff",
+  "fondo": "greige",
+  "escenas": [
+    {"tipo": "titular", "duracion": 3.2,
+     "titulo": "Buscamos **staff** para este semestre",
+     "subtitulo": "Diseño, eventos y contenido. No pedimos experiencia previa."},
+    {"tipo": "foto", "duracion": 3.0,
+     "foto": "claudetec-posts/assets/fotos/libres/01-estudiantes-laptops-mesa.jpg", "foco_x": 0.45,
+     "texto": "Arma talleres con gente que aprende contigo",
+     "pildora": "Convocatoria abierta hasta el 30 de enero"},
+    {"tipo": "notificaciones", "duracion": 3.6,
+     "titulo": "Tres equipos, un mismo **grupo**",
+     "tarjetas": [
+       {"titulo": "Eventos", "texto": "Organiza talleres y la logística del hackathon."},
+       {"titulo": "Contenido", "texto": "Escribe y diseña lo que publicamos."},
+       {"titulo": "Comunidad", "texto": "Recibe a quien llega por primera vez."}
+     ]},
+    {"tipo": "cierre", "duracion": 4.5, "frase": "Aplica con el enlace de la **bio**"}
+  ]
+}

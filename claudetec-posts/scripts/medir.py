@@ -97,8 +97,11 @@ def medir(ruta, recortar=False):
         c = np.where(c <= 0.03928, c / 12.92, ((c + 0.055) / 1.055) ** 2.4)
         return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]
     lf = lum(fondo)
-    otros = [lum(cent[i]) for i in range(len(cent)) if frac[i] > 0.005]
-    lo = max(otros, key=lambda l: abs(l - lf))
+    # El texto ocupa poco: en vez de los grupos de k-means (que lo mezclan con grises),
+    # se toma el 0.3 % de píxeles más lejano en luminancia respecto al fondo.
+    lpx = 0.2126 * px[:, 0] + 0.7152 * px[:, 1] + 0.0722 * px[:, 2]
+    extremo = np.percentile(lpx, 0.3) if lum_fondo > 127 else np.percentile(lpx, 99.7)
+    lo = lum(np.array([extremo] * 3))
     contraste = (max(lf, lo) + 0.05) / (min(lf, lo) + 0.05)
 
     return {

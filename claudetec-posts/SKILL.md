@@ -1,70 +1,76 @@
 ---
 name: claudetec-posts
-description: Publicaciones de Instagram para ClaudeTec con el lenguaje visual de las publicaciones de @claudeai (posts, carruseles, stories, avisos de evento, citas, cifras y cierres). Úsala para cualquier pieza de redes de ClaudeTec. Llena una de seis plantillas fijas en vez de componer desde cero, y revisa la pieza contra rangos medidos en Claude antes de entregarla.
+description: Láminas y carruseles de Instagram para ClaudeTec con el lenguaje visual de las publicaciones de @claudeai (guías paso a paso, convocatorias, eventos, buenas prácticas, para qué sirve algo, datos, cierres). Úsala para cualquier post, carrusel o story de ClaudeTec. Escribe un encargo JSON, el script compone las láminas y las revisa contra rangos medidos en Claude. Para reels o videos usa claudetec-reels.
 ---
 
-# ClaudeTec · publicaciones
+# ClaudeTec · láminas y carruseles
 
-Esta skill no diseña cada pieza desde cero. **Elige una plantilla, escribe el
-texto, elige la foto y deja que el script ponga todo lo demás.** Las piezas
-robóticas salían de improvisar tamaños, colores y acomodo en cada encargo; aquí
-eso está fijo y medido contra las publicaciones de Claude.
+Esta skill no diseña cada pieza desde cero. **Escribe el contenido, elige el tipo
+de lámina y la foto, y deja que el script ponga tamaños, colores y acomodo.** Las
+piezas robóticas salían de improvisar eso en cada encargo; aquí está fijo y medido
+contra las publicaciones de Claude.
 
 ## Flujo
 
-1. **Elige la plantilla** según lo que dice la pieza (tabla abajo). Si no sabes
-   cuál, la que tenga menos texto.
-2. **Escribe el encargo** en un JSON (ver `ejemplos/`). Lee antes
-   `references/vicios.md`: es corto y es donde se cae la mayoría.
-3. **Compón:** `python3 scripts/componer.py encargo.json pieza.png`
-   (saca también `pieza.svg`, editable).
-4. **Revisa:** `python3 scripts/revisar.py encargo.json pieza.png`. Pasa con
-   8 de 9 métricas dentro del rango de Claude y cero vicios.
-5. **Mírala tú.** Abre el PNG. Haz la prueba del logo: tapa el logo; ¿se sigue
-   viendo que es de la familia de Claude? Si no, algo de la plantilla se rompió.
-6. Para un carrusel o una serie: `python3 scripts/ronda.py carpeta/ salida/`
-   arma todas, las revisa y saca una hoja de contactos.
+1. **Decide qué es:** guía o "para qué sirve" (carrusel de pasos), convocatoria,
+   evento, buena práctica, dato, o solo información. Un carrusel tiene 3 a 6
+   láminas: portada, una idea por lámina y un cierre o "Empieza en 3 pasos".
+2. **Escribe el encargo** en JSON con `references/encargos.md` (formato y los 11
+   tipos de lámina). Lee antes `references/vicios.md`: es corto y es donde se cae
+   la mayoría.
+3. **Compón:** `python3 scripts/laminas.py encargo.json salida/` (saca un PNG y un
+   SVG editable por lámina).
+4. **Revisa:** `python3 scripts/ronda_laminas.py carpeta_de_encargos/ salida/`
+   compone y revisa todo, lámina por lámina, y arma una hoja de contactos. Pasa
+   con 8 de 9 métricas dentro del rango de Claude y cero vicios.
+5. **Mírala tú.** Abre la hoja. Las métricas no ven todo: texto encimado, una foto
+   mal recortada (usa `foco`), una lámina que se siente vacía. Prueba del logo:
+   tápalo; ¿se sigue viendo de la familia de Claude?
 
 Requisitos: `pip install resvg-py pillow numpy`. No necesita navegador.
 
-## Plantillas
+## Tipos de lámina
 
-| Tipo | Para qué | Cómo se ve |
-|---|---|---|
-| `portada` | Primera lámina de un carrusel, anuncio grande | Bloque oscuro arriba con logo y titular serif centrado; foto a sangre abajo. Opcional `foto2`: tira vertical de otra foto a la izquierda |
-| `ficha` | Láminas internas: un proyecto, una persona, un resultado | Foto o captura arriba (~78 %), banda oscura con descripción, «Por @autor», filete y «Tip:» |
-| `evento` | Taller, hackathon, convocatoria (post o story) | Foto a sangre arriba con el logo en una pestaña crema; titular, bajada y datos con filetes |
-| `cita` | Lo que dijo alguien | Crema, cita serif grande que llena, atribución sans |
-| `dato` | Cifras o una tabla | Crema, titular serif, lista de cifras grandes o tabla con una columna en salvia |
-| `cierre` | Última lámina | Foto arriba, oscuro abajo con logo, una frase y el contacto. Aquí va el aviso de grupo independiente |
+`portada`, `paso`, `pasos`, `nivel`, `tabla`, `resultado`, `practica`,
+`convocatoria`, `evento`, `texto`, `cierre`. Qué lleva cada uno y cómo se ve está
+en `references/encargos.md`; un ejemplo de cada uno en `ejemplos/carruseles/`.
 
-Formatos: `post` 1080×1350 (default), `story` 1080×1920 (respeta 250 px arriba
-y 320 px abajo sin texto), `cuadrado` 1080×1080.
+El motor viejo (`scripts/componer.py`, seis plantillas oscuras con foto a sangre)
+sigue para stories 9:16 y piezas de una foto grande: ver `ejemplos/*.json`.
 
 ## Lo que no se negocia
 
-- **Naranja casi nunca.** En Claude el naranja vive en el logo y en nada más:
-  en 9 publicaciones medidas ocupa como mucho 4 % del área. Nada de fondos
-  naranjas ni palabras naranjas dentro del titular.
-- **Dos familias, cada una en su papel.** Serif (Newsreader) en titulares y
-  citas; sans (DM Sans) en todo lo demás. Sentence case.
-- **Fotos reales, a sangre.** Sin marcos inclinados, sin polaroids, sin
-  stickers. La foto toca el borde.
-- **Crema `#faf9f5` o tinta `#141413`** como fondo. Salvia `#cdd4c1` y cielo
-  `#c8d7e5` solo para resaltar una fila o columna de datos.
-- **El logo de ClaudeTec es siempre el SVG** de `assets/logos/`; nunca se
-  escribe con una fuente.
-- **Reglas del Tec:** el logo del grupo arriba y el más grande; el bloque LiFE
-  en cada pieza de grupo estudiantil (pásalo como `"life": "ruta.png"`; el
-  revisor avisa si falta). Validar con el Líder de Portafolio antes de publicar.
+- **Un fondo plano por carrusel.** Greige, arcilla, lavanda, salvia, marfil, azul
+  o crema, medidos en los carruseles de Claude. Nada de degradados.
+- **Naranja casi nunca.** Vive en el logo, en una línea a mano o en un punto. En
+  Claude ocupa como mucho 4 % del área; el revisor corta en 5 %.
+- **Serif en titulares, con la palabra clave en negrita** ("Usa **Claude Code**
+  para..."). Sans en todo lo demás; mono solo en prompts, código y agendas.
+  Sentence case.
+- **Una idea por lámina.** El titular alterna arriba y abajo; el objeto (tarjeta,
+  app, prompt, foto) ocupa el otro lado y se sale por un borde.
+- **La cifra grande va en el texto del post.** En la imagen, el dato como
+  resultado ("31 de 40") y el titular dice la conclusión. Datos inventados: se
+  dice en `fuente`.
+- **El logo de ClaudeTec es siempre el SVG** de `assets/logos/`.
+- **Bloque LiFE** en toda publicación pública del grupo: pásalo como
+  `"life": "ruta/al/png"` (el archivo no viene en este repo). Va en la primera
+  lámina y en el cierre; el logo del grupo sube arriba y queda más grande; el
+  bloque va en una esquina de abajo, sin tapar fotos. Validar con el Líder de
+  Portafolio antes de publicar.
+- **Cierre con el aviso:** "Grupo estudiantil independiente. No es una
+  organización oficial de Anthropic ni del Tec de Monterrey."
+- **Nunca una cita inventada a nombre de alguien real.**
 
 ## Qué abrir
 
 | Necesitas | Abre |
 |---|---|
+| Escribir el encargo | `references/encargos.md` |
 | Escribir el texto | `references/vicios.md` |
 | Saber de dónde salen las reglas | `references/patrones-claude.md` |
 | Cambiar una meta de la revisión | `references/rangos.json` |
-| Un ejemplo de cada plantilla | `ejemplos/` (texto y cifras inventados) |
-| Ver cómo salieron las rondas de prueba | `pruebas/` |
-| Animaciones de Clawd para piezas informales | skill `clawd-biblioteca` (Clawd no aparece en las publicaciones oficiales de Claude: úsalo solo en comunidad, nunca en portada) |
+| Ejemplos de cada tipo | `ejemplos/carruseles/` (texto y cifras inventados) |
+| Fotos libres con créditos | `assets/fotos/libres/FUENTES.md` |
+| Cómo salieron las rondas de prueba | `pruebas/LEEME.md` |
+| Reels y videos | skill `claudetec-reels` |

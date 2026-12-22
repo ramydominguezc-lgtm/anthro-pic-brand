@@ -1,0 +1,16 @@
+{
+  "nombre": "Hackathon ClaudeTec",
+  "fondo": "marfil",
+  "escenas": [
+    {"tipo": "codigo", "duracion": 4.2, "estilo": "terminal",
+     "lineas": ["evento: hackathon ClaudeTec", "fecha: sábado 6 feb, 9:00", "lugar: Aulas 4, campus Monterrey", "equipos: de 3 a 4 personas"]},
+    {"tipo": "foto", "duracion": 3.0,
+     "foto": "claudetec-posts/assets/fotos/libres/07-hackathon-sala-equipos-laptops.jpg", "foco_x": 0.5,
+     "texto": "Diez horas para construir con **Claude**",
+     "pildora": "Sábado 6 feb · 9:00"},
+    {"tipo": "trazo", "duracion": 3.0, "forma": "circulo",
+     "titulo": "Premios para los tres mejores **proyectos**",
+     "subtitulo": "Mentorías durante todo el día"},
+    {"tipo": "cierre", "duracion": 4.4, "frase": "Registro abierto en la **bio**"}
+  ]
+}

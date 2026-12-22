@@ -1,0 +1,67 @@
+{
+ "carrusel": true,
+ "fondo": "marfil",
+ "laminas": [
+  {
+   "tipo": "convocatoria",
+   "estado": "Abierta · cierra el 30 de enero",
+   "pregunta": "¿Te gusta organizar y aprender de IA?",
+   "titulo": "Buscamos staff para el semestre",
+   "texto": "Ayuda a montar talleres, hackathons y charlas con el equipo de ClaudeTec.",
+   "datos": [
+    [
+     "calendario",
+     "4 horas por semana"
+    ],
+    [
+     "lugar",
+     "Campus Monterrey"
+    ]
+   ],
+   "foto": "assets/fotos/libres/09-grupo-celebrando-luz-calida.jpg"
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Tres equipos, elige uno",
+   "anchos": [
+    0.32,
+    0.68
+   ],
+   "resaltar_fila": null,
+   "filas": [
+    [
+     "Equipo",
+     "Qué harías"
+    ],
+    [
+     "Eventos",
+     "Logística de talleres y del hackathon de abril"
+    ],
+    [
+     "Contenido",
+     "Guías, posts y la cuenta de Instagram"
+    ],
+    [
+     "Comunidad",
+     "Recibir a nuevos miembros y armar grupos de estudio"
+    ]
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Aplica en 3 pasos",
+   "enlace": "forms.claudetec.mx/staff",
+   "pasos": [
+    "Llena el formulario en 5 minutos",
+    "Cuéntanos un proyecto que te emocione",
+    "Te escribimos la primera semana de febrero"
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Construye algo con gente que también quiere aprender",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey.",
+   "enlace": "@claude.tec"
+  }
+ ]
+}

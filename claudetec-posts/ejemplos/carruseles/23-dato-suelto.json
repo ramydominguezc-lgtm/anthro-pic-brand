@@ -1,0 +1,19 @@
+{
+ "tipo": "resultado",
+ "fondo": "marfil",
+ "titulo": "Con guía, más equipos llegan a la demo",
+ "opciones": [
+  {
+   "nombre": "Con mentoría semanal",
+   "valor": 18,
+   "de": 20,
+   "propia": true
+  },
+  {
+   "nombre": "Sin mentoría",
+   "valor": 11,
+   "de": 20
+  }
+ ],
+ "fuente": "Datos de ejemplo. Hackathon interno, primavera."
+}

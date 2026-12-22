@@ -1,0 +1,63 @@
+{
+ "carrusel": true,
+ "fondo": "crema",
+ "laminas": [
+  {
+   "tipo": "resultado",
+   "titulo": "Los equipos que planearon primero terminaron casi el doble",
+   "texto": "Reto de prototipos de otoño, 80 equipos. Datos de ejemplo.",
+   "opciones": [
+    {
+     "nombre": "Planearon con Claude antes de programar",
+     "valor": 31,
+     "de": 40,
+     "propia": true
+    },
+    {
+     "nombre": "Empezaron a programar directo",
+     "valor": 17,
+     "de": 40
+    }
+   ],
+   "fuente": "Datos inventados para esta plantilla. Cambia por los reales antes de publicar."
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Qué cambió en los equipos que planearon",
+   "anchos": [
+    0.46,
+    0.27,
+    0.27
+   ],
+   "resaltar_columna": 1,
+   "filas": [
+    [
+     "",
+     "Planearon",
+     "Directo"
+    ],
+    [
+     "Prototipo funcional",
+     "31 de 40",
+     "17 de 40"
+    ],
+    [
+     "Entregaron a tiempo",
+     "36 de 40",
+     "25 de 40"
+    ],
+    [
+     "Rehicieron la base",
+     "4 de 40",
+     "15 de 40"
+    ]
+   ],
+   "fuente": "Datos de ejemplo."
+  },
+  {
+   "tipo": "texto",
+   "texto": "Antes de escribir una línea, pide un plan y discútelo con tu equipo. Es la media hora que más tiempo ahorra.",
+   "marcar": "pide un plan"
+  }
+ ]
+}

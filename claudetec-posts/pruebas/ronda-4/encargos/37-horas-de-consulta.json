@@ -1,0 +1,38 @@
+{
+ "tipo": "evento",
+ "fondo": "crema",
+ "titulo": "Horas de consulta de **Claude Code**",
+ "subtitulo": "Trae tu proyecto atorado y lo destrabamos juntos",
+ "datos": [
+  [
+   "calendario",
+   "Miércoles de febrero"
+  ],
+  [
+   "reloj",
+   "13:00 a 15:00"
+  ],
+  [
+   "lugar",
+   "Biblioteca, sala 2"
+  ]
+ ],
+ "agenda": [
+  [
+   "Instalación y primeros pasos",
+   "Semana 1"
+  ],
+  [
+   "Git y control de versiones",
+   "Semana 2"
+  ],
+  [
+   "Pruebas y depuración",
+   "Semana 3"
+  ],
+  [
+   "Publicar tu proyecto",
+   "Semana 4"
+  ]
+ ]
+}

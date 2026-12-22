@@ -1,0 +1,31 @@
+{
+ "tipo": "evento",
+ "fondo": "greige",
+ "titulo": "Construye con **Claude**: taller de agentes",
+ "subtitulo": "Tres sedes, una tarde por semana",
+ "datos": [
+  [
+   "calendario",
+   "Enero 20 a 29"
+  ]
+ ],
+ "agenda": [
+  [
+   "Monterrey",
+   "Martes 20 · 17:00"
+  ],
+  [
+   "Guadalajara",
+   "Jueves 22 · 17:00"
+  ],
+  [
+   "Ciudad de México",
+   "Martes 27 · 17:00"
+  ],
+  [
+   "En línea",
+   "Jueves 29 · 18:00"
+  ]
+ ],
+ "foto": "assets/fotos/libres/01-estudiantes-laptops-mesa.jpg"
+}

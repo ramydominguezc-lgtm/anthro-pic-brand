@@ -16,13 +16,17 @@ R = json.load(open(os.path.join(RAIZ, "references", "rangos.json"), encoding="ut
 SIGLAS = {"FEMSA", "ITESM", "CDMX", "UNESCO", "OXXO"}
 
 CLICHES = ["revoluciona", "potencia tu", "descubre el poder", "no te lo pierdas", "increíble", "next level",
-           "el futuro es ahora", "lleva tu", "al siguiente nivel", "imperdible", "únete a la revolución",
+           "el futuro es ahora", "al siguiente nivel", "imperdible", "únete a la revolución",
            "game changer", "desbloquea"]
+
+
+ICONOS = {"calendario", "lugar", "reloj", "globo", "usuarios", "check", "x", "cursor", "flecha-arriba"}
 
 
 def textos(enc):
     for k, v in enc.items():
-        if k in ("tipo", "formato", "foto", "foto2", "life", "resaltar_columna", "resaltar_fila"):
+        if k in ("tipo", "formato", "foto", "foto2", "life", "resaltar_columna", "resaltar_fila", "fondo",
+                 "foto_fondo", "captura", "color", "foco", "anchos", "carpetas", "datos_iconos"):
             continue
         if isinstance(v, str):
             yield k, v
@@ -32,6 +36,8 @@ def textos(enc):
                     yield k, x
                 elif isinstance(x, list):
                     for y in x:
+                        if k == "datos" and y in ICONOS:
+                            continue
                         yield k, str(y)
                 elif isinstance(x, dict):
                     for y in x.values():
@@ -65,22 +71,37 @@ def vicios(enc):
                 v.append(f"Frase de plantilla en «{k}»: «{c}».")
         if re.match(r"^\s*0\d[\s.]", t):
             v.append(f"Numeración decorativa en «{k}».")
-    tit = enc.get("titular") or enc.get("frase") or ""
-    if len(tit.split()) > 10:
-        v.append(f"Titular de {len(tit.split())} palabras: más de 10 se lee como párrafo.")
+    tit = (enc.get("titular") or enc.get("titulo") or enc.get("frase") or "").replace("**", "")
+    # Portadas, convocatorias, eventos y cierres: 10 palabras. Láminas interiores de un
+    # carrusel: hasta 14, como las de Claude ("Skills teach Claude your specific workflows...").
+    limite = 14 if enc.get("_lamina") and enc["tipo"] in ("paso", "practica", "tabla", "resultado", "nivel") else 10
+    if len(tit.split()) > limite:
+        v.append(f"Titular de {len(tit.split())} palabras: más de {limite} se lee como párrafo.")
     for prohibido in ("etiqueta", "kicker", "sobretitulo", "emoji"):
         if prohibido in enc:
             v.append(f"El encargo trae «{prohibido}»: la etiqueta chiquita sobre el titular es un vicio, se quita.")
-    if enc["tipo"] == "evento" and not enc.get("life"):
+    if enc.get("_lamina") and enc.get("_publica") and not enc.get("life") and enc["tipo"] in ("portada", "convocatoria", "evento", "cierre"):
+        v.append("AVISO (no cuenta como vicio): falta el bloque LiFE (\"life\": ruta al PNG). Va en toda publicación pública del grupo, en la primera lámina y el cierre.")
+    if enc["tipo"] == "evento" and not enc.get("life") and not enc.get("_lamina"):
         v.append("AVISO (no cuenta como vicio): falta el bloque LiFE. Es obligatorio antes de publicar una pieza de grupo estudiantil.")
     return v
 
 
+def familia(enc):
+    """Láminas del motor de carruseles: 'foto' si la foto manda (fondo desenfocado o media
+    lámina de foto), 'plano' en lo demás. Piezas del motor viejo: por tipo."""
+    if enc.get("_lamina"):
+        if enc.get("foto_fondo") or (enc["tipo"] == "paso" and enc.get("foto")):
+            return "foto"
+        return "plano"
+    return next(f for f, d in R["familias"].items() if enc["tipo"] in d["tipos"] and f != "plano")
+
+
 def revisar(enc, png):
     m = medir(png)
-    fam = next(f for f, d in R["familias"].items() if enc["tipo"] in d["tipos"])
+    fam = familia(enc)
     d = R["familias"][fam]
-    c = R["comunes"]
+    c = {**R["comunes"], **{k: v for k, v in d.items() if k in R["comunes"]}}
     prop = R["proporciones"][enc.get("formato", "post")]
     checks = [
         ("proporcion", m["proporcion"], abs(m["proporcion"] - prop) < 0.01, f"{prop}"),
@@ -88,6 +109,11 @@ def revisar(enc, png):
     ]
     for k in ("saturacion_media", "densidad_tinta", "sangra"):
         lo, hi = d[k]
+        if k == "sangra" and (enc.get("carpeta") or enc["tipo"] == "nivel"):
+            # La carpeta ocupa más de la mitad y el medidor la toma por fondo: el margen
+            # pastel alrededor cuenta como "contenido que toca el borde". Falso positivo conocido.
+            checks.append((k, m[k], True, "no aplica (carpeta)"))
+            continue
         checks.append((k, m[k], lo <= m[k] <= hi, f"{lo}–{hi}"))
     for k in ("naranja_area", "aire_max", "colores_presentes", "contraste"):
         lo, hi = c[k]

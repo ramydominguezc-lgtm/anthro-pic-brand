@@ -1,0 +1,65 @@
+{
+ "carrusel": true,
+ "fondo": "arcilla",
+ "laminas": [
+  {
+   "tipo": "convocatoria",
+   "estado": "Abierta · cierra el 6 de febrero",
+   "pregunta": "¿Construiste algo con Claude este año?",
+   "titulo": "Buscamos **ponentes** para las charlas de primavera",
+   "texto": "Cuéntanos un proyecto real en 15 minutos: qué funcionó, qué no y qué aprendiste.",
+   "datos": [
+    [
+     "calendario",
+     "Marzo y abril"
+    ],
+    [
+     "usuarios",
+     "Cualquier carrera y semestre"
+    ]
+   ],
+   "foto": "assets/fotos/libres/02-auditorio-publico-charla.jpg"
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Tres formatos, elige el tuyo",
+   "anchos": [
+    0.3,
+    0.27,
+    0.43
+   ],
+   "filas": [
+    [
+     "Formato",
+     "Duración",
+     "Ideal si"
+    ],
+    [
+     "Charla",
+     "15 minutos",
+     "Tienes una historia"
+    ],
+    [
+     "Demo",
+     "10 minutos",
+     "Tu proyecto ya corre"
+    ],
+    [
+     "Panel",
+     "30 minutos",
+     "Lo hicieron en equipo"
+    ]
+   ]
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Propón tu charla en 3 pasos",
+   "enlace": "claudetec.mx/charlas",
+   "pasos": [
+    "Escribe el título y tres ideas",
+    "Graba un video de un minuto",
+    "Te respondemos antes del 15 de febrero"
+   ]
+  }
+ ]
+}

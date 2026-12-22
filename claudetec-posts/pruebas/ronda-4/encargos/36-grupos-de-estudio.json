@@ -1,0 +1,49 @@
+{
+ "carrusel": true,
+ "fondo": "marfil",
+ "laminas": [
+  {
+   "tipo": "convocatoria",
+   "estado": "Abierta · cierra el 23 de enero",
+   "pregunta": "¿Estudias mejor acompañado?",
+   "titulo": "Únete a un **grupo de estudio** con Claude",
+   "texto": "Grupos de 6 por materia para repasar juntos, con Claude como apoyo y no como atajo.",
+   "datos": [
+    [
+     "calendario",
+     "Una sesión por semana"
+    ],
+    [
+     "lugar",
+     "Biblioteca y en línea"
+    ]
+   ],
+   "foto": "assets/fotos/libres/08-biblioteca-estantes-focos.jpg"
+  },
+  {
+   "tipo": "paso",
+   "titulo": "Cada semana el grupo recibe su **plan** de repaso",
+   "texto": "Lo arma un integrante con Claude a partir del temario y los exámenes pasados.",
+   "notificaciones": [
+    [
+     "Grupo de Cálculo II",
+     "Plan de la semana: series y convergencia"
+    ],
+    [
+     "Sesión del jueves",
+     "Biblioteca a las 17:00, trae tus dudas"
+    ],
+    [
+     "Repaso listo",
+     "12 ejercicios con solución paso a paso"
+    ]
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Aprende con gente que lleva tu misma materia",
+   "enlace": "claudetec.mx/grupos",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

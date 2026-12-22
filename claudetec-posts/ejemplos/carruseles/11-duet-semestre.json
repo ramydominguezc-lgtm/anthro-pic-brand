@@ -1,0 +1,61 @@
+{
+ "carrusel": true,
+ "fondo": "crema",
+ "trazo": true,
+ "semilla": 7,
+ "foto_fondo": "assets/fotos/libres/06-telefono-en-mano-exterior.jpg",
+ "laminas": [
+  {
+   "tipo": "portada",
+   "titulo": "Cómo usar **Claude Duet** en la semana de finales",
+   "bajada": "Que tus pendientes se muevan aunque estés en clase",
+   "notificaciones": [
+    [
+     "Claude Duet",
+     "Tu resumen de la mañana está listo"
+    ],
+    [
+     "Entrega de Termodinámica",
+     "Vence mañana a las 23:59"
+    ],
+    [
+     "Equipo de Proyecto",
+     "Ana subió la versión 3 del reporte"
+    ]
+   ]
+  },
+  {
+   "tipo": "paso",
+   "foto": "assets/fotos/libres/05-laptop-cafe-escritorio.jpg",
+   "pildora": "7:30 AM",
+   "titulo": "Claude Duet te cuenta tu día antes de clase",
+   "notificacion": [
+    "Claude Duet",
+    "Hoy tienes 2 entregas y una junta a las 4"
+   ],
+   "hora": "ahora"
+  },
+  {
+   "tipo": "paso",
+   "foto": "assets/fotos/libres/08-biblioteca-estantes-focos.jpg",
+   "pildora": "Mientras estudias",
+   "titulo": "Adelanta lo que solo necesita tu visto bueno",
+   "notificacion": [
+    "Borrador listo",
+    "Correo al profesor sobre la prórroga"
+   ],
+   "hora": "hace 5 min"
+  },
+  {
+   "tipo": "texto",
+   "texto": "Tú decides qué se envía. Claude Duet prepara el borrador y espera tu aprobación antes de mandar algo en tu nombre.",
+   "marcar": "espera tu aprobación"
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Llega a finales con la cabeza en el examen",
+   "enlace": "claude.ai",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

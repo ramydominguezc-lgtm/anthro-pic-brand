@@ -1,0 +1,43 @@
+{
+ "carrusel": true,
+ "fondo": "marfil",
+ "laminas": [
+  {
+   "tipo": "portada",
+   "titulo": "Tres **mitos** sobre estudiar con Claude",
+   "bajada": "Y qué hacer en lugar de creerlos",
+   "prompt": "Hazme un examen de práctica con mis apuntes de Estática, sin darme las respuestas.",
+   "pasos": [
+    "Leyendo tus apuntes de Estática",
+    "Armando 10 preguntas de práctica"
+   ]
+  },
+  {
+   "tipo": "practica",
+   "titulo": "Mito: Claude solo sirve para hacerte la **tarea**",
+   "rotulo": "Prompt de estudio",
+   "mal": "Resuelve la tarea 5 de Estática",
+   "bien": "Te paso la tarea 5 de Estática. No la resuelvas: hazme preguntas que me guíen hasta que yo llegue a la respuesta.",
+   "por_que": "Así practicas justo lo que viene en el examen."
+  },
+  {
+   "tipo": "practica",
+   "titulo": "Mito: si lo dice Claude, ya está **comprobado**",
+   "rotulo": "Prompt",
+   "mal": "Dame la fórmula del momento de inercia",
+   "bien": "Dame la fórmula del momento de inercia de una viga rectangular y explícame de dónde sale, paso a paso, para compararla con mi libro.",
+   "por_que": "Claude puede equivocarse. Tu libro y tu profe tienen la última palabra."
+  },
+  {
+   "tipo": "texto",
+   "texto": "Mito tres: usar Claude siempre es hacer trampa. Depende de las reglas de cada materia, así que pregúntale a tu profesor antes de usarlo en una entrega.",
+   "marcar": "pregúntale a tu profesor"
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Estudia con Claude, no en lugar de estudiar",
+   "enlace": "claude.ai",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

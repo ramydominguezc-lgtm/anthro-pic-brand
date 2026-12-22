@@ -1,0 +1,80 @@
+{
+ "carrusel": true,
+ "fondo": "salvia",
+ "laminas": [
+  {
+   "tipo": "evento",
+   "titulo": "Hackathon de 24 horas con la **API** de Claude",
+   "subtitulo": "Equipos de 2 a 4 personas, de cualquier carrera",
+   "datos": [
+    [
+     "calendario",
+     "7 y 8 de marzo"
+    ],
+    [
+     "lugar",
+     "Campus Monterrey"
+    ],
+    [
+     "usuarios",
+     "120 lugares"
+    ]
+   ],
+   "agenda": [
+    [
+     "Arranque y reglas",
+     "Sáb · 10:00"
+    ],
+    [
+     "Mentorías",
+     "Sáb · 16:00"
+    ],
+    [
+     "Entrega",
+     "Dom · 10:00"
+    ],
+    [
+     "Premiación",
+     "Dom · 13:00"
+    ]
+   ],
+   "foto": "assets/fotos/libres/07-hackathon-sala-equipos-laptops.jpg"
+  },
+  {
+   "tipo": "nivel",
+   "pestana": "Categoría 1",
+   "color": "marfil",
+   "para": "Tu primer hackathon",
+   "nivel": 1,
+   "nombre": "Exploración",
+   "texto": "Construye un prototipo con prompts y Artifacts, sin escribir código.",
+   "etiqueta_lista": "Entregas",
+   "lista": [
+    "Un Artifact que resuelva algo del campus",
+    "Presentación de 3 minutos",
+    "Bitácora de tus prompts"
+   ]
+  },
+  {
+   "tipo": "nivel",
+   "pestana": "Categoría 2",
+   "color": "arcilla",
+   "para": "Ya usaste la API",
+   "nivel": 3,
+   "nombre": "Construcción",
+   "texto": "Conecta la API de Claude con datos reales y entrega algo que funcione.",
+   "etiqueta_lista": "Entregas",
+   "lista": [
+    "Uso de herramientas o agentes",
+    "Repositorio público documentado",
+    "Demo en vivo de 5 minutos"
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Inscribe a tu equipo antes del 20 de febrero",
+   "enlace": "claudetec.mx/hackathon",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

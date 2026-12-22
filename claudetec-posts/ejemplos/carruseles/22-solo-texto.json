@@ -1,0 +1,7 @@
+{
+ "tipo": "texto",
+ "fondo": "azul",
+ "texto": "Si Claude se equivoca en un dato, no empieces de cero. Dile qué está mal y pídele que revise su propio razonamiento.",
+ "marcar": "revise su propio razonamiento",
+ "pie": "Buenas prácticas · ClaudeTec"
+}

@@ -1,0 +1,16 @@
+{
+  "nombre": "Aviso de taller",
+  "fondo": "salvia",
+  "escenas": [
+    {"tipo": "foto", "duracion": 3.2,
+     "foto": "claudetec-posts/assets/fotos/libres/13-monterrey-vista-cerro-de-la-silla-nubes.jpg", "foco_y": 0.45,
+     "texto": "Taller de **Claude Code** este jueves",
+     "pildora": "Jueves 4 feb · 18:00"},
+    {"tipo": "titular", "duracion": 3.0, "alineacion": "izquierda",
+     "titulo": "Trae tu laptop y una **idea** pequeña",
+     "subtitulo": "Salimos con un prototipo funcionando."},
+    {"tipo": "codigo", "duracion": 3.6, "estilo": "plano", "transicion": "fundido",
+     "lineas": ["lugar: biblioteca, piso 3", "cupo: 40 personas", "costo: sin costo"]},
+    {"tipo": "cierre", "duracion": 4.0, "frase": "Te esperamos el **jueves**"}
+  ]
+}

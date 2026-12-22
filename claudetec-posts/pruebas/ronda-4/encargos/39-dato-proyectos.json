@@ -1,0 +1,20 @@
+{
+ "tipo": "resultado",
+ "fondo": "lavanda",
+ "titulo": "Con un **Proyecto** por materia, Claude responde al nivel de tu clase",
+ "texto": "80 miembros calificaron sus chats de estudio. Datos de ejemplo.",
+ "opciones": [
+  {
+   "nombre": "Con un Proyecto y el temario cargado",
+   "valor": 31,
+   "de": 40,
+   "propia": true
+  },
+  {
+   "nombre": "Con un chat nuevo cada vez",
+   "valor": 18,
+   "de": 40
+  }
+ ],
+ "fuente": "Datos de ejemplo. Encuesta interna, otoño."
+}

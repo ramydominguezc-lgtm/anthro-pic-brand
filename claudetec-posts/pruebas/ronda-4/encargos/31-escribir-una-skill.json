@@ -1,0 +1,42 @@
+{
+ "carrusel": true,
+ "fondo": "lavanda",
+ "laminas": [
+  {
+   "tipo": "portada",
+   "titulo": "Cómo escribir una **Skill** que sí se use",
+   "flecha": true,
+   "prompt": "Ayúdame a convertir mi formato de reportes de laboratorio en una Skill.",
+   "pasos": [
+    "Leyendo tus tres reportes de ejemplo",
+    "Escribiendo las instrucciones de la Skill"
+   ]
+  },
+  {
+   "tipo": "practica",
+   "titulo": "La **descripción** decide cuándo se activa",
+   "etiqueta": "Descripción",
+   "mal": "Skill para reportes",
+   "bien": "Úsala cuando pida un reporte de laboratorio de Física o Química. Incluye portada, objetivo, método, resultados y conclusiones.",
+   "por_que": "Claude lee la descripción para saber si la necesita."
+  },
+  {
+   "tipo": "practica",
+   "titulo": "Pon un **ejemplo** en lugar de explicar el formato",
+   "etiqueta": "En la Skill",
+   "mal": "Las conclusiones deben ser claras y breves",
+   "bien": "Incluye un reporte que ya te calificaron bien y di qué partes debe imitar y cuáles cambiar.",
+   "por_que": "Un buen ejemplo explica más que tres párrafos de reglas."
+  },
+  {
+   "tipo": "pasos",
+   "titulo": "Arma la tuya en 3 pasos",
+   "enlace": "docs.claude.com",
+   "pasos": [
+    "Junta tres trabajos que te gustaron",
+    "Pídele a Claude que escriba la Skill",
+    "Pruébala con un encargo nuevo"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,36 @@
+{
+ "tipo": "evento",
+ "fondo": "marfil",
+ "titulo": "Encuentro de **mujeres** que construyen con Claude",
+ "subtitulo": "Para conocerse, mostrar proyectos y armar equipos. Aliados bienvenidos.",
+ "datos": [
+  [
+   "calendario",
+   "Jueves 18 de febrero"
+  ],
+  [
+   "reloj",
+   "17:00 a 19:30"
+  ],
+  [
+   "lugar",
+   "Campus Monterrey"
+  ]
+ ],
+ "agenda": [
+  [
+   "Bienvenida",
+   "17:00"
+  ],
+  [
+   "Demos de proyectos",
+   "17:30"
+  ],
+  [
+   "Mesas por carrera",
+   "18:30"
+  ]
+ ],
+ "foto": "assets/fotos/libres/01-estudiantes-laptops-mesa.jpg",
+ "foco": "xMidYMid"
+}

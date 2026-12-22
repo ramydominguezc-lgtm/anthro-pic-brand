@@ -1,0 +1,47 @@
+{
+ "carrusel": true,
+ "fondo": "greige",
+ "foto_fondo": "assets/fotos/libres/12-codigo-en-pantalla-primer-plano.jpg",
+ "laminas": [
+  {
+   "tipo": "portada",
+   "titulo": "Revisa tu **código** con Claude antes de entregar",
+   "bajada": "Lo que vimos en 60 entregas del semestre",
+   "flecha": true,
+   "prompt": "Revisa este archivo antes de que lo suba. Busca errores, pero no cambies mi estilo.",
+   "respuesta": "Encontré 2 errores: un índice fuera de rango en la línea 48 y una división entre cero."
+  },
+  {
+   "tipo": "resultado",
+   "titulo": "Las entregas revisadas pasaron más **pruebas** a la primera",
+   "texto": "60 entregas de Programación, 30 en cada grupo. Datos de ejemplo.",
+   "opciones": [
+    {
+     "nombre": "Revisadas con Claude antes de entregar",
+     "valor": 24,
+     "de": 30,
+     "propia": true
+    },
+    {
+     "nombre": "Entregadas sin revisión",
+     "valor": 14,
+     "de": 30
+    }
+   ],
+   "fuente": "Datos de ejemplo. Cambia por los reales antes de publicar."
+  },
+  {
+   "tipo": "practica",
+   "titulo": "Pide que encuentre **errores**, no que reescriba todo",
+   "mal": "Mejora mi código",
+   "bien": "Revisa esta función. Dime qué casos la rompen y por qué, sin reescribirla. Los cambios los hago yo.",
+   "por_que": "Así entiendes el error y el código sigue siendo tuyo."
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Entrega código que entiendes de principio a fin",
+   "enlace": "code.claude.com",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

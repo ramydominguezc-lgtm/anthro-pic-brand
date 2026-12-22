@@ -1,0 +1,56 @@
+{
+ "carrusel": true,
+ "fondo": "crema",
+ "trazo": true,
+ "semilla": 11,
+ "laminas": [
+  {
+   "tipo": "portada",
+   "titulo": "Para qué sirve **Claude in Chrome**",
+   "bajada": "Claude trabaja contigo en las páginas que ya usas",
+   "notificaciones": [
+    [
+     "Claude in Chrome",
+     "Comparé 4 laptops dentro de tu presupuesto"
+    ],
+    [
+     "Claude in Chrome",
+     "Resumí los 3 artículos que tenías abiertos"
+    ]
+   ]
+  },
+  {
+   "tipo": "paso",
+   "foto": "assets/fotos/libres/05-laptop-cafe-escritorio.jpg",
+   "pildora": "En tu navegador",
+   "titulo": "Lee la página contigo y te la explica en español",
+   "notificacion": [
+    "Claude in Chrome",
+    "El artículo tiene 3 hallazgos clave"
+   ],
+   "hora": "ahora"
+  },
+  {
+   "tipo": "paso",
+   "foto": "assets/fotos/libres/12-codigo-en-pantalla-primer-plano.jpg",
+   "pildora": "Mientras programas",
+   "titulo": "Revisa la **documentación** abierta y te dice qué parte aplica",
+   "notificacion": [
+    "Claude in Chrome",
+    "La sección 4 explica tu error"
+   ],
+   "hora": "hace 2 min"
+  },
+  {
+   "tipo": "texto",
+   "texto": "Antes de enviar un formulario o pagar algo, Claude in Chrome te pide confirmación. El último clic siempre es tuyo.",
+   "marcar": "te pide confirmación"
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Pruébalo en tu próxima investigación",
+   "enlace": "claude.ai",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

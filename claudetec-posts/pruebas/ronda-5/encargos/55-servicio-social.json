@@ -1,0 +1,45 @@
+{
+ "carrusel": true,
+ "fondo": "salvia",
+ "laminas": [
+  {
+   "tipo": "portada",
+   "titulo": "Claude en tu **servicio social**",
+   "bajada": "Ideas para que tus horas rindan más a la organización",
+   "notificaciones": [
+    [
+     "Banco de alimentos",
+     "Inventario de la semana listo para revisar"
+    ],
+    [
+     "Claude",
+     "Traduje el folleto de la campaña al inglés"
+    ]
+   ]
+  },
+  {
+   "tipo": "paso",
+   "foto": "assets/fotos/libres/06-telefono-en-mano-exterior.jpg",
+   "pildora": "En campo",
+   "titulo": "Junta las **encuestas** en tu celular y ordénalas al volver",
+   "notificacion": [
+    "Claude",
+    "Ordené 40 respuestas en una tabla"
+   ],
+   "hora": "hace 10 min"
+  },
+  {
+   "tipo": "paso",
+   "titulo": "Pide avisos en el **lenguaje** de la comunidad",
+   "texto": "Revisa el resultado con la organización antes de imprimir.",
+   "prompt": "Reescribe este aviso de la campaña de vacunación para los vecinos de la colonia. Frases cortas y sin tecnicismos.",
+   "respuesta": "Lo dejé en cinco frases cortas y puse el horario y el lugar hasta arriba."
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Que tus horas se noten en la comunidad",
+   "enlace": "claude.ai",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

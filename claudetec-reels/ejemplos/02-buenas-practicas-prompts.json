@@ -1,0 +1,15 @@
+{
+  "nombre": "Buenas prácticas de prompts",
+  "fondo": "lavanda",
+  "escenas": [
+    {"tipo": "trazo", "duracion": 3.0, "forma": "lazo",
+     "titulo": "Pide como le **explicarías** a un compañero"},
+    {"tipo": "codigo", "duracion": 4.6, "estilo": "terminal",
+     "titulo": "Tres partes de un buen **prompt**",
+     "lineas": ["contexto: curso Termodinámica I", "tarea: resume el capítulo 3", "formato: 5 puntos, sin tecnicismos"]},
+    {"tipo": "titular", "duracion": 3.0, "transicion": "fundido",
+     "titulo": "Dale **ejemplos** de lo que esperas",
+     "subtitulo": "Un ejemplo explica más que tres adjetivos."},
+    {"tipo": "cierre", "duracion": 4.0, "frase": "Una guía nueva cada **martes**"}
+  ]
+}

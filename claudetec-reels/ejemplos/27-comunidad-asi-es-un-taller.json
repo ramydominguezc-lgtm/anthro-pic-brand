@@ -1,0 +1,104 @@
+{
+  "nombre": "Así se vive un taller de ClaudeTec",
+  "duracion_objetivo": 45,
+  "notas": "Comunidad. Todo es de ejemplo: horarios, sala, tamaño de equipos y fecha (la próxima va como [fecha por confirmar]). Los clips son material de prueba y las fotos de Unsplash: las personas no son del grupo; para publicar, cambiar por fotos de un taller real con permiso. Clawd con bandera en la apertura y caminando en el cierre, como en los eventos del feed de Claude. La escena 2 es «foto» con un clip horizontal a propósito: el motor la pasa sola a «ventana».",
+  "fondo": "greige",
+  "escenas": [
+    {
+      "tipo": "titular",
+      "duracion": 4.5,
+      "titulo": "Así se vive un **taller**",
+      "subtitulo": "Dos horas, una laptop y muchas preguntas.",
+      "clawd": {
+        "pose": "bandera",
+        "posicion": "bajo-titulo",
+        "ancho": 0.2
+      }
+    },
+    {
+      "tipo": "foto",
+      "duracion": 4.5,
+      "foto": "claudetec-posts/assets/videos-prueba/sala.mp4",
+      "texto": "Llegas con una idea a **medias**",
+      "pildora": "Sala y hora de ejemplo."
+    },
+    {
+      "tipo": "camino",
+      "duracion": 7.0,
+      "titulo": "Una agenda de **ejemplo**",
+      "items": [
+        {
+          "dato": "18:00 · ejemplo",
+          "titulo": "Bienvenida y reto del día"
+        },
+        {
+          "dato": "18:20 · ejemplo",
+          "titulo": "Demo en vivo",
+          "texto": "Del prompt al resultado, paso a paso."
+        },
+        {
+          "dato": "18:50 · ejemplo",
+          "titulo": "Manos a la obra"
+        },
+        {
+          "dato": "19:40 · ejemplo",
+          "titulo": "Cada equipo muestra lo suyo"
+        }
+      ]
+    },
+    {
+      "tipo": "ventana",
+      "duracion": 5.0,
+      "medio": "claudetec-posts/assets/fotos/libres/01-estudiantes-laptops-mesa.jpg",
+      "proporcion": "4:5",
+      "titulo": "Nadie trabaja **solo**",
+      "texto": "Equipos chicos, con alguien de staff cerca."
+    },
+    {
+      "tipo": "pila",
+      "duracion": 6.5,
+      "titulo": "Lo que te **llevas**",
+      "marco": "tu carpeta del taller",
+      "hojas": [
+        {
+          "etiqueta": "Tu prompt guardado"
+        },
+        {
+          "etiqueta": "Notas de la demo",
+          "lineas": 3
+        },
+        {
+          "etiqueta": "Un proyecto que corre"
+        },
+        {
+          "etiqueta": "Ideas para la próxima",
+          "lineas": 3
+        }
+      ]
+    },
+    {
+      "tipo": "ventana",
+      "duracion": 5.0,
+      "medio": "claudetec-posts/assets/videos-prueba/notificaciones.mp4",
+      "proporcion": "4:5",
+      "titulo": "Y sigue en el **chat**",
+      "texto": "Dudas y avances durante la semana."
+    },
+    {
+      "tipo": "trazo",
+      "duracion": 5.0,
+      "forma": "lazo",
+      "titulo": "Ven aunque nunca hayas **programado**",
+      "subtitulo": "Trae laptop. Próxima fecha: [fecha por confirmar]."
+    },
+    {
+      "tipo": "cierre",
+      "duracion": 6.0,
+      "frase": "Te esperamos en el próximo **taller**",
+      "clawd": {
+        "pose": "caminando",
+        "ancho": 0.2
+      }
+    }
+  ]
+}

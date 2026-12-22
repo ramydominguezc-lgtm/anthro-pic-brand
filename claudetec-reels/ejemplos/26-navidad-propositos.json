@@ -1,0 +1,66 @@
+{
+  "nombre": "Propósitos que caben en enero",
+  "duracion_objetivo": 45,
+  "tema": "navidad",
+  "variante": "tarjeta",
+  "notas": "Tema navidad, variante tarjeta, ángulo de año nuevo (20 agradece el año; 21 es una guía en terminal). Sin Clawd ni nieve. Los propósitos y el prompt son ejemplos. No menciona eventos; la fecha de regreso va como [fecha por confirmar]. La escena 2 es «foto» a propósito: con el tema, el motor la pasa sola a «ventana» dentro de la tarjeta.",
+  "escenas": [
+    {
+      "tipo": "postal",
+      "duracion": 6.0,
+      "titulo": "Propósitos que **caben** en enero",
+      "bajada": "Pocos, concretos y con día de la semana."
+    },
+    {
+      "tipo": "foto",
+      "duracion": 4.5,
+      "foto": "claudetec-posts/assets/fotos/libres/03-post-its-plumon.jpg",
+      "texto": "Uno por **post-it**",
+      "pildora": "Y pégalos donde los veas."
+    },
+    {
+      "tipo": "carpetas",
+      "duracion": 12.4,
+      "titulo": "Tres propósitos de **ejemplo**",
+      "etiqueta_nivel": "Esfuerzo",
+      "carpetas": [
+        {"pestana": "Leer", "titulo": "Un capítulo por **semana**", "texto": "Los domingos, antes de planear la semana.", "nivel": 1},
+        {"pestana": "Repasar", "titulo": "Diez minutos después de **clase**", "texto": "Con preguntas, no releyendo.", "nivel": 2},
+        {"pestana": "Construir", "titulo": "Un proyecto **chico** con Claude", "texto": "Algo que uses tú, terminado en enero.", "nivel": 3}
+      ]
+    },
+    {
+      "tipo": "codigo",
+      "duracion": 6.5,
+      "estilo": "plano",
+      "titulo": "Escríbelo como un **prompt**",
+      "lineas": [
+        "meta: leer un capítulo por semana",
+        "cuándo: domingos a las 8 de la noche",
+        "pide: un plan de cuatro semanas con una revisión al final"
+      ]
+    },
+    {
+      "tipo": "camino",
+      "modo": "lista",
+      "duracion": 6.0,
+      "titulo": "Para la primera **semana**",
+      "items": [
+        {"titulo": "Elige solo tres"},
+        {"titulo": "Dales día y hora"},
+        {"titulo": "Revisa cómo vas el domingo"}
+      ]
+    },
+    {
+      "tipo": "titular",
+      "duracion": 4.5,
+      "titulo": "Feliz año **nuevo**",
+      "subtitulo": "Regreso de actividades:\n[fecha por confirmar]"
+    },
+    {
+      "tipo": "cierre",
+      "duracion": 5.0,
+      "frase": "Tres propósitos, no **treinta**"
+    }
+  ]
+}

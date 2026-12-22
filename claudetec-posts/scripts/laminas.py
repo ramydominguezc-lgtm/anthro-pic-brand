@@ -1203,9 +1203,24 @@ def l_tabla(L, lam, ctx):
     for a in anchos:
         xs.append(xs[-1] + a * (x1 - x0))
     alto_fila = lam.get("alto_fila") or (150 if len(filas) <= 5 else 120)
+    # Con pocas filas (2 o 3 de datos) la tabla quedaba con letra chica, filas de 230 px casi
+    # vacías y un cuarto de lámina sin nada abajo (ronda 8). Ahora el encabezado es más bajo,
+    # la letra crece un escalón y las filas de datos se reparten todo el alto disponible.
+    n_datos = len(filas) - 1
+    k = 1.0 if lam.get("carpeta") else (1.3 if n_datos <= 3 else 1.12 if n_datos == 4 else 1.0)
+    alto_cab = alto_fila
     if not lam.get("carpeta") and "alto_fila" not in lam:
-        alto_fila = max(alto_fila, min(230, (h - m * 2.2 - y) / len(filas)))
-    alto_tabla = alto_fila * len(filas)
+        if n_datos <= 4:
+            alto_cab = 110
+            alto_fila = max(alto_fila, min(320, (h - m * 2.4 - y - alto_cab) / max(1, n_datos)))
+        else:
+            alto_fila = max(alto_fila, min(230, (h - m * 2.2 - y) / len(filas)))
+            alto_cab = alto_fila
+    alturas = [alto_cab] + [alto_fila] * n_datos
+    ys = [y]
+    for a in alturas:
+        ys.append(ys[-1] + a)
+    alto_tabla = ys[-1] - y
     t_fila = lambda r: t1 + r * 0.13
     t_fin = t_fila(len(filas))
     rc = lam.get("resaltar_columna")
@@ -1214,10 +1229,10 @@ def l_tabla(L, lam, ctx):
             L.rect(xs[rc], y, xs[rc + 1] - xs[rc], alto_tabla, SALVIA)
     rf = lam.get("resaltar_fila")
     if rf is not None:
-        with L.entra(t_fin - 0.1, 0.6, "barre", caja=(x0, y + rf * alto_fila, x1 - x0, alto_fila)):
-            L.rect(x0, y + rf * alto_fila, x1 - x0, alto_fila, SALVIA)
+        with L.entra(t_fin - 0.1, 0.6, "barre", caja=(x0, ys[rf], x1 - x0, alturas[rf])):
+            L.rect(x0, ys[rf], x1 - x0, alturas[rf], SALVIA)
     for r, fila in enumerate(filas):
-        yy = y + r * alto_fila
+        yy, af = ys[r], alturas[r]
         if r > 0:
             with L.entra(t_fila(r) - 0.05, 0.5, "dibuja"):
                 L.linea(x0, yy, x1, yy, TINTA if lam.get("carpeta") else LINEA, 2)
@@ -1225,9 +1240,14 @@ def l_tabla(L, lam, ctx):
             for c, celda in enumerate(fila):
                 cab = r == 0
                 fam, peso, px = ("sans", 600, 27) if cab else (("serif", 500, 44) if c == 0 else ("sans", 400, 31))
+                if not cab:
+                    px = round(px * k)
+                    # que la letra crecida no parta la celda en más de dos renglones
+                    while px > 30 and len(envolver_rico(str(celda), fam, px, xs[c + 1] - xs[c] - 36, peso)) > 2:
+                        px -= 2
                 ls = envolver_rico(str(celda), fam, px, xs[c + 1] - xs[c] - 36, peso)[:3]
                 lh = px * 1.25
-                ty = yy + alto_fila / 2 - lh * (len(ls) - 1) / 2 + px * 0.35
+                ty = yy + af / 2 - lh * (len(ls) - 1) / 2 + px * 0.35
                 L.rico(ls, xs[c] + 18, ty, fam, px, TINTA if not cab else MUTED, 1.25, peso=peso, tracking=0)
     for c in range(1, n_col):
         with L.entra(t1 + 0.1, 0.8, "dibuja"):
@@ -1634,16 +1654,19 @@ def l_collage(L, lam, ctx):
         if cd and cd["posicion"] == "repisa":
             # Clawd se para en la tarjeta de enfrente: se le deja el alto que sobresale de la pila
             y0 += max(0, _medidas_clawd(cd, w)[3] - 90)
+        # Ronda 8: con tarjetas de 0.72 de alto y 40 px de desfase, las de atrás eran una
+        # rebaba y quedaba un cuarto de lámina vacío abajo. Ahora la tarjeta crece hacia
+        # abajo hasta 0.84 de su ancho y las de atrás se abren en abanico para que se vean.
         cw = w * 0.66
-        ch = cw * 0.72
         hueco = y1 - y0
-        if ch + 70 > hueco:
-            cw = min(w * 0.66, (hueco - 70) / 0.72)
-            ch = cw * 0.72
-        cx, cy = w / 2, y0 + hueco / 2 + 10
-        angs = {2: [4, 0], 3: [-5, 4, 0], 4: [4, -5, 3, 0]}[n]
-        desp = {2: [(34, -30), (0, 0)], 3: [(-40, -40), (38, -22), (0, 0)],
-                4: [(30, -48), (-40, -34), (34, -16), (0, 0)]}[n]
+        ch = min(cw * 0.84, hueco - 110)
+        if ch < cw * 0.6:
+            cw = (hueco - 110) / 0.6
+            ch = cw * 0.6
+        cx, cy = w / 2, y0 + 50 + (hueco - 50) / 2
+        angs = {2: [5, 0], 3: [-6, 5, 0], 4: [5, -6, 3, 0]}[n]
+        desp = {2: [(70, -46), (0, 0)], 3: [(-92, -52), (88, -30), (0, 0)],
+                4: [(80, -66), (-92, -48), (60, -24), (0, 0)]}[n]
         for k in range(n):                 # 0 = la de atrás; la última va enfrente y derecha
             dx, dy = desp[k]
             x, y = cx - cw / 2 + dx, cy - ch / 2 + dy

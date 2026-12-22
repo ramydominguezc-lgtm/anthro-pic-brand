@@ -1,0 +1,23 @@
+{
+ "tipo": "convocatoria",
+ "fondo": "crema",
+ "animar": true,
+ "estado": "Abierta · cierra el 16 de enero",
+ "pregunta": "¿Te gusta encontrar errores en una gráfica?",
+ "titulo": "Buscamos **revisores** para las guías de ciencia",
+ "texto": "Lees cada guía antes de que salga y marcas lo que no se entiende o no está bien citado.",
+ "datos": [
+  [
+   "reloj",
+   "2 horas al mes"
+  ],
+  [
+   "globo",
+   "En línea"
+  ]
+ ],
+ "foto": "assets/videos-prueba/sala.mp4",
+ "inicio_video": 1,
+ "foco": "xMidYMid",
+ "pie": "claudetec.mx/revisores"
+}

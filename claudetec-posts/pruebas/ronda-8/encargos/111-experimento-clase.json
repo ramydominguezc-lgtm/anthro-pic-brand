@@ -1,0 +1,227 @@
+{
+ "carrusel": true,
+ "fondo": "marfil",
+ "laminas": [
+  {
+   "tipo": "titulo_partido",
+   "animar": true,
+   "titulo": "Un experimento pequeño:",
+   "subtitulo": "cómo planearlo para tu clase",
+   "bajada": "De la pregunta al piloto, antes de juntar un solo dato. Datos de ejemplo.",
+   "boton": "Desliza",
+   "collage": {
+    "foto": "assets/fotos/libres/01-estudiantes-laptops-mesa.jpg",
+    "panel": "noche",
+    "resalte": {
+     "fila": 1,
+     "col": 3,
+     "color": "amarillo"
+    }
+   }
+  },
+  {
+   "tipo": "practica",
+   "titulo": "Empieza con una pregunta que se pueda **medir**",
+   "rotulo": "Pregunta",
+   "mal": "¿Escuchar música ayuda a estudiar?",
+   "bien": "¿Con música instrumental resuelves más ejercicios de cálculo en 20 minutos que en silencio?",
+   "por_que": "Una cosa que cambias, una que mides y un tiempo fijo."
+  },
+  {
+   "tipo": "diagrama",
+   "fondo": "melocoton",
+   "animar": true,
+   "titulo": "El plan, antes de medir",
+   "estilo": "apilado",
+   "nodos": [
+    {
+     "id": "a",
+     "texto": "Pregunta medible"
+    },
+    {
+     "id": "b",
+     "texto": "Hipótesis escrita"
+    },
+    {
+     "id": "c",
+     "texto": "Dos condiciones"
+    },
+    {
+     "id": "d",
+     "texto": "Orden por sorteo"
+    },
+    {
+     "id": "e",
+     "texto": "Una sola medida"
+    },
+    {
+     "id": "f",
+     "texto": "Comparación decidida",
+     "final": true
+    }
+   ],
+   "flechas": [
+    [
+     "a",
+     "d"
+    ],
+    [
+     "b",
+     "d"
+    ],
+    [
+     "c",
+     "e"
+    ],
+    [
+     "b",
+     "e"
+    ],
+    [
+     "d",
+     "f"
+    ],
+    [
+     "e",
+     "f"
+    ]
+   ],
+   "figura": "Diagrama 1",
+   "hallazgo": "Todo se decide antes de ver un solo dato",
+   "fuente": "Guía de métodos ClaudeTec, dic 2026"
+  },
+  {
+   "tipo": "grafica",
+   "fondo": "figura",
+   "animar": true,
+   "titulo": "El piloto, persona por persona",
+   "grafica": {
+    "forma": "puntos",
+    "series": [
+     {
+      "nombre": "Participantes",
+      "resaltar": true,
+      "puntos": [
+       [
+        5,
+        6
+       ],
+       [
+        6,
+        6
+       ],
+       [
+        6,
+        8
+       ],
+       [
+        7,
+        6
+       ],
+       [
+        7,
+        9
+       ],
+       [
+        8,
+        7
+       ],
+       [
+        8,
+        9
+       ],
+       [
+        9,
+        8
+       ],
+       [
+        9,
+        11
+       ],
+       [
+        10,
+        9
+       ],
+       [
+        10,
+        12
+       ],
+       [
+        11,
+        10
+       ],
+       [
+        6,
+        5
+       ],
+       [
+        8,
+        10
+       ],
+       [
+        11,
+        13
+       ],
+       [
+        12,
+        11
+       ]
+      ]
+     }
+    ],
+    "eje_x": {
+     "titulo": "Ejercicios en silencio",
+     "min": 4,
+     "max": 14,
+     "paso": 2
+    },
+    "eje_y": {
+     "titulo": "Ejercicios con música",
+     "min": 4,
+     "max": 14,
+     "paso": 2
+    },
+    "referencia": {
+     "diagonal": true,
+     "rotulo": "Igual en las dos",
+     "posicion": 0.75
+    },
+    "anotacion": {
+     "texto": "Arriba de la línea: más con música",
+     "x": 0.04,
+     "y": 0.97
+    }
+   },
+   "figura": "Figura 1",
+   "hallazgo": "Con 16 personas, el piloto no alcanza para concluir",
+   "descripcion": "Cada punto es una persona que hizo las dos condiciones, en orden sorteado.",
+   "fuente": "Datos de ejemplo · 16 personas"
+  },
+  {
+   "tipo": "hallazgos",
+   "estilo": "indice",
+   "titulo": "Lo que el piloto **sí** te da",
+   "items": [
+    {
+     "titulo": "Si la medida funciona",
+     "texto": "Si todos terminan en 5 minutos, el tiempo está mal elegido."
+    },
+    {
+     "titulo": "Cuánto dura cada sesión",
+     "texto": "Para saber si cabe en una clase de 90 minutos."
+    },
+    {
+     "titulo": "Cuántas personas necesitas",
+     "texto": "La dispersión del piloto dice si 16 bastan o hacen falta más."
+    }
+   ],
+   "fuente": "Guía de métodos ClaudeTec, dic 2026"
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Pídele a Claude que critique tu **diseño**",
+   "enlace": "claudetec.mx/metodos",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

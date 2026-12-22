@@ -1,0 +1,74 @@
+{
+ "tipo": "grafica",
+ "fondo": "figura",
+ "animar": true,
+ "titulo": "Reservas de salas",
+ "subtitulo": "Biblioteca, semestre de otoño",
+ "grafica": {
+  "forma": "lineas",
+  "categorias": [
+   "Sem 1",
+   "Sem 2",
+   "Sem 3",
+   "Sem 4",
+   "Sem 5",
+   "Sem 6",
+   "Sem 7",
+   "Sem 8",
+   "Sem 9",
+   "Sem 10",
+   "Sem 11",
+   "Sem 12",
+   "Sem 13",
+   "Sem 14",
+   "Sem 15",
+   "Sem 16"
+  ],
+  "series": [
+   {
+    "nombre": "Reservas",
+    "valores": [
+     40,
+     52,
+     58,
+     61,
+     66,
+     118,
+     124,
+     70,
+     64,
+     68,
+     72,
+     75,
+     80,
+     151,
+     163,
+     90
+    ],
+    "resaltar": true
+   }
+  ],
+  "bandas": [
+   {
+    "desde": 4.5,
+    "hasta": 6.5,
+    "rotulo": "Parciales"
+   },
+   {
+    "desde": 12.5,
+    "hasta": 14.5,
+    "rotulo": "Finales"
+   }
+  ],
+  "eje_y": {
+   "titulo": "Reservas por semana",
+   "min": 0,
+   "max": 180,
+   "paso": 30
+  }
+ },
+ "figura": "Figura 1",
+ "hallazgo": "Las reservas casi se duplican en semana de exámenes",
+ "descripcion": "Reservas de salas de estudio por semana; exámenes sombreados.",
+ "fuente": "Datos de ejemplo · una biblioteca, 16 semanas"
+}

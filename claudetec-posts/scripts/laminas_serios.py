@@ -1183,10 +1183,11 @@ def l_diagrama(L, lam, ctx):
                 alto = 36 + px * 1.18 * len(ls) + (30 if n.get("codigo") else 0) + (px - 26) * 1.2
                 med[n["id"]] = [nw, alto, ls]
         return med
-    # con pocos nodos el texto crece (26 a 32 px) para que el flujo no quede chico en media
-    # tarjeta vacía: se queda el mayor tamaño que deja al menos 120 px entre filas
+    # con pocos nodos el texto crece (26 a 40 px) para que el flujo no quede chico en media
+    # tarjeta vacía: se queda el mayor tamaño que deja al menos 120 px entre filas. En la ronda 8
+    # un diagrama de 4 nodos a 32 px dejaba un tercio de la tarjeta vacío arriba y abajo.
     px, medidas = 26, medir(26)
-    for cand in (32, 30, 28):
+    for cand in (40, 37, 34, 32, 30, 28):
         med = medir(cand)
         alto_f = sum(max(med[n["id"]][1] for n in f) for f in filas)
         if hc - 80 - alto_f - 130 * len(grupos) >= 120 * max(1, len(filas) - 1 + (1 if grupos else 0)):
@@ -1203,19 +1204,22 @@ def l_diagrama(L, lam, ctx):
             k0 = min(nivel[n["id"]] for n in miembros)
             primero = [n for n in filas[k0] if n.get("grupo") == gid][0]
             limite = max(110, medidas[primero["id"]][0] / 2 - 36)
-            pxn = 24
-            while pxn > 18 and ancho(g["nombre"], "sans", 600, pxn) > limite:
+            # el nombre de la región no baja de 22 px (antes llegaba a 18, ilegible en el
+            # teléfono): si no cabe, se parte en dos renglones
+            pxn = 26
+            while pxn > 22 and ancho(g["nombre"], "sans", 600, pxn) > limite:
                 pxn -= 1
-            sub = _lineas_planas(g["sub"], "sans", 400, 21, limite, 3) if g.get("sub") else []
-            alto_c = 22 + pxn + 25 * len(sub) + 26
-            cabeceras[gid] = (k0, pxn, sub, alto_c)
+            nombre = _lineas_planas(g["nombre"], "sans", 600, pxn, limite, 2)
+            sub = _lineas_planas(g["sub"], "sans", 400, 22, limite, 3) if g.get("sub") else []
+            alto_c = 22 + pxn * 1.15 * len(nombre) + 26 * len(sub) + 26
+            cabeceras[gid] = (k0, pxn, sub, alto_c, nombre)
             cab_fila[k0] = max(cab_fila.get(k0, 0), alto_c)
     alto_filas = [max(medidas[n["id"]][1] for n in f) for f in filas]
     extra = sum(cab_fila.values())
     margen_v = 40
     libre = hc - 2 * margen_v - sum(alto_filas) - extra
     gap = max(56, libre / max(1, n_niv - 1 + (1 if grupos else 0)))
-    gap = min(gap, 170)
+    gap = min(gap, 200)
     total = sum(alto_filas) + extra + gap * (n_niv - 1)
     y = yc + margen_v + max(0, (hc - 2 * margen_v - total) / 2)
     pos = {}
@@ -1241,17 +1245,18 @@ def l_diagrama(L, lam, ctx):
                 continue
             x1 = min(p[0] for p in miembros) - 28
             x2 = max(p[0] + p[2] for p in miembros) + 28
-            k0, pxn, sub, _ = cabeceras[gid]
+            k0, pxn, sub, _, nombre = cabeceras[gid]
             y1 = min(p[1] for p in miembros) - cab_fila[k0] + 6
             y2 = max(p[1] + p[3] for p in miembros) + 28
             color = g.get("color", "salvia")
             ti = min(t_nodo[n["id"]] for n in nodos if n.get("grupo") == gid) - 0.25
             with L.entra(ti, 0.5, "fade"):
                 L.caja(x1, y1, x2 - x1, y2 - y1, fill=REGION.get(color, color), rx=16, sombra=None)
-                L.rect(x1 + 22, y1 + 20, 4, max(40, pxn + 25 * len(sub) + 4), BORDE_REGION.get(color, EJE))
-                L.plano(g["nombre"], x1 + 40, y1 + 18 + pxn * 0.85, "sans", 600, pxn, TINTA)
+                alto_n = pxn * 1.15 * len(nombre)
+                L.rect(x1 + 22, y1 + 20, 4, max(40, alto_n + 26 * len(sub) + 4), BORDE_REGION.get(color, EJE))
+                _txt(L, nombre, x1 + 40, y1 + 18 + pxn * 0.85, "sans", 600, pxn, TINTA, 1.15)
                 if sub:
-                    _txt(L, sub, x1 + 40, y1 + 18 + pxn + 24, "sans", 400, 21, MUTED, 1.2)
+                    _txt(L, sub, x1 + 40, y1 + 18 + alto_n + 24, "sans", 400, 22, MUTED, 1.2)
     # flechas (en codo); se dibujan justo antes del nodo destino
     col_f = FLECHA if estilo == "regiones" else GRANATE
     for a, b in flechas:

@@ -14,7 +14,7 @@ texto aparece, no vuela; todo frena al llegar; nada rebota.
 ## Flujo
 
 1. **Brief.** Escribe `brief.json` con el fondo y las escenas (formato abajo).
-   Empieza copiando uno de `ejemplos/` (01–09 cortos, 10–23 de 45 s). Una idea
+   Empieza copiando uno de `ejemplos/` (01–09 cortos, 10–27 de 45 s). Una idea
    por escena. Corto: 3–4 escenas, 6–15 s. Largo: `"duracion_objetivo": 45` y
    6–10 escenas.
 2. **Vista rápida.** `python3 scripts/reel.py brief.json /tmp/prueba.mp4 --preview --life <ruta LiFE>`
@@ -78,9 +78,9 @@ No hace falta navegador.
 | tipo | campos | qué hace |
 |---|---|---|
 | `titular` | `titulo`, `subtitulo`?, `alineacion` (`centro`/`izquierda`), `ritmo`? (0.08–0.3 s) | Titular serif que entra palabra por palabra; subtítulo sans gris después. |
-| `foto` | `foto`, `texto`?, `pildora`?, `foco_x`/`foco_y` (0–1) | Foto a sangre recortada a 9:16 con zoom lento; pie serif blanco palabra por palabra sobre un velo oscuro abajo; píldora blanca con la hora o el dato. |
+| `foto` | `foto`, `texto`?, `pildora`?, `foco_x`/`foco_y` (0–1), `a_sangre`? | Foto a sangre recortada a 9:16 con zoom lento; pie serif blanco palabra por palabra sobre un velo oscuro abajo; píldora blanca con la hora o el dato. Con un clip horizontal o con `tema`, pasa sola a `ventana` (ver «Video»). |
 | `notificaciones` | `titulo`?, `tarjetas`: 2–3 × {`titulo`, `texto`, `hora`?} | Tarjetas blancas tipo notificación (glifo, título en negrita, línea gris, sombra suave) que suben y aparecen escalonadas. |
-| `codigo` | `lineas` (hasta 5), `titulo`?, `estilo` (`terminal`/`plano`) | Texto mono que se escribe solo con cursor de bloque; lo que va antes de `: ` sale en gris, como clave. |
+| `codigo` | `lineas` (hasta 5), `titulo`?, `estilo` (`terminal`/`plano`) | Texto mono que se escribe solo con cursor de bloque; lo que va antes de `: ` sale en gris, como clave. Las líneas largas se parten solas (ver «Código legible»). |
 | `trazo` | `titulo`, `subtitulo`?, `forma` (`lazo`/`circulo`) | Línea naranja a mano que se dibuja sola: un lazo que cruza el cuadro bajo la frase, o un círculo alrededor de la palabra en negrita. |
 | `cierre` | `frase`, `legal`? | Dos tiempos: frase serif (~2 s) y luego el logo de ClaudeTec con la línea legal. Funde a fondo en los últimos 0.5 s para que el bucle no corte. |
 | `pasos` | `titulo`? (etiqueta de la guía), `pasos`: 2–6 × {`titulo`, `texto`?}, `numeral`? | Un paso por pantalla. Ver «Listas numeradas». |
@@ -103,8 +103,24 @@ el motor los decodifica una vez a 30 fps, los recorta igual que una foto y, si
 la escena dura más que el clip, se queda en su último cuadro con el zoom lento
 encima. `inicio_video` salta los primeros segundos. Los clips de prueba están en
 `claudetec-posts/assets/videos-prueba/` (no son material del grupo). Un clip
-horizontal a sangre en 9:16 se amplía casi 3 veces y se ve blando: ponlo en
-`ventana` con `proporcion` `3:2` o `4:5`.
+horizontal a sangre en 9:16 se amplía casi 3 veces y se ve blando, así que el
+motor lo resuelve solo: una escena `foto` con un clip horizontal se convierte en
+`ventana` `3:2` (el `texto` pasa a titular de la ventana y la `pildora` a su
+línea de abajo; `clawd` y `duracion` se quedan). Lo mismo con cualquier `foto`
+bajo `"tema": "navidad"` (va dentro de la tarjeta, `4:5` si es vertical o `3:2`
+si es horizontal). La revisión lo avisa con una línea ℹ. Para forzar la foto a
+sangre, `"a_sangre": true` en la escena (casi nunca hace falta: fotos verticales
+de Unsplash, sin tema). Ejemplos: 26 (foto bajo el tema) y 27 (clip horizontal).
+
+**Código legible.** La letra mono nunca baja de 34 px (a 1080 de ancho). Si una
+línea no cabe, primero se achica hasta 42 px y luego se parte en palabras; la
+continuación va con dos espacios de sangría, sin color de clave, y se escribe
+sin pausa. Una URL o ruta se parte después de una `/` (`https://claude.ai/` /
+`install.sh | bash`) y nunca se deja una palabra sola en su renglón
+(«Termodinámica / I» se parte antes). Hasta 6 renglones contando las
+continuaciones; si no caben ni a 34 px, el motor se detiene y pide acortar o
+partir en dos escenas de código. Aun así, lo mejor son líneas de 30 caracteres
+o menos: se leen de un vistazo y no se parten. Ejemplo: 25 (comando de instalación).
 
 Duraciones por defecto: titular 3, foto 3, trazo 3, notificaciones 4, código 4,
 cierre 4.5, camino 6.5, pila 6.5, ventana 4, grafica 7, postal 6 s; pasos 3.6 s
@@ -165,10 +181,27 @@ paralelas que se comparan. Sale del carrusel «Elegir modelo» de Claude.
 - 3–5 elementos; el motor reparte el tiempo para que el último llegue ~1.5 s
   antes del final de la escena.
 
-Qué usar: orden que importa → `pasos`; cosas paralelas → `carpetas`; fechas u
-horas → `camino`; requisitos o pendientes → `camino` en modo `lista`. Una sola
-escena de lista larga por reel (pasos o carpetas) y, si hace falta, una lista
-corta aparte.
+**Qué usar** (una sola escena de lista larga por reel, `pasos` o `carpetas`, y
+si hace falta una lista corta aparte):
+
+| Lo que cuentas | Escena | Por qué |
+|---|---|---|
+| Pasos con orden (instalar, entregar, pedir algo) | `pasos` | Un plano por paso; el riel dice cuánto falta |
+| 3–5 cosas paralelas que merecen su propio plano (hábitos, áreas, propósitos) | `carpetas` | Las pestañas son el índice y el número va grande en la esquina |
+| Fechas u horas (agenda, el año en 4 momentos) | `camino` | La línea a mano une las estaciones; el dato va en mono |
+| Requisitos, pendientes, «antes de…» | `camino` modo `lista` | Se palomea uno por uno; lo hecho pasa a gris |
+| Resultados, consejos o conclusiones parecidos, para leer de un vistazo | `hallazgos` (`indice` u `entradilla`) | La numeración de anthropic.com: `01` mono con filetes |
+| Cifras que se comparan | `grafica` `barras_h` | La posición es la longitud de la barra, no un número |
+| Cosas que se acumulan (contexto, entregas) | `pila` | Las hojas caen en un marco |
+| 2–3 avisos o mensajes cortos (equipos, podio) en un reel corto | `notificaciones` | Solo si caben en 4 s; si cada uno necesita explicarse, `carpetas` |
+
+Nunca «1. 2. 3.» en tarjetas iguales ni numerales en círculos de color. Revisión
+de los ejemplos con tarjetas de `notificaciones` usadas como lista (22 dic):
+01 (tres equipos) y 16 (tres categorías) quedarían mejor como `carpetas`; 08
+(lunes, miércoles, viernes) como `camino`; 09 (cifras del semestre) como
+`hallazgos` con `cifra` o una `grafica` `barras_h`; 05 (podio) se queda, el
+orden ya lo da la hora «1.º». Los briefs viejos no se cambiaron: al rehacer uno
+de esos temas, usar la escena de la tabla.
 
 ## Figuras y hallazgos (piezas serias)
 
@@ -229,7 +262,11 @@ atenúan: al final se lee la lista completa.
   propio plano.
 
 Plantillas: `18` (cómo leer una gráfica: líneas con eje recortado y desde cero,
-ranking) y `19` (qué hace un buen experimento: columnas, dispersión, índice).
+ranking), `19` (qué hace un buen experimento: columnas, dispersión, índice) y
+`24` (correlación no es causalidad: dispersión con tendencia, índice de
+explicaciones, dos líneas que siguen a un tercer factor).
+
+- El nombre de una serie (`nombre`) va en una sola línea: sin `\n`.
 
 ## Navidad (tema)
 
@@ -243,8 +280,11 @@ estrellas, sin pinos, sin dorado ni rojo y verde saturados juntos.
 
 - **`tarjeta`:** marco salvia `#728a5a` con líneas onduladas tenues que se
   desplazan despacio y una tarjeta marfil `#f6f6f0` casi a sangre. Todo lo de
-  encima (menos el bloque LiFE) se encoge un 10 % hacia el centro para dejar aire
-  dentro de la tarjeta. Los trazos a mano y las palomitas pasan al salvia. Sin
+  encima va a tamaño normal: la tarjeta deja 48 px de marco a los lados y el
+  contenido va a 90 px del borde, así que hay aire sin encoger nada. Solo una
+  escena que no quepa con 24 px de aire se encoge, lo justo (nunca menos de
+  90 %; la terminal de `codigo` queda al 98 %). Lo que cruza el cuadro (el lazo
+  del `trazo`) se recorta en el canto de la tarjeta. Los trazos a mano y las palomitas pasan al salvia. Sin
   Clawd: Claude no lo puso en su felicitación general.
 - **`terminal`:** fondo `#1e1e1c` con borde punteado rosa viejo `#b86a80`;
   acentos en verde apagado (`#427260`, `#6fa58c`) y rosa viejo; las claves de
@@ -257,14 +297,15 @@ estrellas, sin pinos, sin dorado ni rojo y verde saturados juntos.
   regalo en puntos braille que se imprime por filas (`"motivo": "regalo"`) o
   Clawd con gorro (`"motivo": "clawd"` con `"clawd": {"pose": "caminando"}`; el
   gorro se pone solo); el texto en mono con cursor de bloque.
-- `foto` no lleva el marco del tema (va a sangre; la revisión avisa): usa
-  `ventana`.
+- `foto` pasa sola a `ventana` dentro de la tarjeta o la terminal (con
+  `"a_sangre": true` taparía el marco; la revisión avisa).
 - Copy: agradecimiento o un regalo real (una guía, un recurso), sin «Feliz
   Navidad» genérico. Si se menciona un evento del grupo y no hay fecha
   confirmada, escribir «[fecha por confirmar]».
 
-Plantillas: `20` (tarjeta, agradecimiento) y `21` (terminal con Clawd con gorro,
-guía para enero).
+Plantillas: `20` (tarjeta, agradecimiento), `21` (terminal con Clawd con gorro,
+guía para enero) y `26` (tarjeta, año nuevo: propósitos en `carpetas`, foto que
+pasa sola a ventana, prompt en `codigo` plano).
 
 ## Reels de 45 s
 
@@ -288,14 +329,14 @@ Ritmo medido en los videos largos de Claude (planos de UI de 3–6 s, títulos d
 - **Peso:** con crf 22 un reel de 45 s queda en 2–6 MB; si pasa de 8 MB, sube
   `--crf` a 24–26.
 
-Plantillas: `10`–`23` en `ejemplos/` (temporada, divulgación, guías, comunidad,
+Plantillas: `10`–`27` en `ejemplos/` (temporada, divulgación, guías, comunidad,
 piezas serias con figuras, tema navidad y publicables con fuentes).
 
 **Publicables.** Un reel para publicar de verdad sale solo de datos
 verificados (`publicables/datos-verificados.md` del proyecto, nunca un dato
 marcado [VERIFICAR]) y lleva junto al brief un `NN-nombre.fuentes.md` con la
 URL de cada escena con un dato y el texto sugerido para Instagram (80 palabras o
-menos, 3–5 hashtags en minúsculas). Ver `22` y `23`.
+menos, 3–5 hashtags en minúsculas). Ver `22`, `23` y `25`.
 
 ## Temporada (informal)
 
@@ -437,7 +478,7 @@ Están en `scripts/reel.py`; el brief no las cambia.
 - `scripts/preparar_clawd.py`: arma `assets/clawd/` (y la copia de
   `claudetec-posts`) desde la skill `clawd-biblioteca`.
 - `assets/fonts/`, `assets/logos/`, `assets/clawd/`: copias de los de `claudetec-posts`.
-- `ejemplos/`: briefs de muestra (01–09 cortos, 10–23 de 45 s; 22 y 23 con su
+- `ejemplos/`: briefs de muestra (01–09 cortos, 10–27 de 45 s; 22, 23 y 25 con su
   `.fuentes.md`); `pruebas/`: sus
   MP4 y hojas de cuadros (hasta 16 cuadros en los reels largos).
 

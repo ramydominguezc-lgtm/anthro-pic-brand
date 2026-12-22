@@ -1,0 +1,320 @@
+{
+ "carrusel": true,
+ "fondo": "marfil",
+ "laminas": [
+  {
+   "tipo": "titulo_partido",
+   "animar": true,
+   "titulo": "Correlación no es causalidad:",
+   "subtitulo": "un ejemplo del campus",
+   "bajada": "Café, calificaciones y la variable que nadie midió. Datos de ejemplo.",
+   "boton": "Desliza",
+   "collage": {
+    "foto": "assets/fotos/libres/04-campus-estudiantes-arco.jpg",
+    "panel": "lavanda",
+    "resalte": {
+     "fila": 3,
+     "col": 2
+    }
+   }
+  },
+  {
+   "tipo": "grafica",
+   "fondo": "figura",
+   "animar": true,
+   "titulo": "Café y calificación",
+   "grafica": {
+    "forma": "puntos",
+    "series": [
+     {
+      "nombre": "Estudiantes",
+      "resaltar": true,
+      "tendencia": true,
+      "puntos": [
+       [
+        0,
+        74
+       ],
+       [
+        1,
+        71
+       ],
+       [
+        1,
+        78
+       ],
+       [
+        2,
+        76
+       ],
+       [
+        2,
+        80
+       ],
+       [
+        3,
+        75
+       ],
+       [
+        3,
+        82
+       ],
+       [
+        4,
+        79
+       ],
+       [
+        4,
+        84
+       ],
+       [
+        5,
+        77
+       ],
+       [
+        5,
+        83
+       ],
+       [
+        6,
+        81
+       ],
+       [
+        6,
+        86
+       ],
+       [
+        7,
+        80
+       ],
+       [
+        7,
+        88
+       ],
+       [
+        8,
+        85
+       ],
+       [
+        8,
+        82
+       ],
+       [
+        9,
+        87
+       ],
+       [
+        9,
+        90
+       ],
+       [
+        10,
+        84
+       ],
+       [
+        10,
+        89
+       ],
+       [
+        2,
+        72
+       ],
+       [
+        4,
+        74
+       ],
+       [
+        6,
+        78
+       ],
+       [
+        8,
+        91
+       ],
+       [
+        3,
+        79
+       ],
+       [
+        5,
+        86
+       ],
+       [
+        7,
+        83
+       ],
+       [
+        9,
+        81
+       ],
+       [
+        1,
+        75
+       ]
+      ]
+     }
+    ],
+    "eje_x": {
+     "titulo": "Tazas de café por semana",
+     "min": 0,
+     "max": 10,
+     "paso": 2
+    },
+    "eje_y": {
+     "titulo": "Calificación del parcial",
+     "min": 70,
+     "max": 95,
+     "paso": 5
+    },
+    "anotacion": {
+     "texto": "Correlación 0.62",
+     "x": 0.04,
+     "y": 0.97
+    }
+   },
+   "figura": "Figura 1",
+   "hallazgo": "Quien toma más café saca más, en promedio",
+   "descripcion": "Cada punto es una persona. Encuesta de ejemplo a 30 estudiantes de segundo semestre.",
+   "fuente": "Datos de ejemplo · 30 personas"
+  },
+  {
+   "tipo": "diagrama",
+   "fondo": "figura",
+   "animar": true,
+   "titulo": "La variable escondida",
+   "estilo": "regiones",
+   "grupos": [
+    {
+     "id": "oculta",
+     "nombre": "Lo que no medimos",
+     "sub": "pero estaba ahí",
+     "color": "rosa"
+    },
+    {
+     "id": "medido",
+     "nombre": "Lo que medimos",
+     "sub": "en la encuesta",
+     "color": "azul"
+    }
+   ],
+   "nodos": [
+    {
+     "id": "estudio",
+     "texto": "Horas de estudio de noche",
+     "grupo": "oculta",
+     "fila": 0
+    },
+    {
+     "id": "cafe",
+     "texto": "Tazas de café",
+     "grupo": "medido",
+     "fila": 1
+    },
+    {
+     "id": "calif",
+     "texto": "Calificación",
+     "grupo": "medido",
+     "fila": 1
+    },
+    {
+     "id": "fin",
+     "texto": "Parecen ir juntos",
+     "final": true,
+     "fila": 2
+    }
+   ],
+   "flechas": [
+    [
+     "estudio",
+     "cafe"
+    ],
+    [
+     "estudio",
+     "calif"
+    ],
+    [
+     "cafe",
+     "fin"
+    ],
+    [
+     "calif",
+     "fin"
+    ]
+   ],
+   "figura": "Diagrama 1",
+   "hallazgo": "Estudiar más de noche explica las dos cosas a la vez",
+   "descripcion": "Una tercera variable puede mover a dos que no se tocan entre sí.",
+   "fuente": "Datos de ejemplo"
+  },
+  {
+   "tipo": "grafica",
+   "fondo": "figura",
+   "titulo": "A igual estudio",
+   "grafica": {
+    "forma": "barras_v",
+    "categorias": [
+     "Menos de 6 h\nde estudio",
+     "Más de 6 h\nde estudio"
+    ],
+    "series": [
+     {
+      "nombre": "Poco café",
+      "valores": [
+       77.8,
+       85.9
+      ]
+     },
+     {
+      "nombre": "Mucho café",
+      "valores": [
+       78.3,
+       86.4
+      ],
+      "resaltar": true
+     }
+    ],
+    "eje_y": {
+     "titulo": "Calificación promedio",
+     "min": 0,
+     "max": 100,
+     "paso": 20
+    },
+    "decimales": 1
+   },
+   "figura": "Figura 2",
+   "hallazgo": "Con las mismas horas de estudio, el café casi no cambia nada",
+   "descripcion": "Las mismas 30 personas, separadas por horas de estudio a la semana.",
+   "fuente": "Datos de ejemplo · 30 personas"
+  },
+  {
+   "tipo": "hallazgos",
+   "estilo": "entradilla",
+   "titulo": "Antes de decir que algo **causa** otra cosa",
+   "items": [
+    {
+     "titulo": "Busca la tercera variable.",
+     "texto": "Algo que no mediste puede mover a las dos."
+    },
+    {
+     "titulo": "Revisa la dirección.",
+     "texto": "Quizá es la calificación la que cambia el hábito."
+    },
+    {
+     "titulo": "Piensa en el azar.",
+     "texto": "Con 30 personas, un patrón puede salir por suerte."
+    },
+    {
+     "titulo": "Si puedes, experimenta.",
+     "texto": "Cambia una sola cosa y sortea quién la recibe."
+    }
+   ],
+   "fuente": "Guía de métodos ClaudeTec, dic 2026"
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Desconfía de la primera **gráfica**",
+   "enlace": "claudetec.mx/metodos",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

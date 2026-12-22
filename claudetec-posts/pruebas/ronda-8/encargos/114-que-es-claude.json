@@ -1,0 +1,82 @@
+{
+ "carrusel": true,
+ "fondo": "crema",
+ "laminas": [
+  {
+   "tipo": "portada",
+   "animar": true,
+   "titulo": "Qué es **Claude** y dónde lo abres",
+   "bajada": "Lo básico, con las palabras de Anthropic.",
+   "flecha": true,
+   "carpetas": [
+    [
+     "Web",
+     "marfil"
+    ],
+    [
+     "Escritorio",
+     "salvia"
+    ],
+    [
+     "Móvil",
+     "lavanda"
+    ],
+    [
+     "Chrome",
+     "azul"
+    ]
+   ]
+  },
+  {
+   "tipo": "texto",
+   "texto": "Claude es un modelo de lenguaje grande hecho por Anthropic, entrenado para ser un asistente útil, honesto e inofensivo.",
+   "marcar": "útil, honesto e inofensivo"
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Dónde usarlo",
+   "anchos": [
+    0.32,
+    0.68
+   ],
+   "filas": [
+    [
+     "Dónde",
+     "Cómo"
+    ],
+    [
+     "Web",
+     "claude.ai"
+    ],
+    [
+     "Escritorio",
+     "App para Mac y Windows"
+    ],
+    [
+     "Linux",
+     "App en beta, Ubuntu y Debian"
+    ],
+    [
+     "Móvil",
+     "Apps para iOS y Android"
+    ],
+    [
+     "Navegador",
+     "Extensión Claude in Chrome"
+    ]
+   ],
+   "fuente": "support.claude.com · claude.com/download"
+  },
+  {
+   "tipo": "texto",
+   "texto": "El plan Free es gratis, con uso limitado, y te deja chatear en la web, en el escritorio y en el móvil.",
+   "marcar": "es gratis"
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Ábrelo donde ya **trabajas**",
+   "enlace": "claude.ai",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

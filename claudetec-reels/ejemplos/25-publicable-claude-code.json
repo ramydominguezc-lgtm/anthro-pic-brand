@@ -1,0 +1,75 @@
+{
+  "nombre": "Claude Code en 45 segundos",
+  "duracion_objetivo": 45,
+  "notas": "Publicable. Solo datos verificados 4.1, 4.2, 4.3, 4.5, 4.6, 4.7, 4.8 y 4.9 de publicables/datos-verificados.md (code.claude.com, leído el 22 dic 2026). Ideas en español, no son citas textuales. El clip de terminal es material de prueba (no es una captura de Claude Code): antes de publicar, cambiarlo por una grabación real o por una foto. Sin Clawd: es una guía técnica. Fuentes por escena en 25-publicable-claude-code.fuentes.md.",
+  "fondo": "azul",
+  "escenas": [
+    {
+      "tipo": "titular",
+      "duracion": 4.0,
+      "titulo": "Claude Code en 45 **segundos**",
+      "subtitulo": "Lo básico, según su documentación oficial."
+    },
+    {
+      "tipo": "ventana",
+      "duracion": 5.0,
+      "medio": "claudetec-posts/assets/videos-prueba/terminal.mp4",
+      "proporcion": "3:2",
+      "titulo": "Programa con Claude desde tu **terminal**",
+      "texto": "Lee tu código, edita archivos y corre comandos."
+    },
+    {
+      "tipo": "codigo",
+      "duracion": 6.5,
+      "estilo": "terminal",
+      "titulo": "Instálalo y **ábrelo**",
+      "lineas": [
+        "curl -fsSL https://claude.ai/install.sh | bash",
+        "cd tu-proyecto",
+        "claude"
+      ]
+    },
+    {
+      "tipo": "hallazgos",
+      "duracion": 7.0,
+      "estilo": "indice",
+      "titulo": "Dónde **corre**",
+      "items": [
+        {"titulo": "En la terminal", "texto": "macOS, Linux, WSL y Windows."},
+        {"titulo": "En tu editor", "texto": "Extensiones para VS Code y JetBrains."},
+        {"titulo": "En la app de escritorio"},
+        {"titulo": "En el navegador", "texto": "En claude.ai/code."}
+      ]
+    },
+    {
+      "tipo": "titular",
+      "duracion": 4.5,
+      "titulo": "Un **CLAUDE.md** con tus reglas",
+      "subtitulo": "Lo lee al inicio de cada sesión. Mantenlo corto."
+    },
+    {
+      "tipo": "pasos",
+      "duracion": 11.2,
+      "titulo": "Cómo pedirle algo",
+      "pasos": [
+        {"titulo": "Primero, un **plan**", "texto": "Con Shift+Tab entras al modo plan y lo apruebas antes."},
+        {"titulo": "Sé **específico**", "texto": "El archivo, el síntoma y qué significa arreglado."},
+        {"titulo": "Dale una **prueba**", "texto": "Algo que pueda correr y que pase o falle."}
+      ]
+    },
+    {
+      "tipo": "titular",
+      "duracion": 4.0,
+      "fondo": "tinta",
+      "transicion": "fundido",
+      "titulo": "¿Lo corregiste dos veces y sigue **mal**?",
+      "subtitulo": "Usa /clear y escribe un prompt mejor."
+    },
+    {
+      "tipo": "cierre",
+      "duracion": 5.0,
+      "fondo": "tinta",
+      "frase": "Curso gratis: Claude Code **101**"
+    }
+  ]
+}

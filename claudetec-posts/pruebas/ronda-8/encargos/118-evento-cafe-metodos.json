@@ -1,0 +1,27 @@
+{
+ "tipo": "evento",
+ "fondo": "greige",
+ "animar": true,
+ "titulo": "Café de **métodos**",
+ "subtitulo": "Trae tu encuesta antes de mandarla. Revisamos preguntas, escalas y tamaño de muestra en equipo.",
+ "datos": [
+  [
+   "calendario",
+   "Martes 26 de enero"
+  ],
+  [
+   "reloj",
+   "13:00 a 14:30"
+  ],
+  [
+   "lugar",
+   "Biblioteca, planta baja"
+  ]
+ ],
+ "foto": "assets/fotos/libres/05-laptop-cafe-escritorio.jpg",
+ "foco": "xMidYMax",
+ "clawd": {
+  "pose": "caminando",
+  "posicion": "repisa"
+ }
+}

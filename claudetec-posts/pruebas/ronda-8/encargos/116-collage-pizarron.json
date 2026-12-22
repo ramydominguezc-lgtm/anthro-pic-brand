@@ -1,0 +1,18 @@
+{
+ "tipo": "collage",
+ "fondo": "marfil",
+ "animar": true,
+ "titulo": "Lo que quedó en el **pizarrón**",
+ "texto": "Notas, código y la terminal del último taller de métodos.",
+ "disposicion": "pila",
+ "medios": [
+  "assets/videos-prueba/terminal.mp4",
+  "assets/fotos/libres/12-codigo-en-pantalla-primer-plano.jpg",
+  "assets/fotos/libres/03-post-its-plumon.jpg"
+ ],
+ "inicio_video": [
+  3,
+  0,
+  0
+ ]
+}

@@ -41,6 +41,21 @@ una persona real.
 | `22-publicable-projects.json` | Publicable (lavanda), solo datos verificados 2.1–2.6 | titular → pila → carpetas (3) → código → lista → titular en tinta → cierre |
 | `23-publicable-prompts.json` | Publicable (greige), solo datos verificados 6.1–6.8 | trazo → titular → **hallazgos** (índice, 4) → código → ventana con foto 05 → lista → titular en tinta → cierre |
 
+### Reels de 45 s, tercera tanda (24–27)
+
+| Archivo | Qué prueba | Escenas |
+|---|---|---|
+| `24-serio-correlacion-causalidad.json` | Pieza seria (crema y marco de figura, cierre en tinta), sin Clawd | trazo → **grafica** (puntos con tendencia, eje recortado y dicho) → titular → **hallazgos** (índice, 3 explicaciones) → **grafica** (dos líneas que siguen al calor) → lista → titular en tinta → cierre |
+| `25-publicable-claude-code.json` | Publicable (azul, final en tinta), solo datos verificados 4.1–4.3 y 4.5–4.9 | titular → ventana con clip de terminal → **código** con la URL partida sola → hallazgos (dónde corre) → titular → pasos (3) → titular en tinta → cierre |
+| `26-navidad-propositos.json` | **Tema navidad, tarjeta**, año nuevo, sin Clawd; texto a tamaño normal | postal → **foto que pasa sola a ventana** → carpetas (3 propósitos) → código plano con líneas partidas → lista → titular → cierre |
+| `27-comunidad-asi-es-un-taller.json` | Comunidad (greige), **Clawd con bandera** en la apertura y **caminando** en el cierre | titular + Clawd → **foto con clip horizontal que pasa sola a ventana** → camino (agenda de ejemplo) → ventana con foto 01 → pila → ventana con clip vertical → trazo → cierre + Clawd |
+
+24: los datos de las dos figuras son inventados y cada figura lo dice. 25 es
+publicable y trae `25-publicable-claude-code.fuentes.md`; su clip de terminal es
+de prueba y hay que cambiarlo por una grabación real. 26 y 27 llevan la próxima
+fecha como «[fecha por confirmar]»; en 27 la agenda, la sala y los equipos son
+de ejemplo y las personas de las fotos y clips no son del grupo.
+
 En 18 y 19 todos los datos de las figuras son inventados y cada figura lo dice
 (subtítulo y fuente). 20 y 21 no mencionan eventos; la fecha de regreso de 20
 va como «[fecha por confirmar]». 22 y 23 son los únicos pensados para publicar:

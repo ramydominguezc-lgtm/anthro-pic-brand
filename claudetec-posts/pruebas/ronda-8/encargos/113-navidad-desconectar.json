@@ -1,0 +1,63 @@
+{
+ "carrusel": true,
+ "tema": "navidad",
+ "variante": "tarjeta",
+ "laminas": [
+  {
+   "tipo": "postal",
+   "animar": true,
+   "titulo": "Desconectarte también es parte del semestre",
+   "bajada": "Unas ideas para descansar de verdad y volver con ganas."
+  },
+  {
+   "tipo": "hallazgos",
+   "estilo": "entradilla",
+   "titulo": "Cómo **desconectarte**",
+   "items": [
+    {
+     "titulo": "Cierra lo pendiente.",
+     "texto": "Escribe en una hoja qué quedó abierto y suéltalo hasta enero."
+    },
+    {
+     "titulo": "Silencia los grupos.",
+     "texto": "Las notificaciones pueden esperar dos semanas."
+    },
+    {
+     "titulo": "Haz algo sin pantalla.",
+     "texto": "Cocina, camina, arma algo con las manos."
+    }
+   ]
+  },
+  {
+   "tipo": "texto",
+   "texto": "No tienes que volver sabiendo más. Basta con volver con ganas de preguntar.",
+   "marcar": "ganas de preguntar"
+  },
+  {
+   "tipo": "hallazgos",
+   "estilo": "indice",
+   "titulo": "Para volver con **ganas**",
+   "items": [
+    {
+     "titulo": "Una lista corta",
+     "texto": "Tres cosas que quieres aprender, no diez."
+    },
+    {
+     "titulo": "Un primer día suave",
+     "texto": "Empieza por repasar, no por lo más difícil."
+    },
+    {
+     "titulo": "Alguien con quien estudiar",
+     "texto": "Una persona basta para no dejarlo."
+    }
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "animar": true,
+   "frase": "Volvemos en **enero**",
+   "enlace": "Regreso: [fecha por confirmar]",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

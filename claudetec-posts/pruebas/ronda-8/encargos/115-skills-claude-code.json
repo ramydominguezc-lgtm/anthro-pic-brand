@@ -1,0 +1,69 @@
+{
+ "carrusel": true,
+ "fondo": "azul",
+ "laminas": [
+  {
+   "tipo": "portada",
+   "animar": true,
+   "titulo": "Tus **Skills** en Claude Code",
+   "bajada": "Dónde guardarlas y cómo llamarlas.",
+   "flecha": true,
+   "carpetas": [
+    [
+     "Personales",
+     "marfil"
+    ],
+    [
+     "Del proyecto",
+     "salvia"
+    ],
+    [
+     "SKILL.md",
+     "lavanda"
+    ]
+   ]
+  },
+  {
+   "tipo": "tabla",
+   "titulo": "Dos carpetas, dos alcances",
+   "anchos": [
+    0.5,
+    0.5
+   ],
+   "filas": [
+    [
+     "Carpeta",
+     "Para qué"
+    ],
+    [
+     "~/.claude/skills/",
+     "Tus Skills personales"
+    ],
+    [
+     ".claude/skills/",
+     "Las Skills del proyecto"
+    ]
+   ],
+   "fuente": "platform.claude.com · Agent Skills"
+  },
+  {
+   "tipo": "paso",
+   "animar": true,
+   "titulo": "Llámala por su **nombre**",
+   "texto": "En Claude Code escribe una diagonal seguida del nombre de la Skill.",
+   "rotulo": "Claude Code",
+   "prompt": "/nombre-de-la-skill"
+  },
+  {
+   "tipo": "texto",
+   "texto": "Las Skills siguen un estándar abierto, Agent Skills: una Skill puede funcionar en otras herramientas que lo adopten.",
+   "marcar": "estándar abierto"
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Escribe tu primera **Skill**",
+   "enlace": "code.claude.com/docs",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

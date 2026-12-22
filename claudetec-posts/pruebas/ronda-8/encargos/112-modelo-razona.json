@@ -1,0 +1,135 @@
+{
+ "carrusel": true,
+ "fondo": "greige",
+ "laminas": [
+  {
+   "tipo": "titulo_partido",
+   "animar": true,
+   "titulo": "Un modelo que «razona»:",
+   "subtitulo": "qué sí significa y qué no",
+   "bajada": "Explicado sin exagerar, para hablar de esto en clase.",
+   "boton": "Desliza",
+   "collage": {
+    "foto": "assets/fotos/libres/12-codigo-en-pantalla-primer-plano.jpg",
+    "panel": "tinta",
+    "resalte": {
+     "fila": 2,
+     "col": 2
+    }
+   }
+  },
+  {
+   "tipo": "texto",
+   "texto": "Un modelo de lenguaje genera texto pieza por pieza. Cuando «razona», escribe pasos intermedios antes de dar su respuesta.",
+   "marcar": "pasos intermedios"
+  },
+  {
+   "tipo": "diagrama",
+   "fondo": "figura",
+   "animar": true,
+   "titulo": "De la pregunta a la respuesta",
+   "estilo": "regiones",
+   "grupos": [
+    {
+     "id": "ves",
+     "nombre": "Lo que ves",
+     "sub": "texto escrito",
+     "color": "salvia"
+    },
+    {
+     "id": "nove",
+     "nombre": "Lo que no ves",
+     "sub": "cálculo dentro del modelo",
+     "color": "greige"
+    }
+   ],
+   "nodos": [
+    {
+     "id": "q",
+     "texto": "Tu pregunta",
+     "fila": 0
+    },
+    {
+     "id": "pasos",
+     "texto": "Pasos escritos",
+     "grupo": "ves",
+     "fila": 1
+    },
+    {
+     "id": "int",
+     "texto": "Cálculo interno",
+     "grupo": "nove",
+     "fila": 1
+    },
+    {
+     "id": "r",
+     "texto": "Respuesta",
+     "final": true,
+     "fila": 2
+    }
+   ],
+   "flechas": [
+    [
+     "q",
+     "pasos"
+    ],
+    [
+     "q",
+     "int"
+    ],
+    [
+     "pasos",
+     "r"
+    ],
+    [
+     "int",
+     "r"
+    ]
+   ],
+   "figura": "Diagrama 1",
+   "hallazgo": "Los pasos escritos ayudan, pero no son todo lo que pasa",
+   "descripcion": "Esquema simplificado. El texto de razonamiento no siempre refleja todo el cálculo.",
+   "fuente": "Esquema ClaudeTec, dic 2026"
+  },
+  {
+   "tipo": "hallazgos",
+   "estilo": "entradilla",
+   "titulo": "Cómo hablar de **razonamiento**",
+   "grupos": [
+    {
+     "nombre": "Lo que sí se puede decir",
+     "items": [
+      {
+       "titulo": "Ayuda en problemas de varios pasos.",
+       "texto": "Escribir pasos suele mejorar matemáticas, lógica y código."
+      },
+      {
+       "titulo": "Puedes revisar los pasos.",
+       "texto": "Si uno está mal, lo ves y lo corriges."
+      }
+     ]
+    },
+    {
+     "nombre": "Lo que conviene no decir",
+     "items": [
+      {
+       "titulo": "Que piensa como una persona.",
+       "texto": "Es otro proceso; la comparación confunde más de lo que explica."
+      },
+      {
+       "titulo": "Que los pasos son prueba.",
+       "texto": "Un razonamiento puede sonar bien y llegar a algo falso."
+      }
+     ]
+    }
+   ],
+   "fuente": "Notas del taller de métodos, dic 2026"
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Lee los pasos, no solo la **respuesta**",
+   "enlace": "claudetec.mx/metodos",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
+  }
+ ]
+}

@@ -86,7 +86,8 @@ def vicios(brief):
             out.append(f"Emoji o símbolo decorativo en {donde}.")
         if "—" in limpio or " – " in limpio:
             out.append(f"Guion largo en {donde}: usa coma, punto o dos puntos.")
-        for palabra in re.findall(r"\b[A-ZÁÉÍÓÚÑ]{4,}\b", limpio):
+        # un nombre de archivo (CLAUDE.md, SKILL.md) no cuenta como gritar
+        for palabra in re.findall(r"\b[A-ZÁÉÍÓÚÑ]{4,}\b(?!\.[a-z]{1,4}\b)", limpio):
             if palabra not in SIGLAS:
                 out.append(f"Mayúsculas sostenidas en {donde}: {palabra}.")
         bajo = limpio.lower()
@@ -313,8 +314,15 @@ def revisar(brief, mp4):
         linea(not nieve, f"Tema navidad sin nieve (variante {brief.get('variante', 'tarjeta')})")
         fotos = [i + 1 for i, e in enumerate(reel.escenas) if e.tipo == "foto"]
         if fotos:
-            lineas.append(f"⚠ Tema navidad: la escena {fotos[0]} es «foto» y va a sangre, sin el marco del tema; "
-                          "mejor «ventana»")
+            lineas.append(f"⚠ Tema navidad: la escena {fotos[0]} es «foto» con \"a_sangre\" y tapa el marco del tema")
+    for a in reel.avisos:
+        lineas.append("ℹ " + a)
+    codigos = [e for e in reel.escenas if e.tipo == "codigo"]
+    if codigos:
+        chico = min(e.px for e in codigos)
+        partidas = sum(len(e.cont) for e in codigos)
+        linea(chico >= 34, f"Código legible: letra mono de {chico} px o más (mínimo 34)"
+              + (f"; {partidas} línea(s) partida(s) en dos renglones" if partidas else ""))
     vs = vicios(brief)
     linea(not vs, "Texto sin vicios" if not vs else f"Vicios de texto: {len(vs)}")
     for v in vs:

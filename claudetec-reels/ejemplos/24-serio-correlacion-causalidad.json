@@ -1,0 +1,90 @@
+{
+  "nombre": "Correlación no es causalidad, en 45 segundos",
+  "duracion_objetivo": 45,
+  "notas": "Pieza seria de divulgación, estilo blog de Ciencia de Anthropic: figuras con marco greige, hallazgo en una frase, índice mono. Sin Clawd. Todos los datos de las dos figuras son inventados y cada figura lo dice en el subtítulo y en la fuente. Helados y alberca es el ejemplo clásico del tercer factor (el calor), con cifras de ejemplo.",
+  "fondo": "crema",
+  "escenas": [
+    {
+      "tipo": "trazo",
+      "duracion": 4.0,
+      "forma": "circulo",
+      "titulo": "Correlación no es **causalidad**",
+      "subtitulo": "Cómo leer una relación entre dos datos."
+    },
+    {
+      "tipo": "grafica",
+      "duracion": 8.0,
+      "forma": "puntos",
+      "titulo": "Biblioteca y calificación",
+      "subtitulo": "Ejemplo inventado, 14 estudiantes",
+      "series": [{"nombre": "Estudiantes", "resaltar": true, "tendencia": true, "rotulo_en": [7.4, 94],
+                  "puntos": [[1, 66], [1.5, 72], [2, 70], [2.5, 75], [3, 73], [3.5, 79], [4, 77], [4.5, 82], [5, 80], [5.5, 85], [6, 83], [6.5, 88], [7, 86], [7.5, 91]]}],
+      "eje_x": {"min": 0, "max": 8, "paso": 2, "titulo": "Horas en la biblioteca por semana"},
+      "eje_y": {"min": 60, "max": 100, "paso": 10, "titulo": "Calificación"},
+      "anotacion": {"texto": "El eje empieza en 60", "x": 0.04, "y": 0.97},
+      "figura": "Figura 1",
+      "hallazgo": "Quien va más a la biblioteca saca más alto",
+      "descripcion": "Las dos cosas suben juntas. Eso es una correlación.",
+      "fuente": "Datos de ejemplo, no son reales"
+    },
+    {
+      "tipo": "titular",
+      "duracion": 4.0,
+      "titulo": "¿La biblioteca **sube** la calificación?",
+      "subtitulo": "Con esta gráfica no se puede saber."
+    },
+    {
+      "tipo": "hallazgos",
+      "duracion": 8.0,
+      "estilo": "indice",
+      "titulo": "Tres explicaciones **posibles**",
+      "items": [
+        {"titulo": "La biblioteca ayuda", "texto": "Es la que suponemos primero."},
+        {"titulo": "Es al revés", "texto": "A quien le va bien le gusta más estudiar."},
+        {"titulo": "Un tercer factor", "texto": "Más tiempo libre mueve las dos cosas."}
+      ]
+    },
+    {
+      "tipo": "grafica",
+      "duracion": 7.5,
+      "forma": "lineas",
+      "titulo": "Helados y alberca",
+      "subtitulo": "Ejemplo inventado, índice mensual",
+      "categorias": ["Ene", "Mar", "May", "Jul", "Sep", "Nov"],
+      "series": [
+        {"nombre": "Alberca", "valores": [22, 41, 78, 92, 60, 28], "comparar": true},
+        {"nombre": "Helados", "valores": [30, 48, 81, 95, 66, 33], "resaltar": true}
+      ],
+      "eje_y": {"min": 0, "max": 100, "paso": 25, "titulo": "Índice"},
+      "figura": "Figura 2",
+      "hallazgo": "Suben juntas porque las dos siguen al calor",
+      "descripcion": "Los helados no llevan gente a la alberca: hay un tercer factor.",
+      "fuente": "Datos de ejemplo, no son reales"
+    },
+    {
+      "tipo": "camino",
+      "modo": "lista",
+      "duracion": 6.0,
+      "titulo": "Antes de decir que A causa **B**",
+      "items": [
+        {"titulo": "Busca un tercer factor"},
+        {"titulo": "Pregunta si puede ser al revés"},
+        {"titulo": "Busca un experimento con grupo de control"}
+      ]
+    },
+    {
+      "tipo": "titular",
+      "duracion": 4.0,
+      "fondo": "tinta",
+      "transicion": "fundido",
+      "titulo": "Una relación es una **pista**, no una prueba",
+      "subtitulo": "Sirve para hacer la siguiente pregunta."
+    },
+    {
+      "tipo": "cierre",
+      "duracion": 5.0,
+      "fondo": "tinta",
+      "frase": "Lee las gráficas con **calma**"
+    }
+  ]
+}

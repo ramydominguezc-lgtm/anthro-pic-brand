@@ -59,7 +59,8 @@ FONDOS["figura"] = MARCO_FIG
 NAV_SALVIA, NAV_ONDA, NAV_TARJETA = "#728a5a", "#86a06d", "#f6f6f0"
 TERM_FONDO, TERM_BARRA, TERM_TITULO, TERM_TENUE = "#1e1e1c", "#3d3d3b", "#8a877f", "#a9a69d"
 NAV_VERDE, NAV_VERDE_CLARO, NAV_ROSA = "#427260", "#6fa58c", "#b86a80"
-ESCALA_TARJETA = 0.9
+ESCALA_TARJETA_MIN = 0.9    # tema tarjeta: solo si algo no cabe dentro de la tarjeta se encoge, y nunca más que esto
+AIRE_TARJETA = 24           # aire mínimo entre el contenido y el canto de la tarjeta marfil
 LEGAL = "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."
 
 FAMILIA = {"serif": "Claudetec Serif", "sans": "Claudetec Sans", "mono": "Claudetec Mono"}
@@ -377,6 +378,46 @@ def video_b64(ruta, foco_x=0.5, foco_y=0.5, ow=W, oh=H):
     return tuple(out)
 
 
+@lru_cache(maxsize=None)
+def dims_medio(ruta):
+    """(ancho, alto) de una foto o de un clip."""
+    if es_video(ruta):
+        import re as _re
+        r = subprocess.run([ffmpeg_bin(), "-hide_banner", "-i", ruta_foto(ruta)], capture_output=True, text=True)
+        m = _re.search(r"Video: .*?, (\d{2,5})x(\d{2,5})", r.stderr)
+        if not m:
+            raise SystemExit(f"No puedo leer el video «{ruta}».")
+        return int(m.group(1)), int(m.group(2))
+    from PIL import Image
+    with Image.open(ruta_foto(ruta)) as im:
+        return im.size
+
+
+def foto_a_ventana(d, tema):
+    """Una «foto» a sangre se pasa sola a «ventana» cuando a sangre se vería mal: con el tema navidad (la foto
+    taparía el marco) o con un clip horizontal (en 9:16 se amplía casi 3 veces y se ve blando). El pie de foto pasa a
+    titular de la ventana y la píldora a su línea de abajo. «"a_sangre": true» lo impide. Devuelve (dict, motivo)."""
+    if d.get("tipo") != "foto" or d.get("a_sangre"):
+        return d, None
+    ruta = d.get("foto") or d.get("video")
+    w, h = dims_medio(ruta)
+    horizontal = w > h * 1.05
+    if tema:
+        motivo = "tema navidad: la foto va dentro de la tarjeta"
+    elif es_video(ruta) and horizontal:
+        motivo = f"clip horizontal ({w}x{h}): a sangre se vería blando"
+    else:
+        return d, None
+    n = {k: v for k, v in d.items() if k not in ("tipo", "foto", "video", "texto", "pildora", "tamano")}
+    n.setdefault("duracion", d.get("duracion") or DURACION_DEF["foto"])
+    n.update(tipo="ventana", medio=ruta, proporcion=d.get("proporcion", "3:2" if horizontal else "4:5"), _de_foto=True)
+    if d.get("texto"):
+        n["titulo"] = d["texto"]
+    if d.get("pildora"):
+        n["texto"] = d["pildora"]
+    return n, motivo
+
+
 class Medio:
     """Foto o clip de video recortado a un tamaño; cuadro(t) da el JPEG en base64 de ese momento (el clip no se repite: al acabarse se queda en su último cuadro y el zoom lento sigue)."""
 
@@ -657,8 +698,9 @@ class Escena:
         self.muted = "#a8a59c" if self.oscuro else MUTED
         # color de los trazos a mano y las palomitas: naranja de marca, o el acento del tema
         self.acento = {"tarjeta": NAV_SALVIA, "terminal": NAV_ROSA}.get(self.variante, NARANJA)
-        # en la tarjeta, todo lo de encima se encoge un 10 % hacia el centro para dejar aire dentro de la tarjeta
-        self.escala = ESCALA_TARJETA if self.variante == "tarjeta" else 1.0
+        # tema tarjeta: el texto va a tamaño normal (la tarjeta deja 48 px de marco a los lados); solo se encoge la
+        # escena que no quepa dentro de la tarjeta, lo justo (ver escala_tarjeta)
+        self.escala = 1.0
         self.t0 = t0
         self.cajas = []     # cajas de texto en coordenadas del lienzo, sin zoom: (x, y, w, h, texto, con_zoom)
         self.otros = []     # lo demás que no puede caer en zona tapada: (clase, x, y, w, h, etiqueta, con_zoom)
@@ -666,6 +708,30 @@ class Escena:
         self.clawd = Clawd(self.d["clawd"], self) if self.d.get("clawd") else None
         if self.clawd:
             self.otros.append(("clawd", *self.clawd.caja(), f"Clawd {self.clawd.pose}", False))
+        if self.variante == "tarjeta":
+            self.escala = self.escala_tarjeta()
+
+    def escala_tarjeta(self):
+        """Escala de la escena dentro de la tarjeta marfil: 1.0 si todo cabe con AIRE_TARJETA de aire a los lados
+        (casi siempre, porque el contenido va a 90 px del borde y la tarjeta a 48); si no, lo justo para que quepa."""
+        zmax = self.zoom(self.dur + TRANS)
+        xs = []
+        for x, y, w, h, _, con_zoom in self.cajas:
+            if con_zoom:
+                x, w = W / 2 + (x - W / 2) * zmax, w * zmax
+            xs += [x, x + w]
+        for clase, x, y, w, h, _, con_zoom in self.otros:
+            if clase != "life":
+                xs += [x, x + w]
+        if not xs:
+            return 1.0
+        izq, der = TARJETA_NAV[0] + AIRE_TARJETA, W - TARJETA_NAV[0] - AIRE_TARJETA
+        s = 1.0
+        if min(xs) < izq:
+            s = min(s, (W / 2 - izq) / (W / 2 - min(xs)))
+        if max(xs) > der:
+            s = min(s, (der - W / 2) / (max(xs) - W / 2))
+        return max(ESCALA_TARJETA_MIN, round(s, 4))
 
     def duracion_def(self, d):
         return DURACION_DEF[d["tipo"]]
@@ -709,12 +775,16 @@ class Escena:
         return ""
 
     def dibujar_todo(self, t, ctx):
-        if self.escala == 1.0:
-            return self.dibujar(t, ctx) + self.encima(t, ctx) + self.encima_fijo(t, ctx)
-        s = self.escala
-        tr = f"translate({W / 2:.1f} {CENTRO_Y:.1f}) scale({s:.4f}) translate({-W / 2:.1f} {-CENTRO_Y:.1f})"
-        return (self.fondo_svg(t) + f'<g transform="{tr}">{self.capa(t, ctx)}{self.encima(t, ctx)}</g>'
-                + self.encima_fijo(t, ctx))
+        if self.variante == "tarjeta":
+            # lo que cruza el cuadro (el lazo del trazo) se recorta en el canto de la tarjeta, como en la felicitación
+            mx, my = TARJETA_NAV
+            ctx.extra("cnav", f'<clipPath id="cnav"><rect x="{mx}" y="{my}" width="{W - 2 * mx}" height="{H - 2 * my}" '
+                              f'rx="18"/></clipPath>')
+            s = self.escala
+            tr = f"translate({W / 2:.1f} {CENTRO_Y:.1f}) scale({s:.4f}) translate({-W / 2:.1f} {-CENTRO_Y:.1f})"
+            return (self.fondo_svg(t) + f'<g clip-path="url(#cnav)"><g transform="{tr}">{self.capa(t, ctx)}'
+                    f'{self.encima(t, ctx)}</g></g>' + self.encima_fijo(t, ctx))
+        return self.dibujar(t, ctx) + self.encima(t, ctx) + self.encima_fijo(t, ctx)
 
     def armar(self):
         pass
@@ -1016,20 +1086,64 @@ class Codigo(Escena):
     """Texto monoespaciado que se escribe solo, con cursor de bloque que parpadea (0.5 s / 0.5 s)."""
     VEL = 0.05      # segundos por carácter
     PAUSA = 0.28    # entre líneas
+    PX_COMODO = 42  # hasta aquí se achica la letra antes de partir líneas
+    PX_MIN = 34     # nunca más chico (a 1080 de ancho)
+    MAX_LINEAS = 6  # renglones, contando las continuaciones
+
+    def _partir(self, originales, limite):
+        """Ajusta self.px y devuelve (renglones, índices de continuación) para que todo quepa en «limite» px."""
+        largo = max(len(l) for l in originales)
+        while (largo + 1.5) * medir("M", "mono", 400, self.px) > limite and self.px > self.PX_COMODO:
+            self.px -= 2
+        cab = int(limite / medir("M", "mono", 400, self.px) - 1.5)
+        out, cont = [], set()
+        for l in originales:
+            if len(l) <= cab:
+                out.append(l)
+                continue
+            primera, resto = True, l
+            while resto:
+                ancho = cab if primera else cab - 2
+                if len(resto) <= ancho:
+                    corte = len(resto)
+                else:
+                    corte = resto.rfind(" ", 0, ancho + 1)
+                    barra = resto.rfind("/", 0, ancho) + 1      # una ruta o URL se parte después de una «/»
+                    if barra > corte and barra > ancho // 2 and resto[barra - 2].isalnum():
+                        corte = barra
+                    if 0 < len(resto) - corte <= 6:      # sin huérfanas: «Termodinámica / I» se parte antes
+                        antes = resto.rfind(" ", 0, corte)
+                        if antes > ancho // 3:
+                            corte = antes
+                    if corte <= ancho // 3:
+                        corte = ancho          # palabra muy larga: se corta seco
+                trozo, resto = resto[:corte].rstrip(), resto[corte:].lstrip()
+                if not primera:
+                    cont.add(len(out))
+                    trozo = "  " + trozo
+                out.append(trozo)
+                primera = False
+        return out, cont
 
     def armar(self):
         d = self.d
         self.estilo = d.get("estilo", "terminal")
-        self.lineas = d["lineas"][:5]
+        originales = d["lineas"][:5]
         self.px = int(d.get("tamano", 44 if d.get("titulo") else (48 if self.estilo == "terminal" else 58)))
+        limite = 920 - 2 * 56 if self.estilo == "terminal" else 940
+        # Líneas largas: primero se achica la letra hasta PX_COMODO; si aún no cabe, la línea se parte en palabras
+        # (la continuación va con sangría de 2 espacios) y, solo si así pasan de MAX_LINEAS, se baja hasta PX_MIN.
+        # Nunca queda por debajo de PX_MIN (34 px a 1080 de ancho, lo mínimo que se lee en un teléfono).
+        self.lineas, self.cont = self._partir(originales, limite)
+        while len(self.lineas) > self.MAX_LINEAS and self.px > self.PX_MIN:
+            self.px -= 2
+            self.lineas, self.cont = self._partir(originales, limite)
+        if len(self.lineas) > self.MAX_LINEAS:
+            raise SystemExit(f"Escena codigo: las líneas no caben a {self.PX_MIN} px ni partidas en "
+                             f"{self.MAX_LINEAS} renglones; acórtalas o pártelas en dos escenas de código.")
         self.cw = medir("M", "mono", 400, self.px)
         self.lh = round(self.px * 1.6)
         largo = max(len(l) for l in self.lineas)
-        limite = 920 - 2 * 56 if self.estilo == "terminal" else 940
-        while (largo + 1.5) * self.cw > limite and self.px > 30:
-            self.px -= 2
-            self.cw = medir("M", "mono", 400, self.px)
-            self.lh = round(self.px * 1.6)
         self.tit = None
         if d.get("titulo"):
             self.tit = Bloque(d["titulo"], "serif", int(d.get("tamano_titulo", 88)), 880, max_lineas=3)
@@ -1059,9 +1173,10 @@ class Codigo(Escena):
         libre = self.dur - 1.2 - t - self.PAUSA * (len(self.lineas) - 1)
         self.VEL = clamp(libre / max(chars, 1), 0.022, 0.06)
         marcas = []
-        for l in self.lineas:
+        for i, l in enumerate(self.lineas):
             marcas.append(t)
-            t += len(l) * self.VEL + self.PAUSA
+            sigue = (i + 1) in self.cont
+            t += len(l) * self.VEL + (0.0 if sigue else self.PAUSA)
         return t_term, marcas, t - self.PAUSA
 
     def contenido(self, t, ctx):
@@ -1091,7 +1206,7 @@ class Codigo(Escena):
             y = self.y_txt + i * self.lh
             if t >= marcas[i]:
                 vis = l[:n]
-                k = l.find(": ")
+                k = -1 if i in self.cont else l.find(": ")
                 if k > 0:
                     a, b = vis[:k + 1], vis[k + 1:]
                 else:
@@ -1808,7 +1923,7 @@ def _ondas(semilla=11):
 
 
 ONDAS = _ondas()
-TARJETA_NAV = (64, 150)           # márgenes de la tarjeta marfil sobre el marco salvia (x, y)
+TARJETA_NAV = (48, 150)           # márgenes de la tarjeta marfil sobre el marco salvia (x, y)
 
 
 def fondo_navidad(variante, t, dur, borde=True):
@@ -2734,10 +2849,14 @@ class Reel:
         if fondo not in FONDOS:
             raise SystemExit(f"Fondo «{fondo}» desconocido. Usa uno de: {', '.join(FONDOS)}.")
         self.escenas, self.inicios = [], []
+        self.avisos = []        # foto que se pasó sola a ventana, etc. (la revisión los muestra)
         t = 0.0
         for i, d in enumerate(brief["escenas"]):
             if d.get("tipo") not in TIPOS:
                 raise SystemExit(f"Escena {i + 1}: tipo «{d.get('tipo')}» desconocido. Tipos: {', '.join(TIPOS)}.")
+            d, motivo = foto_a_ventana(d, brief.get("tema") or d.get("tema"))
+            if motivo:
+                self.avisos.append(f"escena {i + 1}: «foto» pasa a «ventana» ({motivo}; \"a_sangre\": true lo impide)")
             if brief.get("tema") and "tema" not in d:
                 d = dict(d, tema=brief["tema"], variante=brief.get("variante", "tarjeta"))
             if d.get("tema") == "navidad" and (brief.get("nieve") or d.get("nieve")):

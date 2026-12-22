@@ -1,0 +1,103 @@
+{
+ "nombre": "Claude, tu compañero de laboratorio",
+ "fondo": "azul",
+ "duracion_objetivo": 30,
+ "notas": "Escena principal: laboratorio-microscopio (clawd-animaciones de ClaudeTec), en ventanas con recortes distintos. El prompt es un ejemplo; no hay datos ni respuestas reales.",
+ "escenas": [
+  {
+   "tipo": "titular",
+   "duracion": 3.8,
+   "titulo": "Tu compañero de **laboratorio**",
+   "subtitulo": "Claude antes, durante y después de la práctica.",
+   "animacion": {
+    "ruta": "assets/animaciones/laboratorio-microscopio",
+    "recorte": [
+     55,
+     25,
+     27,
+     47
+    ],
+    "posicion": "bajo-titulo",
+    "escala": 7,
+    "inicio": 0
+   }
+  },
+  {
+   "tipo": "ventana",
+   "duracion": 4.8,
+   "medio": "assets/animaciones/laboratorio-microscopio",
+   "archivo": "laboratorio",
+   "inicio": 2,
+   "hasta": 30,
+   "titulo": "Antes: entiende el **procedimiento**",
+   "texto": "Pega tu protocolo y pide el porqué de cada paso."
+  },
+  {
+   "tipo": "codigo",
+   "duracion": 4.2,
+   "estilo": "plano",
+   "titulo": "Pídelo **así**",
+   "lineas": [
+    "> adjunto mi protocolo",
+    "explícame cada paso",
+    "y qué errores son comunes"
+   ]
+  },
+  {
+   "tipo": "ventana",
+   "duracion": 4.2,
+   "medio": "assets/animaciones/laboratorio-microscopio",
+   "recorte": [
+    53,
+    0,
+    32,
+    26
+   ],
+   "marco": "ninguno",
+   "titulo": "Durante: pregunta **qué estás viendo**",
+   "texto": "Sube una foto de tu muestra y pide orientación.",
+   "inicio": 6
+  },
+  {
+   "tipo": "ventana",
+   "duracion": 4.2,
+   "medio": "assets/animaciones/laboratorio-microscopio",
+   "recorte": [
+    30,
+    24,
+    20,
+    19
+   ],
+   "inicio": 6,
+   "hasta": 30,
+   "archivo": "resultados",
+   "titulo": "Después: ordena tus **datos**",
+   "texto": "Promedio, desviación y qué gráfica conviene, paso a paso."
+  },
+  {
+   "tipo": "hallazgos",
+   "duracion": 5.6,
+   "estilo": "entradilla",
+   "titulo": "El reporte sigue siendo **tuyo**",
+   "items": [
+    {
+     "titulo": "Sí.",
+     "texto": "Que señale huecos en tu discusión."
+    },
+    {
+     "titulo": "Sí.",
+     "texto": "Que revise tus cálculos contigo."
+    },
+    {
+     "titulo": "No.",
+     "texto": "Que invente mediciones que no hiciste."
+    }
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "duracion": 4.5,
+   "frase": "Lleva a Claude a tu próxima **práctica**"
+  }
+ ]
+}

@@ -67,6 +67,8 @@ No hace falta navegador.
 - `life`: ruta al bloque LiFE (versión `…_negro_flor-color.png`); también
   `--life` en la línea de comandos, que gana. Ver «Bloque LiFE».
 - `clawd` (en cualquier escena): ver «Clawd».
+- `animacion` (en cualquier escena): una animación de pixel art suelta; y `ventana`
+  acepta una como `medio`. Ver «Animaciones de pixel art».
 - `duracion_objetivo` (opcional): la duración que se buscaba; la revisión
   comprueba que el total quede cerca (±5 s en reels de 30 s o más).
 - `nieve` (en el brief o en una escena): copos de pixel art que caen despacio
@@ -87,7 +89,7 @@ No hace falta navegador.
 | `carpetas` | `titulo`?, `carpetas`: 2–5 × {`pestana`, `titulo`, `texto`?, `nivel`? 0–4}, `etiqueta_nivel`? | Cada elemento es una carpeta con pestaña que pasa al frente. Ver «Listas numeradas». |
 | `camino` | `titulo`?, `modo` (`camino`/`lista`), `items`: hasta 6 × {`titulo`, `texto`?, `dato`?} | Línea de tiempo con estaciones, o lista que se va palomeando. Ver «Listas numeradas». |
 | `pila` | `titulo`?, `hojas`: hasta 7 × {`etiqueta`, `lineas`? 2–3}, `marco`?, `desborde`?, `capacidad`? | Hojas blancas que caen y se apilan dentro de un marco punteado con su etiqueta en mono. Con `desborde`, cuando ya no cabe una, la de abajo (la más vieja) sale por la izquierda y las demás bajan. Para explicar cosas que se acumulan (contexto, entregas, pendientes). |
-| `ventana` | `medio` (foto o clip), `titulo`?, `texto`?, `proporcion` (`4:5`, `1:1`, `3:4`, `3:2`, `16:9`), `foco_x`/`foco_y`, `inicio_video`? | La foto o el clip dentro de una tarjeta redondeada con sombra suave que sube y se asienta; adentro, zoom lento. Es la forma de meter clips horizontales sin estirarlos. |
+| `ventana` | `medio` (foto, clip o animación de pixel art), `titulo`?, `texto`?, `proporcion` (`4:5`, `1:1`, `3:4`, `3:2`, `16:9`), `foco_x`/`foco_y`, `inicio_video`? | La foto o el clip dentro de una tarjeta redondeada con sombra suave que sube y se asienta; adentro, zoom lento. Es la forma de meter clips horizontales sin estirarlos. |
 | `grafica` | `titulo`, `subtitulo`?, `forma` (`lineas`/`barras_h`/`barras_v`/`puntos`), datos, `figura`?, `hallazgo`?, `descripcion`?, `fuente`?, `anotacion`?, `referencia`?, `bandas`? | Figura de datos vertical con el sistema de Anthropic: marco greige, tarjeta marfil, una serie resaltada y pie en dos niveles. Ver «Figuras y hallazgos». |
 | `hallazgos` | `titulo`?, `estilo` (`indice`/`entradilla`/`tarjetas`), `items` (≤5; ≤6 en `tarjetas`) o `grupos` (≤2 × 3), `fuente`? | Resultados uno por uno sin «1. 2. 3.»: índice mono 01 02 03 con filetes, entrada en negrita + frase, o rejilla de tarjetas. Ver «Figuras y hallazgos». |
 | `postal` | `titulo`, `bajada`?, `motivo` (`regalo`/`clawd`), `archivo`? | Solo con `tema` navidad: el regalo dibujado a mano que se abre (tarjeta) o la ventana de terminal con el regalo en braille o Clawd con gorro. Ver «Navidad». |
@@ -128,6 +130,38 @@ por paso, carpetas 3.6 s por carpeta (más la entrada) y hallazgos 1.6 s más
 1.7 s por elemento (`tarjetas`: 2.6 s más 1.3 s). Si una escena lleva Clawd, dale 0.5–1 s más para que se vea
 moverse (entra cuando el titular ya está).
 
+
+## Animaciones de pixel art
+
+Animaciones por cuadros de la skill clawd-animaciones de ClaudeTec, copiadas en
+`assets/animaciones/` (laboratorio-microscopio, cohete, sobre, reloj, lupa, foco, check;
+origen en su `FUENTES.md`). La ruta puede ser una de esas carpetas, la carpeta `fotogramas/`
+de un pedido (toma el ritmo de su hoja CSS) o un `.gif`. El motor las sube por un **entero**
+con vecino más cercano, las pone en píxeles enteros y no les aplica el zoom lento: nunca
+salen borrosas. Corren en bucle a su propio ritmo desde que entran. Lo hace
+`scripts/pixelanim.py` (copia idéntica de la de `claudetec-posts`).
+
+**En `ventana`** (`"medio": "assets/animaciones/laboratorio-microscopio"`): la ventana mide lo
+que la animación a la escala entera más grande que cabe (ancho hasta 960 px), con barra blanca
+de tres puntos y `archivo` como nombre; `"marco": "ninguno"` la quita. Campos extra:
+
+| campo | qué hace |
+|---|---|
+| `recorte` | [x, y, w, h] en celdas: muestra una parte y la agranda (laboratorio, 128×72 celdas: monitor `[53, 0, 32, 26]`, gráfica del pizarrón `[30, 24, 20, 19]`, pizarrón `[1, 4, 52, 42]`, microscopio `[55, 25, 27, 47]`) |
+| `escala` | px por celda, entero (sin ella, la más grande que cabe; cuidado con los márgenes laterales) |
+| `fondo` | color detrás (traen fondo transparente); `#faf9f5` por defecto |
+| `inicio`, `hasta` | cuadro donde arranca y cuadro donde se detiene (el laboratorio borra su pizarrón al final del ciclo de 7.68 s: `"inicio": 2, "hasta": 30`; el monitor se ve apagado en los cuadros 0 a 5: `"inicio": 6`) |
+
+**Suelta** (`"animacion": {"ruta": …, "posicion": "bajo-titulo"}` en cualquier escena): como
+Clawd, en `abajo-derecha`, `abajo-izquierda`, `arriba-…`, `repisa`, `bajo-titulo` (en
+`titular` y `cierre` el motor reserva su sitio y centra el grupo) o `x`/`y`; `ancho` (fracción,
+0.22 por defecto) o `escala`; `recorte`, `inicio`, `hasta`, `entra`, `sale`. En el `cierre` se va
+con la frase (dura poco): va mejor en el `titular` del gancho.
+
+Qué animación para qué: laboratorio para guías de ciencia y prácticas, cohete para anuncios,
+sobre para invitaciones, reloj para recordatorios de cierre, lupa para «¿sabías que?», foco para
+tips y check para listas de revisión. Ejemplos: `pruebas/animaciones-pixel/` (01, laboratorio,
+30 s; 02, checklist, 15 s).
 
 ## Listas numeradas
 

@@ -1,0 +1,16 @@
+{"carrusel": true, "fondo": "marfil",
+ "comentario": "¿Sabías que? Animación: lupa. Claude lee PDF que subes en claude.ai (texto e imágenes del documento).",
+ "laminas": [
+  {"tipo": "escena", "grande": true,
+   "titulo": "¿Sabías que Claude puede **leer tus PDF**?",
+   "texto": "Sube el archivo completo y pregunta sobre él, no solo sobre un pedazo copiado.",
+   "animacion": {"ruta": "assets/animaciones/lupa", "marco": "ventana", "titulo": "lectura.pdf", "fondo": "#f0eee6"}},
+  {"tipo": "practica", "titulo": "Pide lo que necesitas del **documento**",
+   "mal": "Resúmeme esto.",
+   "bien": "Resume cada sección del PDF en dos líneas y dime qué partes debo leer completas para mi examen.",
+   "por_que": "Con la tarea y el uso concretos, el resumen te sirve para estudiar.",
+   "rotulo": "Mejor así"},
+  {"tipo": "cierre", "frase": "Tu próximo PDF, **leído** contigo", "enlace": "claude.ai",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey.",
+   "animacion": {"ruta": "assets/animaciones/lupa", "posicion": "esquina-inf-izq", "ancho": 190}}
+ ]}

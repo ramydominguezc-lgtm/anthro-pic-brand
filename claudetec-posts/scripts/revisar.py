@@ -37,7 +37,16 @@ def textos(enc):
     for k, v in enc.items():
         if k in ("tipo", "formato", "foto", "foto2", "life", "resaltar_columna", "resaltar_fila", "fondo",
                  "foto_fondo", "captura", "color", "foco", "anchos", "carpetas", "datos_iconos",
-                 "medios", "focos", "inicio_video", "disposicion", "clawd", "_fondo", "_tema") or k in NO_TEXTO:
+                 "medios", "focos", "inicio_video", "disposicion", "clawd", "_fondo", "_tema", "orden", "sale") or k in NO_TEXTO:
+            continue
+        if k == "animacion":
+            # la animación es un medio: solo cuenta como texto el nombre de la ventana
+            if isinstance(v, dict) and isinstance(v.get("titulo"), str):
+                yield "animacion.titulo", v["titulo"]
+            continue
+        if k == "notas" and isinstance(v, list) and v and isinstance(v[0], dict) and "punto" in v[0]:
+            for n in v:
+                yield k, n.get("texto", "")
             continue
         if k in ("grafica", "items", "grupos", "nodos", "antes", "despues", "bandas", "barras", "series"):
             # tipos serios: el texto viene anidado en diccionarios y listas
@@ -103,7 +112,7 @@ def vicios(enc):
     # Portadas, convocatorias, eventos y cierres: 10 palabras. Láminas interiores de un
     # carrusel: hasta 14, como las de Claude ("Skills teach Claude your specific workflows...").
     limite = 14 if enc.get("_lamina") and enc["tipo"] in ("paso", "practica", "tabla", "resultado", "nivel", "grafica", "codigo",
-                                                         "hallazgos", "diagrama", "cifra_contexto") else 10
+                                                         "hallazgos", "diagrama", "cifra_contexto", "escena") else 10
     if len(tit.split()) > limite:
         v.append(f"Titular de {len(tit.split())} palabras: más de {limite} se lee como párrafo.")
     for prohibido in ("etiqueta", "kicker", "sobretitulo", "emoji"):

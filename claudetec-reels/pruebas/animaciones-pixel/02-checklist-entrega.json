@@ -1,0 +1,46 @@
+{
+ "nombre": "Antes de entregar",
+ "fondo": "salvia",
+ "notas": "Reel corto de checklist. Animación: check (clawd-animaciones de ClaudeTec) bajo el titular del gancho.",
+ "escenas": [
+  {
+   "tipo": "titular",
+   "duracion": 3.8,
+   "titulo": "Antes de **entregar**, revisa esto",
+   "animacion": {
+    "ruta": "assets/animaciones/check",
+    "posicion": "bajo-titulo",
+    "escala": 8
+   }
+  },
+  {
+   "tipo": "camino",
+   "modo": "lista",
+   "duracion": 6.8,
+   "titulo": "Pídele a Claude que revise",
+   "items": [
+    {
+     "titulo": "El formato",
+     "texto": "Compáralo con las instrucciones de la tarea."
+    },
+    {
+     "titulo": "Las referencias",
+     "texto": "Que no falte autor, año ni enlace."
+    },
+    {
+     "titulo": "Tu argumento",
+     "texto": "Que señale dónde se cae, sin reescribirlo."
+    },
+    {
+     "titulo": "La ortografía",
+     "texto": "Al final, no al principio."
+    }
+   ]
+  },
+  {
+   "tipo": "cierre",
+   "duracion": 4.5,
+   "frase": "Entrega con **calma**"
+  }
+ ]
+}

@@ -30,6 +30,7 @@ from componer import (RAIZ, F, CREMA, TINTA, MUTED, LINEA, SALVIA, NARANJA, FORM
 from movimiento import EASE, SUAVE, FUNDIDO_FINAL, clamp, prog, largo_trazo, tramo_en_x
 import medios
 from medios import es_video
+import pixelanim
 
 # ---------------------------------------------------------------- tokens
 
@@ -240,6 +241,8 @@ class Lam(Lienzo):
         sale en la lámina fija como su cuadro de `inicio` + 1 s y en la animada corre en su
         lugar desde `inicio`. `t_medio`: segundo de la lámina en que el video empieza a correr
         (por defecto 0; un mosaico puede arrancar cada pieza cuando aparece)."""
+        if pixelanim.es_animacion(ruta):
+            return self.anim_bloque(ruta, x, y, w, h, rx=rx, sombra=sombra, foco=foco, t_medio=t_medio)
         ruta = medios.ruta_abs(ruta)
         video = es_video(ruta)
         if video:
@@ -281,6 +284,43 @@ class Lam(Lienzo):
         self.capas.append(f'<g clip-path="url(#{cid})"><image x="{x - pad}" y="{y - pad}" width="{w + 2 * pad}" '
                           f'height="{h + 2 * pad}" preserveAspectRatio="{foco} slice"{filtro} '
                           f'href="data:image/{tipo};base64,{b64}"/></g>')
+
+    def pixel(self, ruta, x, y, escala, idx, recorte=None, fondo=None, ventana=None, w=None, h=None, solo_svg=False):
+        """Un cuadro de una animación de pixel art, subido por un entero con vecino más cercano y puesto
+        en píxeles enteros (nunca sale borroso). `ventana` (px ya escalados) recorta para cubrir un hueco."""
+        an = pixelanim.cargar(ruta)
+        cw, ch = pixelanim.medidas(ruta, recorte)
+        w = w or cw * escala
+        h = h or ch * escala
+        b64 = pixelanim.png_b64(ruta, idx, int(escala), tuple(recorte) if recorte else None, fondo,
+                                tuple(int(v) for v in ventana) if ventana else None)
+        im = (f'<image x="{round(x)}" y="{round(y)}" width="{int(w)}" height="{int(h)}" '
+              f'image-rendering="optimizeSpeed" href="data:image/png;base64,{b64}"/>')
+        if solo_svg:
+            return im
+        self.capas.append(im)
+        return an
+
+    def anim_bloque(self, ruta, x, y, w, h, rx=0, sombra=False, foco="xMidYMid", t_medio=None,
+                    fondo="#faf9f5", recorte=None, desde=None, cuadro=None):
+        """Animación de pixel art en el hueco de una foto: a la escala entera más grande que cabe (nunca se
+        recorta un icono a la mitad), sobre `fondo` que llena el hueco; `foco` la alinea. En la lámina fija sale
+        su cuadro representativo y en la animada corre en bucle a su ritmo desde `t_medio`."""
+        an = pixelanim.cargar(ruta)
+        x, y, w, h = round(x), round(y), round(w), round(h)
+        s = pixelanim.escala_que_cabe(ruta, w, h, recorte)
+        cw, ch = pixelanim.medidas(ruta, recorte)
+        sw, sh = cw * s, ch * s
+        ox = 0 if "xMin" in foco else (w - sw if "xMax" in foco else (w - sw) // 2)
+        oy = 0 if "YMin" in foco else (h - sh if "YMax" in foco else (h - sh) // 2)
+        if sombra:
+            self.caja(x, y, w, h, fill="#000", rx=rx, sombra="sombra" if sombra is True else sombra)
+        idx = (cuadro if cuadro is not None else an.representativo) if self.t is None \
+            else an.cuadro_en(self.t - (t_medio or 0.0), desde)
+        cid = f"k{len(self.capas)}" if self.t is None else self._id("k")
+        self.defs.append(f'<clipPath id="{cid}"><rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{rx}"/></clipPath>')
+        self.capas.append(f'<g clip-path="url(#{cid})"><rect x="{x}" y="{y}" width="{w}" height="{h}" fill="{fondo}"/>'
+                          + self.pixel(ruta, x + ox, y + oy, s, idx, recorte, None, solo_svg=True) + "</g>")
 
     def svg(self):
         capas = self.capas
@@ -1716,6 +1756,9 @@ def _serios(encargo, lam):
     if lam["tipo"] == "codigo" and "codigo" not in TIPOS:
         import laminas_codigo                       # lámina de prompt o código (diez diseños)
         TIPOS.update(laminas_codigo.TIPOS_CODIGO)
+    if (lam["tipo"] == "escena" or lam.get("animacion")) and "escena" not in TIPOS:
+        import laminas_animacion                    # animaciones de pixel art (escena y campo `animacion`)
+        TIPOS.update(laminas_animacion.TIPOS_ANIMACION)
     if lam["tipo"] == "vacante" and "vacante" not in TIPOS:
         import laminas_convocatoria                 # convocatoria de puestos (cinco diseños)
         TIPOS.update(laminas_convocatoria.TIPOS_VACANTE)
@@ -1777,13 +1820,18 @@ def _cfg_clawd(lam):
     return {**d, "pose": pose, "posicion": pos}
 
 
-def _medidas_clawd(d, w, factor=None):
-    """(factor, ancho, alto, pies) de la imagen de Clawd: pies es el alto hasta la base de las patas."""
+def _medidas_sil(sil, f):
+    """(factor, ancho, alto, pies) de una silueta de pixel art a f px por celda: pies es el alto hasta
+    la última fila pintada (la base de las patas de Clawd, la base de un icono)."""
     import numpy as np
-    f = factor or medios.factor_clawd(d["pose"], d.get("ancho"), w)
-    sil = medios.silueta_clawd(d["pose"])
     filas = np.nonzero(sil.any(1))[0]
     return f, sil.shape[1] * f, sil.shape[0] * f, (int(filas[-1]) + 1) * f
+
+
+def _medidas_clawd(d, w, factor=None):
+    """(factor, ancho, alto, pies) de la imagen de Clawd: pies es el alto hasta la base de las patas."""
+    f = factor or medios.factor_clawd(d["pose"], d.get("ancho"), w)
+    return _medidas_sil(medios.silueta_clawd(d["pose"]), f)
 
 
 def _reserva_clawd(lam, w):
@@ -1804,6 +1852,12 @@ def _png_de(svg):
 
 
 def _sitio_clawd(L, lam, ctx, d):
+    return _sitio_pixel(L, lam, ctx, d["posicion"], medios.silueta_clawd(d["pose"]),
+                        medios.factor_clawd(d["pose"], d.get("ancho"), L.w), medios.minimo_factor(d["pose"], L.w),
+                        "Clawd")
+
+
+def _sitio_pixel(L, lam, ctx, pedida, sil, f0, fmin, quien):
     """Busca dónde va Clawd en la lámina fija ya pintada: prueba la posición pedida y sus
     variantes (sube por el costado, corre por el canto de la tarjeta), luego las otras, y por
     último lo achica hasta el mínimo. Un sitio vale si su silueta (todos sus cuadros juntos, con
@@ -1838,7 +1892,6 @@ def _sitio_clawd(L, lam, ctx, d):
             return 0
         return ii[y1, x1] - ii[y0, x1] - ii[y1, x0] + ii[y0, x0]
 
-    sil = medios.silueta_clawd(d["pose"])
     celdas = list(zip(*np.nonzero(sil)))
 
     def libre(x, y, f, apoyado, pies):
@@ -1887,22 +1940,20 @@ def _sitio_clawd(L, lam, ctx, d):
             out.append((w - m * 0.6 - iw, fy + fh - pies, None))
         return out
 
-    pedida = d["posicion"]
     otras = [p for p in ("repisa", "esquina-inf-der", "esquina-inf-izq") if p != pedida]
-    f0 = medios.factor_clawd(d["pose"], d.get("ancho"), w)
-    for f in range(f0, medios.minimo_factor(d["pose"], w) - 1, -1):
+    for f in range(f0, fmin - 1, -1):
         for pos in [pedida] + otras:
-            _, iw, ih, pies = _medidas_clawd(d, w, f)
+            _, iw, ih, pies = _medidas_sil(sil, f)
             for (x, y, apoyado) in candidatos(pos, f, iw, ih, pies):
                 x, y = round(x), round(y)
                 if libre(x, y, f, apoyado, pies):
                     aviso = None if (pos == pedida and f == f0) else \
-                        f"Clawd: «{pedida}» no tenía sitio libre; va en «{pos}» a {f} px por celda."
+                        f"{quien}: «{pedida}» no tenía sitio libre; va en «{pos}» a {f} px por celda."
                     return x, y, f, apoyado, aviso
-    _, iw, ih, pies = _medidas_clawd(d, w, f0)
+    _, iw, ih, pies = _medidas_sil(sil, f0)
     c = candidatos(pedida, f0, iw, ih, pies) or candidatos("esquina-inf-der", f0, iw, ih, pies)
     x, y, apoyado = c[0]
-    return round(x), round(y), f0, apoyado, f"Clawd: no hay sitio libre en la lámina; queda encimado en «{pedida}»."
+    return round(x), round(y), f0, apoyado, f"{quien}: no hay sitio libre en la lámina; queda encimado en «{pedida}»."
 
 
 def pinta_clawd(L, lam, ctx, sitio, d):
@@ -1991,6 +2042,9 @@ def armar_lamina(encargo, i, t=None, total=None):
         if encargo.get("contador") and n > 1 and not life:
             L.plano(f"{i + 1}/{n}", w - ctx["m"], h - ctx["m"] * 0.55, "sans", 500, 22,
                     BLANCO if foto_fondo else MUTED, ancla="end")
+    if lam.get("animacion") and lam["tipo"] != "escena":
+        import laminas_animacion                    # animación de pixel art suelta (campo `animacion`)
+        laminas_animacion.superpone(L, encargo, i, lam, ctx)
     cd = _cfg_clawd(lam)
     if cd:
         # el sitio se busca una vez, en la lámina fija, y el video usa el mismo

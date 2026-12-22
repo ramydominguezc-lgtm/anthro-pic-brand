@@ -1,0 +1,8 @@
+{"tipo": "escena", "fondo": "salvia",
+ "comentario": "Tip suelto. Animación: foco. La respuesta de Claude es ilustrativa.",
+ "titulo": "Antes de pedir, deja que Claude te **pregunte**",
+ "texto": "Un pedido corto con contexto incompleto da una respuesta genérica.",
+ "animacion": {"ruta": "assets/animaciones/foco", "marco": "tarjeta", "fondo": "#f0eee6"},
+ "prompt": "Quiero preparar mi exposición. Antes de ayudarme, hazme tres preguntas sobre mi tema y mi público.",
+ "respuesta": "Va. Primero: ¿cuánto dura tu exposición y quién la va a escuchar?",
+ "tip": "Funciona igual para ensayos, código o un plan de estudio."}

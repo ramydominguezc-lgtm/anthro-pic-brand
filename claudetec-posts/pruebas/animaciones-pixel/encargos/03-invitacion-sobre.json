@@ -1,0 +1,7 @@
+{"tipo": "convocatoria", "fondo": "lavanda",
+ "comentario": "Invitación a un taller. Animación: sobre (como foto de la convocatoria). Fecha y lugar por confirmar.",
+ "estado": "Invitación abierta",
+ "titulo": "Te invitamos a nuestro próximo **taller**",
+ "texto": "Trae tu laptop y una tarea real para trabajarla con Claude.",
+ "datos": [["calendario", "[fecha por confirmar]"], ["lugar", "[lugar por confirmar]"]],
+ "foto": "assets/animaciones/sobre"}

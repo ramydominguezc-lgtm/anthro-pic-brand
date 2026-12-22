@@ -45,10 +45,16 @@ bienvenidas y cierres; el motor busca dónde no pise texto ni logos. Ver
 `references/encargos.md` y `assets/clawd/LEEME.md`; clips de relleno en
 `assets/videos-prueba/`.
 
+**Animaciones de pixel art (opcionales).** El tipo `escena` pone una animación por cuadros de
+clawd-animaciones (laboratorio con microscopio, cohete, sobre, reloj, lupa, foco, check) grande en
+una ventana, tarjeta o pantalla, con titular, prompt, respuesta, notas y tip; el campo `animacion`
+la pone suelta en cualquier lámina, y `foto` también acepta una. Siempre a escala entera, nítida.
+Ver «Animaciones de pixel art» en `references/encargos.md`; las animaciones, en `assets/animaciones/`.
+
 ## Tipos de lámina
 
 `portada`, `paso`, `pasos`, `nivel`, `tabla`, `resultado`, `practica`, `codigo`,
-`convocatoria`, `evento`, `texto`, `collage`, `cierre`, `vacante`. Qué lleva cada uno y cómo se ve está
+`convocatoria`, `evento`, `texto`, `collage`, `cierre`, `vacante`, `escena`. Qué lleva cada uno y cómo se ve está
 en `references/encargos.md`; un ejemplo de cada uno en `ejemplos/carruseles/`.
 
 **Prompt o código (`codigo`)**: diez diseños con `diseno` (`conversacion`, `editor`, `terminal`,

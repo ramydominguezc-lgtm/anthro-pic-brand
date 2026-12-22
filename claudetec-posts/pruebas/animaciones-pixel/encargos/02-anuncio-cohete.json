@@ -1,0 +1,19 @@
+{
+ "tipo": "escena",
+ "fondo": "crema",
+ "grande": true,
+ "comentario": "Anuncio o lanzamiento (teaser). Animación: cohete. La fecha queda por confirmar; no anuncia nada inventado.",
+ "titulo": "Algo nuevo **despega** en ClaudeTec",
+ "texto": "Lo presentamos el [fecha por confirmar]. Activa las notificaciones de la cuenta.",
+ "animacion": {
+  "ruta": "assets/animaciones/cohete",
+  "marco": "tarjeta",
+  "fondo": "#f0eee6",
+  "recorte": [
+   6,
+   0,
+   36,
+   60
+  ]
+ }
+}

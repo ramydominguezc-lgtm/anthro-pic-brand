@@ -1,0 +1,6 @@
+{"tipo": "texto", "fondo": "arcilla", "logo": true,
+ "comentario": "Recordatorio de cierre. Animación: reloj de arena suelto en la esquina. Fecha por confirmar.",
+ "texto": "La convocatoria de directores cierra el [fecha por confirmar]. Si ya tienes tu respuesta escrita, hoy es buen día para enviarla.",
+ "marcar": "hoy es buen día",
+ "pie": "Postúlate con el enlace de la bio.",
+ "animacion": {"ruta": "assets/animaciones/reloj", "posicion": "esquina-inf-der", "ancho": 200}}

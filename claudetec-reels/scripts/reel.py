@@ -27,6 +27,9 @@ import argparse, base64, io, json, math, os, shutil, subprocess, sys
 from functools import lru_cache
 from xml.sax.saxutils import escape
 
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import pixelanim          # animaciones de pixel art por cuadros (copia idéntica de la de claudetec-posts)
+
 RAIZ_SKILL = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 RAIZ_REPO = os.path.dirname(RAIZ_SKILL)
 FUENTES = os.path.join(RAIZ_SKILL, "assets", "fonts")
@@ -649,6 +652,93 @@ class Clawd:
                 f'image-rendering="optimizeSpeed" href="data:image/png;base64,{cuadro_clawd_b64(self.pose, i, self.factor, self.accesorio)}"/>')
 
 
+def alto_anim(d):
+    """Alto en px de una animación suelta con esa configuración (para reservarle sitio bajo el titular)."""
+    if not d:
+        return 0
+    if isinstance(d, str):
+        d = {"ruta": d}
+    if d.get("posicion", "bajo-titulo") != "bajo-titulo":
+        return 0
+    cw, ch = pixelanim.medidas(d["ruta"], tuple(d["recorte"]) if d.get("recorte") else None)
+    s = int(d.get("escala") or max(1, round(W * float(d.get("ancho", 0.22)) / cw)))
+    return ch * s
+
+
+class AnimSuelta:
+    """Animación de pixel art suelta sobre una escena (campo «animacion»): un icono que se mueve (cohete, sobre,
+    reloj…) chico, en una esquina, bajo el titular o parado en el canto de un objeto, como Clawd. Corre en bucle a su
+    propio ritmo desde que entra (o desde el cuadro «inicio»; «hasta» la detiene en ese cuadro). Siempre a una escala
+    entera con vecino más cercano y en píxeles enteros."""
+
+    def __init__(self, d, escena):
+        if isinstance(d, str):
+            d = {"ruta": d}
+        self.d, self.e = d, escena
+        self.ruta = d["ruta"]
+        self.an = pixelanim.cargar(self.ruta)
+        self.recorte = tuple(d["recorte"]) if d.get("recorte") else None
+        cw, ch = pixelanim.medidas(self.ruta, self.recorte)
+        self.s = int(d.get("escala") or max(1, round(W * float(d.get("ancho", 0.22)) / cw)))
+        self.w, self.h = cw * self.s, ch * self.s
+        self.posicion = d.get("posicion", escena.posicion_clawd())
+        self.entra = float(d.get("entra", escena.entrada_clawd()))
+        self.sale = d.get("sale", escena.salida_clawd())
+        self.anclado = False
+        if "x" in d and "y" in d:
+            self.x, self.y = float(d["x"]), float(d["y"])
+        elif self.posicion == "repisa":
+            rep = escena.repisa()
+            if rep is None:
+                raise SystemExit(f"Escena {escena.tipo}: no tiene un objeto con canto para «repisa». Usa una esquina.")
+            x1, x2, ytop = rep
+            self.x = x2 - self.w - 70 if d.get("lado", "derecha") == "derecha" else x1 + 70
+            self.y = ytop - self.h
+            self.anclado = True
+        elif self.posicion == "bajo-titulo":
+            self.x, self.y = (W - self.w) / 2, escena.bajo_titulo() + 70
+        elif self.posicion in Clawd.ESQUINAS:
+            v, hz = self.posicion.split("-")
+            self.y = ZONA_SUP + 50 if v == "arriba" else ZONA_INF - 50 - self.h
+            self.x = MARGEN if hz == "izquierda" else W - MARGEN - self.w
+        else:
+            raise SystemExit(f"Posición de la animación «{self.posicion}» desconocida: usa {', '.join(Clawd.ESQUINAS)}, "
+                             "repisa, bajo-titulo o x/y.")
+        self.x, self.y = round(self.x), round(self.y)
+
+    def caja(self):
+        if self.anclado:
+            z = self.e.zoom(self.e.dur + TRANS)
+            bx, by = self.x + self.w / 2, self.y + self.h
+            bx, by = W / 2 + (bx - W / 2) * z, CENTRO_Y + (by - CENTRO_Y) * z
+            return (bx - self.w / 2, by - self.h - 24, self.w, self.h + 20)
+        return (self.x, self.y, self.w, self.h + 24)
+
+    def svg(self, t):
+        p = prog(t, self.entra, 0.6)
+        if p <= 0.001:
+            return ""
+        op, dy = p, 24 * (1 - p)
+        if self.anclado:
+            dy = -dy
+        if self.sale is not None:
+            q = prog(t, float(self.sale), 0.4)
+            if q >= 0.999:
+                return ""
+            op *= 1 - q
+            dy += 16 * q
+        x, y = self.x, self.y
+        if self.anclado:
+            z = self.e.zoom(t)
+            bx, by = x + self.w / 2, y + self.h
+            bx, by = W / 2 + (bx - W / 2) * z, CENTRO_Y + (by - CENTRO_Y) * z
+            x, y = bx - self.w / 2, by - self.h
+        i = self.an.cuadro_en(t - self.entra, self.d.get("inicio"), self.d.get("hasta"))
+        b64 = pixelanim.png_b64(self.ruta, i, self.s, self.recorte, None)
+        return (f'<image x="{round(x)}" y="{round(y + dy)}" width="{self.w}" height="{self.h}" opacity="{op:.3f}" '
+                f'image-rendering="optimizeSpeed" href="data:image/png;base64,{b64}"/>')
+
+
 # ---------------------------------------------------------------- LiFE
 @lru_cache(maxsize=None)
 def life_b64(ruta, ancho):
@@ -708,6 +798,9 @@ class Escena:
         self.clawd = Clawd(self.d["clawd"], self) if self.d.get("clawd") else None
         if self.clawd:
             self.otros.append(("clawd", *self.clawd.caja(), f"Clawd {self.clawd.pose}", False))
+        self.anim = AnimSuelta(self.d["animacion"], self) if self.d.get("animacion") else None
+        if self.anim:
+            self.otros.append(("animacion", *self.anim.caja(), f"animación {self.anim.an.nombre}", False))
         if self.variante == "tarjeta":
             self.escala = self.escala_tarjeta()
 
@@ -767,8 +860,8 @@ class Escena:
         return CENTRO_Y
 
     def encima(self, t, ctx):
-        """Capa fija encima de todo: Clawd."""
-        return self.clawd.svg(t) if self.clawd else ""
+        """Capa fija encima de todo: Clawd y la animación suelta (fuera del zoom lento: el pixel art no se escala)."""
+        return (self.clawd.svg(t) if self.clawd else "") + (self.anim.svg(t) if self.anim else "")
 
     def encima_fijo(self, t, ctx):
         """Lo que no se encoge con el tema (el bloque LiFE del cierre)."""
@@ -831,6 +924,9 @@ class Titular(Escena):
         cd = d.get("clawd")
         if cd and isinstance(cd, dict) and cd.get("posicion") == "bajo-titulo":
             alto += 70 + alto_clawd(cd)          # titular y Clawd forman un grupo centrado
+        an = d.get("animacion")
+        if an and isinstance(an, dict) and an.get("posicion") == "bajo-titulo":
+            alto += 70 + alto_anim(an)           # titular y animación forman un grupo centrado
         top = CENTRO_Y - alto / 2 - 20
         self.tit.colocar_arriba(top)
         self.caja(*self.tit.caja(), d["titulo"])
@@ -1237,6 +1333,8 @@ class Cierre(Escena):
         if cd and (isinstance(cd, str) or cd.get("posicion", "bajo-titulo") == "bajo-titulo"):
             # frase y Clawd forman un grupo centrado
             self.frase.colocar_arriba(CENTRO_Y - 40 - (self.frase.alto + 70 + alto_clawd(cd)) / 2)
+        elif d.get("animacion") and alto_anim(d["animacion"]):
+            self.frase.colocar_arriba(CENTRO_Y - 40 - (self.frase.alto + 70 + alto_anim(d["animacion"])) / 2)
         self.caja(*self.frase.caja(), d["frase"])
         self.logo_w = 620
         self.logo_h = self.logo_w * 845.89 / 5603.38
@@ -1857,6 +1955,21 @@ class Ventana(Escena):
         alto_tit = (self.tit.alto + 70) if self.tit else 0
         alto_pie = (40 + self.pie.alto) if self.pie else 0
         disp = ZONA_INF - 40 - top - alto_tit - alto_pie
+        ruta_m = d.get("medio") or d.get("foto") or d.get("video")
+        self.pixel = pixelanim.es_animacion(ruta_m)
+        if self.pixel:
+            # animación de pixel art: la ventana mide lo que la animación a una escala entera (nunca se estira
+            # ni se acerca), con barra de ventana blanca arriba (`"marco": "ninguno"` la quita)
+            self.recorte = tuple(d["recorte"]) if d.get("recorte") else None
+            self.barra = 0 if d.get("marco") == "ninguno" else 58
+            self.borde = 0 if d.get("marco") == "ninguno" else 14
+            cw_, ch_ = pixelanim.medidas(ruta_m, self.recorte)
+            self.esc = int(d.get("escala") or pixelanim.escala_que_cabe(
+                ruta_m, 960 - 2 * self.borde, disp - self.barra - self.borde, self.recorte))
+            self.cw = cw_ * self.esc + 2 * self.borde
+            self.ch = ch_ * self.esc + self.barra + self.borde
+            self.an = pixelanim.cargar(ruta_m)
+            self.ruta_m = ruta_m
         if self.ch > disp:
             self.ch = int(disp)
         y = top + max(0, (ZONA_INF - 40 - top - alto_tit - alto_pie - self.ch) / 2)
@@ -1865,10 +1978,15 @@ class Ventana(Escena):
             self.caja(*self.tit.caja(), d["titulo"])
             y = self.tit.bottom + 70
         self.cx_, self.cy_ = (W - self.cw) / 2, y
+        if self.pixel:
+            self.cx_, self.cy_ = round(self.cx_), round(self.cy_)
         self.otros.append(("tarjeta", self.cx_, self.cy_, self.cw, self.ch + 70, "ventana", False))
         if self.pie:
             self.pie.colocar_arriba(y + self.ch + 40)
             self.caja(*self.pie.caja(), d["texto"], False)
+        self.ta = (self.tit.fin(self.t0, 0.12) - 0.2) if self.tit else self.t0
+        if self.pixel:
+            return
         self.medio = Medio(d.get("medio") or d.get("foto") or d["video"], float(d.get("foco_x", 0.5)),
                            float(d.get("foco_y", 0.5)), self.cw, int(self.ch), float(d.get("inicio_video", 0)))
         self.ta = (self.tit.fin(self.t0, 0.12) - 0.2) if self.tit else self.t0
@@ -1879,8 +1997,44 @@ class Ventana(Escena):
     def entrada_clawd(self):
         return self.ta + 0.7
 
+    def _pixel(self, t, ctx):
+        """La ventana con la animación de pixel art: sube y se asienta (en píxeles enteros) y la animación corre."""
+        p = prog(t, self.ta, 0.65)
+        if p <= 0.001:
+            return ""
+        dy = round(70 * (1 - p))
+        x, y, w, h = self.cx_, self.cy_ + dy, self.cw, self.ch
+        d = self.d
+        i = self.an.cuadro_en(t - self.ta, d.get("inicio"), d.get("hasta"))
+        ax, ay = x + self.borde, y + self.barra
+        aw, ah = w - 2 * self.borde, h - self.barra - self.borde
+        fondo = d.get("fondo", "#faf9f5")
+        fondo = None if fondo in (None, "none", "transparente") else fondo
+        cid = f"vpx{id(self) % 100000}_{dy}"
+        rx_a = 12 if self.barra else 36
+        ctx.extra(cid, f'<clipPath id="{cid}"><rect x="{ax}" y="{ay}" width="{aw}" height="{ah}" rx="{rx_a}"/></clipPath>')
+        img = (f'<rect x="{ax}" y="{ay}" width="{aw}" height="{ah}" fill="{TINTA}"/>' if MASCARA else
+               f'<g clip-path="url(#{cid})"><image x="{ax}" y="{ay}" width="{aw}" height="{ah}" '
+               f'image-rendering="optimizeSpeed" href="data:image/png;base64,'
+               f'{pixelanim.png_b64(self.ruta_m, i, self.esc, self.recorte, fondo)}"/></g>')
+        cromo = ""
+        if self.barra:
+            cromo = f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="30" fill="{BLANCO}"/>'
+            for k in range(3):
+                cromo += f'<circle cx="{x + 36 + k * 26}" cy="{y + 30}" r="8" fill="#d9d5cc"/>'
+            if d.get("archivo"):
+                cromo += texto_svg(x + w / 2, y + 38, d["archivo"], "sans", 500, 22, "#8a877f", ancla="middle")
+        return (f'<g opacity="{min(1.0, p * 2.5):.3f}">'
+                f'<rect x="{x + 12}" y="{y + 22}" width="{w - 24}" height="{h}" rx="36" fill="{TINTA}" '
+                f'opacity="0.16" filter="url(#{ctx.sombra()})"/>{cromo}{img}</g>')
+
     def contenido(self, t, ctx):
         s = self.tit.svg(t, self.t0, 0.12, self.tinta, ctx) if self.tit else ""
+        if self.pixel:
+            s += self._pixel(t, ctx)
+            if self.pie:
+                s += self.pie.svg(t, self.ta + 0.5, 0.04, self.muted, ctx, dur=0.4, desenfoque=4, subir=8)
+            return s
         p = prog(t, self.ta, 0.65)
         if p > 0.001:
             dy = 70 * (1 - p)

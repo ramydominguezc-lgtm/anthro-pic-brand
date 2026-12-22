@@ -1,0 +1,123 @@
+{
+ "carrusel": true,
+ "fondo": "azul",
+ "comentario": "Carrusel de guía: Claude como compañero de laboratorio. La escena es la animación laboratorio-microscopio (clawd-animaciones de ClaudeTec). Las respuestas de Claude son ilustrativas, no salen de una conversación real.",
+ "laminas": [
+  {
+   "tipo": "escena",
+   "grande": true,
+   "titulo": "Claude como tu **compañero** de laboratorio",
+   "texto": "Antes, durante y después de la práctica: qué pedirle y qué no.",
+   "animacion": {
+    "ruta": "assets/animaciones/laboratorio-microscopio",
+    "titulo": "laboratorio",
+    "inicio": 2,
+    "hasta": 30
+   }
+  },
+  {
+   "tipo": "escena",
+   "titulo": "Entiende el **procedimiento** antes de entrar",
+   "texto": "Pega el protocolo y pide el porqué de cada paso.",
+   "animacion": {
+    "ruta": "assets/animaciones/laboratorio-microscopio",
+    "recorte": [
+     30,
+     24,
+     72,
+     48
+    ],
+    "inicio": 6,
+    "hasta": 30
+   },
+   "prompt": "Este es el protocolo de mi práctica de microscopía. Explícame para qué sirve cada paso.",
+   "respuesta": "Claro. Empecemos por el enfoque: se hace de menor a mayor aumento para no perder la muestra.",
+   "tip": "Lleva tus dudas anotadas. Tu profesor sigue siendo quien valida el procedimiento."
+  },
+  {
+   "tipo": "escena",
+   "titulo": "Pregunta **qué estás viendo** sin perder el hilo",
+   "texto": "Sube una foto de tu muestra y pide que te oriente.",
+   "animacion": {
+    "ruta": "assets/animaciones/laboratorio-microscopio",
+    "recorte": [
+     53,
+     0,
+     32,
+     26
+    ],
+    "marco": "tarjeta",
+    "inicio": 6,
+    "hasta": 37
+   },
+   "prompt": "¿Qué estructuras debería poder reconocer a este aumento?",
+   "notas": [
+    {
+     "texto": "Una foto basta",
+     "punto": [
+      0.3,
+      0.35
+     ],
+     "lado": "arriba"
+    }
+   ],
+   "tip": "Si la respuesta no coincide con lo que ves, díselo: corrige mejor con tu observación.",
+   "respuesta": "A este aumento deberías distinguir núcleo y membrana. ¿Me dices qué tinción usaste?"
+  },
+  {
+   "tipo": "escena",
+   "titulo": "Ordena tus **datos** y elige la gráfica",
+   "texto": "Pásale tu tabla de mediciones y pide el cálculo paso a paso.",
+   "animacion": {
+    "ruta": "assets/animaciones/laboratorio-microscopio",
+    "recorte": [
+     30,
+     24,
+     20,
+     19
+    ],
+    "inicio": 6,
+    "hasta": 30
+   },
+   "prompt": "Calcula el promedio y la desviación estándar de cada grupo y dime qué gráfica conviene.",
+   "respuesta": "Con tres repeticiones por grupo, una gráfica de barras con barras de error. ¿La armo?",
+   "tip": "Revisa cada cálculo. Si algo no cuadra, pide que te muestre el procedimiento."
+  },
+  {
+   "tipo": "escena",
+   "titulo": "Escribe el **reporte** con tus palabras",
+   "texto": "Pide que señale huecos en tu discusión, no que la reescriba.",
+   "animacion": {
+    "ruta": "assets/animaciones/laboratorio-microscopio",
+    "recorte": [
+     1,
+     4,
+     52,
+     42
+    ],
+    "inicio": 2,
+    "hasta": 30
+   },
+   "prompt": "Lee mi discusión. ¿Mis conclusiones se sostienen con mis resultados? No la reescribas.",
+   "respuesta": "Concluyes que la temperatura acelera la reacción, pero mediste solo dos temperaturas. Dilo como limitación.",
+   "tip": "Tus datos son tuyos: nunca le pidas que invente mediciones. Revisa la política de IA de tu curso."
+  },
+  {
+   "tipo": "cierre",
+   "frase": "Lleva a Claude a tu próxima **práctica**",
+   "enlace": "claude.ai",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey.",
+   "animacion": {
+    "ruta": "assets/animaciones/laboratorio-microscopio",
+    "recorte": [
+     55,
+     25,
+     27,
+     47
+    ],
+    "posicion": "esquina-inf-der",
+    "ancho": 160
+   }
+  }
+ ]
+}

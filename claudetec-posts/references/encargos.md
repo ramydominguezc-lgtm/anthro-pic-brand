@@ -40,7 +40,58 @@ El motor es `scripts/laminas.py`. Un encargo es un JSON: una lámina suelta o un
 | `texto` | Solo información, sin imagen | `texto` (1–3 frases), `marcar` (2–4 palabras exactas del texto), `pie`, `logo` |
 | `collage` | Varias fotos o videos: recap de un evento, ganadores, una semana de talleres | `titulo` (≤10, con `**clave**`), `texto`, `medios` [2–4 rutas de foto o video], `disposicion`: `mosaico` (una grande y las demás en columna, se sale por abajo o, si hay `pie` o LiFE, por la derecha), `tira` (3–4 piezas altas lado a lado que se salen por izquierda y derecha) o `pila` (tarjetas apiladas como documentos, en abanico de 5 a 6° con las de atrás corridas ~90 px para que se vean, la de enfrente derecha y la más grande; titular centrado. La última de `medios` va enfrente: pon ahí la toma que se entiende sola y un video atrás, que corre asomado). `focos` [uno por medio], `pie` (pie de foto sans), `logo` (false), `inicio_video` (número o lista) |
 | `vacante` | Convocatoria de puestos (coordinaciones, staff, voluntariado) como carrusel completo | `diseno` y `parte`: ver «Lámina `vacante`» abajo |
+| `escena` | Una animación de pixel art grande como objeto principal (laboratorio, cohete, foco…) | Ver «Animaciones de pixel art» abajo |
 | `cierre` | Última lámina | `frase` (≤10), `enlace`, `aviso` (obligatorio: "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey."), `datos` [[icono, texto]] (píldoras con contorno bajo el enlace, p. ej. la fecha de cierre) |
+
+## Animaciones de pixel art (`escena` y campo `animacion`)
+
+Animaciones por cuadros de la skill clawd-animaciones de ClaudeTec (laboratorio con microscopio,
+cohete, sobre, reloj, lupa, foco, check). Viven en `scripts/laminas_animacion.py` y
+`scripts/pixelanim.py`; las que ya están en la skill, en `assets/animaciones/` (origen en su
+`FUENTES.md`). Ejemplos: `pruebas/animaciones-pixel/encargos/`.
+
+`ruta` puede ser una carpeta de `assets/animaciones/`, la carpeta `fotogramas/` de un pedido de
+clawd-animaciones (toma el ritmo de su hoja CSS) o un `.gif` (el ritmo de cada cuadro). Siempre
+se sube por un **entero** con vecino más cercano y se pone en píxeles enteros: nítida, nunca
+borrosa. En la lámina fija sale el cuadro representativo (el que dice su `animacion.json`, o
+`cuadro`); en la animada corre en bucle a su ritmo desde que entra.
+
+| Campo de `animacion` | Qué hace |
+|---|---|
+| `ruta` | La animación (obligatorio) |
+| `recorte` | [x, y, w, h] en celdas (o fracciones ≤ 1): muestra una parte y la agranda. El laboratorio (128×72 celdas): pizarrón `[1, 4, 52, 42]`, gráfica del pizarrón `[30, 24, 20, 19]`, monitor `[53, 0, 32, 26]`, microscopio `[55, 25, 27, 47]`, mesa con microscopio `[30, 24, 72, 48]` |
+| `marco` | `ventana` (por defecto en `escena`: barra con tres puntos y `titulo`), `tarjeta` (blanca con borde), `pantalla` (bisel tinta) o `ninguno` (por defecto en el campo suelto) |
+| `titulo` | Nombre en la barra de la ventana («laboratorio», «lectura.pdf») |
+| `fondo` | Color detrás de la animación (traen fondo transparente); `#faf9f5` por defecto, `"none"` sin fondo |
+| `escala` | Px por celda (entero). Sin ella, la más grande que cabe |
+| `inicio`, `hasta` | Cuadro donde arranca el bucle y cuadro donde se detiene (el laboratorio borra el pizarrón al final de su ciclo de 7.68 s: `"inicio": 2, "hasta": 30` lo deja escribirse y quedarse lleno) |
+| `cuadro` | El cuadro de la lámina fija, si no quieres el representativo |
+| `caja` | Solo en el campo suelto: [x, y, w, h] en px de la lámina; la animación (con su marco) se centra ahí |
+| `posicion`, `ancho` | Solo en el campo suelto y sin marco: `esquina-inf-der`, `esquina-inf-izq`, `repisa` o `junto-fecha`; el motor busca sitio libre como con Clawd (no pisa texto, fotos, logos ni LiFE). `ancho` en px (20 % del ancho por defecto) |
+| `entra` | Solo en el campo suelto: segundo en que aparece (por defecto, al final de las entradas) |
+
+**Tipo `escena`.** La animación grande en su marco, como la ventana de UI de las guías de Claude.
+Titular serif a la izquierda con `texto` (bajada), el marco debajo (o arriba con `"orden": "abajo"`;
+`"sale": "derecha"` o `"izquierda"` lo deja salirse por ese borde), y lo que le dé contenido:
+`prompt` (caja de claude.ai que monta sobre el canto del marco; se escribe y el cursor la envía),
+`respuesta` (de Claude, serif con el asterisco), `notas` [{`texto` (2 a 5 palabras), `punto`
+[fx, fy] dentro de lo que se ve, `lado`: `arriba` o `abajo`}] (nota a mano con flecha a esa
+parte de la escena) y `tip` (ficha «Tip:» al pie). `grande` sube el titular (portada); `logo`
+pone el logo arriba (sale solo con LiFE). Una lámina con solo la animación se ve vacía: ponle
+prompt y respuesta, o notas. En video la escena entra después del titular y el clip dura 7 s
+para que la animación se vea correr.
+
+**Como foto.** `foto` (y `captura` o cada elemento de `medios`) también acepta una animación: va a
+la escala entera más grande que cabe en el hueco, centrada sobre `#faf9f5` (`foco` la alinea), sin
+recortar el icono. Ejemplo: la convocatoria con el sobre (`03-invitacion-sobre.json`).
+
+**Campo suelto.** `"animacion": {...}` en cualquier otro tipo (`texto`, `cierre`, `convocatoria`…)
+la pone encima, como Clawd: un icono chico que se mueve. Uno por lámina y no junto a Clawd.
+
+Qué animación para qué pieza: laboratorio-microscopio para guías de ciencia y prácticas; cohete
+para anuncios y lanzamientos; sobre para invitaciones y newsletters; reloj para recordatorios de
+cierre; lupa para «¿sabías que?» e investigación; foco para tips; check para listas de revisión.
+Fechas que no estén confirmadas van como «[fecha por confirmar]».
 
 ## Lámina `codigo`: enseñar un prompt o un fragmento de código
 

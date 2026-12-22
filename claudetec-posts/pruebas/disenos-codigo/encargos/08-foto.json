@@ -1,0 +1,11 @@
+{
+ "fondo": "greige",
+ "tipo": "codigo",
+ "diseno": "foto",
+ "foto": "assets/fotos/libres/05-laptop-cafe-escritorio.jpg",
+ "foco": "xMidYMid",
+ "prompt": "Estoy aprendiendo Python. Revisa mi función y dime qué mejorarías, pero no la reescribas.",
+ "respuesta": "Tu función sirve. Dos ideas: el nombre x no dice qué guarda, y el ciclo se puede cambiar por sum(). ¿Pruebas tú?",
+ "titulo": "Tu código, tus cambios: Claude te dice el **porqué**",
+ "texto": "Pídele que señale, no que reescriba. Así entiendes cada cambio."
+}

@@ -1,0 +1,17 @@
+{
+ "fondo": "arcilla",
+ "tipo": "codigo",
+ "diseno": "foco",
+ "titulo": "Escríbele como a un **tutor** que no fue a tu clase",
+ "saludo": "Buenas noches, Ana",
+ "prompt": "Te paso mis apuntes de química. Hazme 5 preguntas de opción múltiple, una por una, y al final dime qué tema debo repasar.",
+ "frase": "una por una",
+ "nota": "Una a la vez: así contestas tú antes de ver la siguiente",
+ "sugerencias": [
+  "Aprender",
+  "Escribir",
+  "Código",
+  "Investigar"
+ ],
+ "tip": "Adjunta tus apuntes o el PDF de la clase. Claude pregunta sobre lo que tú viste, no sobre un tema genérico."
+}

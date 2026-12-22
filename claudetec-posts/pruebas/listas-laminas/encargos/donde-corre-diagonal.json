@@ -1,0 +1,38 @@
+{
+ "fondo": "lavanda",
+ "tipo": "pasos",
+ "estilo": "diagonal",
+ "titulo": "Dónde **corre** Claude Code",
+ "pasos": [
+  {
+   "titulo": "En la terminal",
+   "texto": "macOS, Linux, WSL y Windows.",
+   "muestra": {
+    "tipo": "terminal",
+    "texto": "claude"
+   }
+  },
+  {
+   "titulo": "En tu editor",
+   "texto": "Extensiones para VS Code y JetBrains.",
+   "muestra": {
+    "tipo": "editor"
+   }
+  },
+  {
+   "titulo": "En la app de escritorio",
+   "texto": "La misma sesión, en una ventana aparte.",
+   "muestra": {
+    "tipo": "app"
+   }
+  },
+  {
+   "titulo": "En el navegador",
+   "texto": "En claude.ai/code, sin instalar nada.",
+   "muestra": {
+    "tipo": "navegador",
+    "texto": "claude.ai/code"
+   }
+  }
+ ]
+}

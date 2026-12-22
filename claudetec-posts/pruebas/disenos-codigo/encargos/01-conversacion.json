@@ -1,0 +1,43 @@
+{
+ "fondo": "greige",
+ "tipo": "codigo",
+ "diseno": "conversacion",
+ "titulo": "No le pidas la respuesta: pídele que te **pregunte**",
+ "chat": "Repaso de termodinámica",
+ "mensajes": [
+  {
+   "de": "tu",
+   "texto": "Tengo examen de termodinámica el viernes. No me des las respuestas: hazme una pregunta a la vez y corrígeme."
+  },
+  {
+   "de": "claude",
+   "texto": "Va. Un gas se expande sin intercambiar calor con su entorno. ¿Qué le pasa a su temperatura y por qué?"
+  },
+  {
+   "de": "tu",
+   "texto": "Baja, porque el gas hace trabajo."
+  },
+  {
+   "de": "claude",
+   "texto": "Exacto. Ahora explícame con tus palabras por qué eso no rompe la primera ley."
+  }
+ ],
+ "notas": [
+  {
+   "mensaje": 0,
+   "frase": "No me des las respuestas",
+   "texto": "Pones la regla"
+  },
+  {
+   "mensaje": 0,
+   "frase": "una pregunta a la vez",
+   "texto": "Marcas el ritmo",
+   "baja": 120
+  },
+  {
+   "mensaje": 3,
+   "frase": "con tus palabras",
+   "texto": "Te hace pensar, no copiar"
+  }
+ ]
+}

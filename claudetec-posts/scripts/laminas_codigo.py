@@ -25,6 +25,7 @@ Diseños (campos en references/encargos.md):
 import math, re
 
 import laminas as LM
+from flechas import conecta
 from laminas import (ancho, envolver_rico, ajustar_rico, ancho_linea, _titulo, _recorta_lineas, _mezcla,
                      BLANCO, GRIS_UI, FONDOS, alto_prompt_mono)
 from componer import CREMA, TINTA, MUTED, LINEA, NARANJA
@@ -416,8 +417,12 @@ def d_editor(L, lam, ctx):
             L.plano(b, bx + 22, yb + 31, "sans", 500, 22, TINTA)
             pw = bw
     with L.entra(tc + 0.45, 0.6, "dibuja"):
-        xm = ex + 96 + ancho("M", "mono", 400, px) * len(lineas[mala - 1]) + 30 if mala else cx
-        L.flecha_curva(cx + 160, cy - 14, xm, y_mala - 8, TINTA, 3.4, giro=1)
+        if mala:
+            cwm_ = ancho("M", "mono", 400, px)
+            cajas = [(ex + 96, y + j * lh - px * 0.85, cwm_ * len(s_), px * 1.15) for j, s_ in enumerate(lineas)]
+            conecta(L, (cx, cy, cw, ch), cajas[mala - 1], ["#fcfbf8", RESALTE], color=TINTA, lienzo=(w, h),
+                    evita=[c_ for j, c_ in enumerate(cajas) if j != mala - 1 and lineas[j].strip()],
+                    desde="arriba", hacia="derecha")
     L.cursor(cx + 120, cy + ch - 34, 58, tc + 0.9)
     _titulo_abajo(L, ctx, lam, 66, 48)
 
@@ -608,10 +613,15 @@ def d_terminal(L, lam, ctx):
                        MUTED, 1.38, tracking=0)
         apunta = lam.get("apunta")
         if apunta is not None and apunta in marcas:
-            ya, fa = marcas[apunta]
-            xm_ = xi + 26 + cwm * (len(fa["texto"]) + 1)
+            # caja de cada fila según su texto real; la señalada es el objetivo y las demás se evitan
+            def _caja_fila(yy, ff):
+                izq, extra = {"salida": (30, 1.6), "ok": (30, 1.6), "mas": (38, 2), "menos": (38, 2)}.get(
+                    ff.get("tipo", "texto"), (26, 0))
+                return (xi + izq, yy - px * 0.8, cwm * (len(ff["texto"]) + extra), px * 1.1)
             with L.entra(tn + 0.4, 0.55, "dibuja"):
-                L.flecha_curva(nx + 60, ny - 12, min(xm_ + 20, nx + nw - 40), ya + 12, BLANCO, 3.6, giro=-1)
+                conecta(L, (nx, ny, nw, nh), _caja_fila(*marcas[apunta]), [CC_FONDO], color=BLANCO,
+                        evita=[_caja_fila(*v) for k_, v in marcas.items() if k_ != apunta], lienzo=(w, h),
+                        desde="arriba", hacia="derecha")
 
 
 # ---------------------------------------------------------------- 4. contraste
@@ -759,8 +769,17 @@ def d_foco(L, lam, ctx):
             ox, oy = w / 2, y_c + alto_c
         ny = yy + 52 + 70
         nx = max(m + 20, tr[-1][0] - 20) if tr else m + 40
-        nota(L, lam["nota"], nx, ny + 26, (nx + 30, ny), (ox, oy + 12), clic + 0.6, giro=-1,
-             ancho_max=w - m - nx - 10)
+        nl = envolver_rico(lam["nota"], "sans", 25, w - m - nx - 10, 500)
+        with L.entra(clic + 0.9, 0.4, "sube", dy=8):
+            L.rico(nl, nx, ny + 26, "sans", 25, TINTA, 1.22, tracking=0, peso=500)
+        c_nota = (nx, ny + 26 - 25, max(ancho_linea(l_, "sans", 25) for l_ in nl), 25 * 1.22 * len(nl))
+        c_obj = (tr[-1][0], tr[-1][2] - 26, tr[-1][1] - tr[-1][0], 38) if tr else (x_c, y_c, cw, hc)
+        # los renglones del prompt que quedan debajo de la frase no se pisan
+        otros = [(x_c + 42, y_c + 44 + 31 * 0.8 + j * 31 * 1.36 - 26, ancho_linea(l_, "sans", 31), 34)
+                 for j, l_ in enumerate(lns) if tr and y_c + 44 + 31 * 0.8 + j * 31 * 1.36 > tr[-1][2] + 5]
+        with L.entra(clic + 0.6, 0.55, "dibuja"):
+            conecta(L, (c_nota[0], c_nota[1] - 8, c_nota[2], c_nota[3] + 8), c_obj, [BLANCO, base], color=TINTA,
+                    evita=otros, lienzo=(w, h), desde="arriba", hacia="abajo")
     if tp:
         with L.entra(L.fin_anim, 0.5, "sube"):
             tip(L, m, h - m * 0.9 - alto_t, w - 2 * m, tp, 28)
@@ -772,6 +791,7 @@ def d_diagonal(L, lam, ctx):
     """Prompt, respuesta y resultado como tarjetas blancas apiladas en diagonal (historieta en una
     sola imagen): cada una con su pestaña (chip mono y etiqueta), unidas por flechas a mano."""
     w, h, m = ctx["w"], ctx["h"], ctx["m"]
+    fondo = ctx.get("fondo_hex", "#e3dad0")
     yb = _titulo_izq(L, ctx, lam, m * 1.05, px_max=70, px_min=50, ancho_max=w - 2 * m)
     t1 = L.ultimo
     cards = lam["tarjetas"][:3]
@@ -845,7 +865,10 @@ def d_diagonal(L, lam, ctx):
         x, y0, a = pos[k]
         x2, y2, _ = pos[k + 1]
         with L.entra(t1 + 0.2 + (k + 1) * 0.55, 0.45, "dibuja"):
-            L.flecha_curva(x - 4, y0 + a - 40, x2 - 22, y2 + 70, TINTA, 3.4, giro=1)
+            # sale del canto de abajo (corregido por el giro de la tarjeta) y entra por el costado de la siguiente
+            baja = -math.sin(math.radians(rot[k % 3])) * CW * 0.42
+            conecta(L, (x + 10, y0, max(60, x2 - x - 40), a + baja), (x2, y2 + 60, CW, pos[k + 1][2] - 120), [fondo],
+                    color=TINTA, lienzo=(w, h), desde="abajo", hacia="izquierda")
 
 
 # ---------------------------------------------------------------- 7. anotado
@@ -982,7 +1005,7 @@ def d_antes_despues(L, lam, ctx):
     # prompt bajo la hoja
     pw_ = aw + 40 - 40 - 28
     py_ = ay + ah + 70
-    lns = envolver_rico(lam["prompt"], "sans", 26, pw_ - 70)
+    lns = envolver_rico(lam["prompt"], "sans", 26, pw_ - 104)
     with L.entra(t1 + 0.2, 0.5, "sube", dy=20, opaco=2.5):
         L.plano(lam.get("etiqueta_prompt", "Le pides"), m, py_ - 22, "sans", 600, 26, MUTED)
         ph = 36 + 26 * 0.8 + 26 * 1.36 * (len(lns) - 1) + 34
@@ -992,7 +1015,9 @@ def d_antes_despues(L, lam, ctx):
     escribe(L, lns, m + 72, py_ + 36 + 26 * 0.8, "sans", 26, TINTA, 1.36, t1 + 0.45)
     tg = L.ultimo
     with L.entra(t1 + 0.05, 0.45, "dibuja"):
-        L.flecha_curva(ax + 60, ay + ah + 8, m + 40, py_ - 52, TINTA, 3.4, giro=1)
+        et = ancho(lam.get("etiqueta_prompt", "Le pides"), "sans", 600, 26)
+        conecta(L, (ax + 20, ay, aw - 60, ah + 6), (m, py_, pw_, ph), [fondo], color=TINTA, lienzo=(w, h),
+                evita=[(m, py_ - 46, et, 32)], desde="abajo", hacia="arriba", largo_min=40)
     # guía de después
     gx = m + aw + 40 - 40
     gy = yb + 150
@@ -1029,7 +1054,8 @@ def d_antes_despues(L, lam, ctx):
                 L.rico(ql, gx + 84, yy, "sans", 24, TINTA, 1.34, tracking=0)
             yy += 24 * 1.34 * len(ql) + 18
     with L.entra(tg - 0.2, 0.5, "dibuja"):
-        L.flecha_curva(m + pw_ - 30, py_ - 30, gx - 12, gy + 120, TINTA, 3.4, giro=-1)
+        conecta(L, (m, py_, pw_, ph), (gx, py_ + ph + 40, gw, h - py_ - ph - 120), [fondo], color=TINTA,
+                lienzo=(w, h), desde="abajo", hacia="izquierda")
 
 
 # ---------------------------------------------------------------- 10. plantilla

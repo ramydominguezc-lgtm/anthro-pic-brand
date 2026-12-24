@@ -114,6 +114,19 @@ sigue para stories 9:16 y piezas de una foto grande: ver `ejemplos/*.json`.
   organización oficial de Anthropic ni del Tec de Monterrey."
 - **Nunca una cita inventada a nombre de alguien real.**
 
+## Flechas
+
+Una flecha siempre une dos cajas invisibles: la del texto que explica y la de lo importante. Usa
+`conecta` de `scripts/flechas.py`; no pongas coordenadas a ojo ni uses `flecha_curva` para señalar.
+
+- Antes de dibujar, decide qué es lo importante de la lámina y mide su caja con el texto real.
+- La flecha nace pegada al borde del cuadro (tip, nota, tarjeta) y termina de frente a lo señalado,
+  sin tocarlo y sin pisar otros textos: pásalos en `evita`.
+- El lado de salida y de llegada sale de la composición. Si queda mejor en espejo, fíjalo con `desde` y `hacia`.
+- Grosor y punta se calculan con el largo. El color debe verse sobre todos los `fondos` que cruza.
+- Si lanza `SinCamino`, mueve la nota; no fuerces la flecha.
+- Revisa con `CLAUDETEC_CAJAS=1`, que dibuja las cajas. La pieza final nunca las lleva.
+
 ## Qué abrir
 
 | Necesitas | Abre |

@@ -381,6 +381,33 @@ Plantillas: `20` (tarjeta, agradecimiento), `21` (terminal con Clawd con gorro,
 guía para enero) y `26` (tarjeta, año nuevo: propósitos en `carpetas`, foto que
 pasa sola a ventana, prompt en `codigo` plano).
 
+## Pantalla completa, sin espacios vacíos
+
+Pedido de Ramses (23 dic 2026): "Pantalla completa creo que será lo mejor, pero que esté bien
+proporcionada la información para que no haya espacios vacíos." Y: "Hay veces en que va a haber
+posts que se van a hacer reels. Entonces hay que considerar siempre esos márgenes."
+
+- **La imagen llena el 9:16 de borde a borde.** Nunca una lámina 4:5 puesta sobre un fondo vacío ni
+  franjas arriba y abajo.
+- **Información solo en la zona segura:** entre y = 250 y y = 1540 (`ZONA_SUP` y `ZONA_INF` de
+  `reel.py`) y a 90 px de los lados (`MARGEN`). Abajo a la derecha Instagram pone sus botones:
+  deja unos 140 px libres de texto en esa esquina.
+- **Fuera de la zona segura no va información, pero tampoco vacío:** ahí sigue la foto, un bloque de
+  color, una tarjeta que se sale del cuadro o un recurso gráfico.
+- **Proporción:** reparte el alto entre los bloques (foto más alta, titulares y tarjetas más
+  grandes, aire parejo entre bloques). Una escena que deja una banda vacía de más de un tercio de la
+  zona segura se rehace: crece el objeto o el texto, o se agrega un recurso que la ocupe.
+- **De post 4:5 a reel:** el 9:16 tiene 570 px más de alto. No basta con bajar todo: se reacomodan los
+  bloques del post (foto, tarjeta, titular, pie) con más tamaño y aire, y la foto se vuelve a recortar
+  desde el original.
+- **El cierre** con solo el logo sobre el fondo sí puede quedar con aire.
+- **Revisión:** además de `revisar_reel.py`, mira la hoja de cuadros con las líneas de 250 y 1540 en
+  mente y pregúntate: ¿hay una banda vacía? ¿Instagram taparía algún texto?
+- **Duración:** sin definir del todo. Los reels largos de esta skill buscan ~45 s (lo pidió Ramses el
+  22 dic), pero el reel de la convocatoria con voz duró 30 s y lo calificó muy bien. Con voz, la
+  duración la marca la voz, con pausas de 1 a 2 s como máximo; sin voz, sigue «Reels de 45 s». La
+  skill no genera audio: la voz se monta aparte.
+
 ## Reels de 45 s
 
 Ritmo medido en los videos largos de Claude (planos de UI de 3–6 s, títulos de

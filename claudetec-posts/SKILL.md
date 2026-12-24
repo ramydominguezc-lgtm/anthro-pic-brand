@@ -119,6 +119,18 @@ sigue para stories 9:16 y piezas de una foto grande: ver `ejemplos/*.json`.
   organización oficial de Anthropic ni del Tec de Monterrey."
 - **Nunca una cita inventada a nombre de alguien real.**
 
+## Post que puede volverse reel
+
+Algunos posts 4:5 se vuelven reels 9:16 (pedido de Ramses, 23 dic 2026: "hay que considerar siempre
+esos márgenes"). Al diseñar un carrusel que puede pasar a reel:
+
+- Arma cada lámina en bloques sueltos (foto, tarjeta, titular, pie) para poder reacomodarlos en 9:16
+  con más tamaño y aire; no la diseñes como una sola imagen.
+- Usa fotos originales con alto de sobra, para recortarlas después a 9:16 sin perder lo importante.
+- No pegues información a los bordes de arriba y de abajo: en el reel esas zonas las tapa Instagram.
+- El paso a reel lo hace `claudetec-reels` (ver su sección «Pantalla completa, sin espacios vacíos»):
+  pantalla completa, información entre y = 250 y y = 1540, sin bandas vacías.
+
 ## Flechas
 
 Una flecha siempre une dos cajas invisibles: la del texto que explica y la de lo importante. Usa

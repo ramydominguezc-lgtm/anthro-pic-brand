@@ -40,7 +40,9 @@ Regla del archivo: **nada de adjetivos sin número detrás.**
    Ninguna usa Poppins ahí. Poppins queda para etiquetas, datos e interfaz.
    *Confianza media.*
 
-6. **Ninguna zona muerta grande.** Cuando una composición reserva una zona
+6. **Ninguna zona muerta grande** (piezas sueltas y láminas con gráfica; los cierres y
+   las láminas de texto o cita de un carrusel van más despejados, ver
+   `carruseles-aprobados.md`). Cuando una composición reserva una zona
    limpia, el texto se centra en ESA zona y crece hasta llenarla. Anclarlo
    arriba deja un hueco que se lee como error de maquetación. Ojo con el
    paginador: si la zona limpia acaba en una banda de foto, el paginador va

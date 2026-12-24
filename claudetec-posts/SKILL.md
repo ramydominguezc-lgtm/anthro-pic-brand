@@ -13,8 +13,10 @@ contra las publicaciones de Claude.
 ## Flujo
 
 1. **Decide qué es:** guía o "para qué sirve" (carrusel de pasos), convocatoria,
-   evento, buena práctica, dato, o solo información. Un carrusel tiene 3 a 6
-   láminas: portada, una idea por lámina y un cierre o "Empieza en 3 pasos".
+   evento, buena práctica, dato, o solo información. Los carruseles aprobados tienen 7 u 8
+   láminas y los serios 10 u 11: portada, una idea por lámina que sigue de la anterior, un
+   llamado a la acción y el cierre. Antes de escribir, lee
+   `references/carruseles-aprobados.md` de la skill anthro-pic-brand: qué pide Ramses, qué rechaza y qué pasó.
 2. **Escribe el encargo** en JSON con `references/encargos.md` (formato y los
    tipos de lámina). Lee antes `references/vicios.md`: es corto y es donde se cae
    la mayoría.
@@ -97,8 +99,10 @@ sigue para stories 9:16 y piezas de una foto grande: ver `ejemplos/*.json`.
 
 ## Lo que no se negocia
 
-- **Un fondo plano por carrusel.** Greige, arcilla, lavanda, salvia, marfil, azul
-  o crema, medidos en los carruseles de Claude. Nada de degradados.
+- **Un fondo base por carrusel**, plano y según el tema: greige, arcilla, lavanda, salvia,
+  marfil, azul o crema. En los serios, las láminas de figura cambian a `#e8e5dc`. Nada de
+  degradados decorativos; dentro de una gráfica, solo si codifican un dato (el rango de
+  Entrenamiento 9).
 - **Naranja casi nunca.** Vive en el logo, en una línea a mano o en un punto. En
   Claude ocupa como mucho 4 % del área; el revisor corta en 5 %.
 - **Serif en titulares, con la palabra clave en negrita** ("Usa **Claude Code**
@@ -106,15 +110,14 @@ sigue para stories 9:16 y piezas de una foto grande: ver `ejemplos/*.json`.
   Sentence case.
 - **Una idea por lámina.** El titular alterna arriba y abajo; el objeto (tarjeta,
   app, prompt, foto) ocupa el otro lado y se sale por un borde.
-- **La cifra grande va en el texto del post.** En la imagen, el dato como
-  resultado ("31 de 40") y el titular dice la conclusión. Datos inventados: se
-  dice en `fuente`.
+- **El titular dice la conclusión** y la cifra la acompaña, también en la imagen cuando es
+  parte de la gráfica (así van los serios aprobados). Datos inventados: se dice en `fuente`.
 - **El logo de ClaudeTec es siempre el SVG** de `assets/logos/`.
 - **Bloque LiFE** en toda publicación pública del grupo: pásalo como
   `"life": "ruta/al/png"` (el archivo no viene en este repo). Va en la primera
   lámina y en el cierre; el logo del grupo sube arriba y queda más grande; el
   bloque va en una esquina de abajo, sin tapar fotos. Validar con el Líder de
-  Portafolio antes de publicar.
+  Portafolio antes de publicar. Primera y última lámina es regla de Ramses (24 dic 2026).
 - **Cierre con el aviso:** "Grupo estudiantil independiente. No es una
   organización oficial de Anthropic ni del Tec de Monterrey."
 - **Nunca una cita inventada a nombre de alguien real.**
@@ -149,6 +152,7 @@ Una flecha siempre une dos cajas invisibles: la del texto que explica y la de lo
 | Necesitas | Abre |
 |---|---|
 | Escribir el encargo | `references/encargos.md` |
+| Saber qué aprobó y qué rechazó Ramses, con antes y después | `references/carruseles-aprobados.md` de la skill anthro-pic-brand |
 | Escribir el texto | `references/vicios.md` |
 | Saber de dónde salen las reglas | `references/patrones-claude.md` |
 | Cambiar una meta de la revisión | `references/rangos.json` |

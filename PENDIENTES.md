@@ -1,7 +1,7 @@
 # Pendientes y decisiones abiertas
 
 Lista viva. Se actualiza en cada sesión: lo cerrado se tacha con su versión, lo
-nuevo se añade arriba de su bloque. Última revisión: **17 de septiembre de 2026 · v2.15**
+nuevo se añade arriba de su bloque. Última revisión: **24 de diciembre de 2026 · v2.19**
 
 Tres estados: **Decisión de Ramses** (no se toca sin su visto bueno porque rompe
 algo), **Bloqueado** (falta información que solo él tiene), **Listo para hacer**
@@ -20,12 +20,13 @@ algo), **Bloqueado** (falta información que solo él tiene), **Listo para hacer
 
 | # | Qué | Qué hace falta |
 |---|---|---|
-| 2 | **Rediseño de las láminas de carrusel** | La lista de lo que tienen que cubrir está en `references/laminas-carrusel.md`. Falta empezar por tres de un carrusel real, con texto de verdad |
+| 7 | **Bloque LiFE en los carruseles** | Que el Líder de Portafolio confirme el uso. Los aprobados lo llevan en portada y cierre |
 
 ## Listo para hacer — no rompe nada
 
 | # | Qué | Nota |
 |---|---|---|
+| 8 | **Código y encargos de los carruseles aprobados** | Los dibujos nuevos de diciembre de 2026 se hicieron fuera de este repositorio. Falta traerlos a `claudetec-posts/` para poder rearmar las láminas |
 | 4 | **Subir el ZIP a Claude web** | Ya está armado: `anthro-pic-brand-2026-09-17.zip` en el escritorio, 14.75 MB. Solo falta arrastrarlo |
 | 5 | **Montar el Brand Kit en Canva** | Son pasos manuales dentro de Canva, ~40 min. El paquete de subida lo arma `scripts/preparar_canva.py` y el procedimiento está en `references/guia-canva.md` |
 
@@ -33,6 +34,8 @@ algo), **Bloqueado** (falta información que solo él tiene), **Listo para hacer
 
 ## Cerrado
 
+- ~~Rediseño de las láminas de carrusel~~ · v2.19: diez carruseles reales aprobados.
+  Lo aprendido, en `references/carruseles-aprobados.md`
 - ~~Logo LiFE~~ · v2.18 — los originales llegaron con el módulo LiFE, en
   `assets/life/logos/`: negro y blanco con la flor a color (los aceptados) y
   las versiones mono, más los del Tec

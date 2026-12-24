@@ -14,6 +14,8 @@ nuevos. Un feed se ve profesional cuando las piezas son obviamente hermanas.
 - **Contenido anclado arriba y abajo**, con el aire en el centro. La pieza respira.
 - Retícula implícita de 12 columnas en web, de 2 columnas en social.
 - **Todo alineado a la izquierda** sobre la misma línea vertical. Un solo eje.
+  En carruseles, la portada, el cierre y el título de una lámina de figura van
+  centrados (`references/carruseles-aprobados.md`).
 
 ## Anatomía de una pieza social
 
@@ -72,7 +74,7 @@ Con series largas se puede rotar el acento cada tres o cuatro piezas
 |---|---|---|
 | Post cuadrado | 1080 × 1080 | El caballito de batalla |
 | Story / reel | 1080 × 1920 | Zona segura: 250 px arriba, 320 px abajo |
-| Carrusel | 1080 × 1350 | El lockup solo en la primera lámina |
+| Carrusel | 1080 × 1350 | ClaudeTec y LiFE en la primera **y** en la última lámina |
 | Banner web | 2880 × 1620 | Fondo plano o foto tratada; el lockup a la izquierda |
 | Slide | 1920 × 1080 | Un mensaje por slide |
 | Cartel impreso | Carta u oficio | Márgenes al 8%, tipografía un punto más grande |
@@ -80,6 +82,8 @@ Con series largas se puede rotar el acento cada tres o cuatro piezas
 ## Gráficos
 
 - **Un solo elemento visual por pieza.** Icono *o* Clawd *o* line art. Nunca dos.
+  En un carrusel la medida es una idea por lámina: una pila de carpetas o cuatro
+  miniventanas cuentan como una sola escena.
 - El gráfico ocupa entre el 25% y el 40% del área y **se subordina al titular**.
   Si compite por atención, redúcelo.
 - Si es line art: trazo de grosor uniforme, dos colores planos, mezcla de relleno
@@ -98,7 +102,8 @@ Con series largas se puede rotar el acento cada tres o cuatro piezas
   no se mezcla con el logo de otra organización dentro del mismo lockup: se
   colocan lado a lado separados por una línea vertical fina.
 - Clawd no es el logo. Nunca sustituye al glifo ni aparece junto al wordmark en
-  material institucional.
+  material institucional. En una pieza festiva sí ha convivido con el logo: el cierre
+  de Vacaciones con Claude, porque Ramses lo pidió.
 
 ## Marcas derivadas
 

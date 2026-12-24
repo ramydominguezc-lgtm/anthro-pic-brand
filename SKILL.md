@@ -32,9 +32,10 @@ Las fuentes van por `@font-face` local desde `assets/tokens/tokens.css`, **no po
 Google Fonts**: la red está bloqueada y la caída a Arial es silenciosa — la pieza
 sale plausible y fuera de marca.
 
-Reglas que no se rompen:
+Reglas de una pieza suelta. **Un carrusel de Instagram para ClaudeTec se guía por
+`references/carruseles-aprobados.md`**, que cambia las marcadas con (†):
 
-- **El fondo por defecto es claro.** Crema `#faf9f5`. **Fondo oscuro solo si lo
+- **El fondo por defecto es claro (†).** Crema `#faf9f5`. **Fondo oscuro solo si lo
   piden**: es el que menos assets admite y no es el registro de la marca.
 - **Un solo acento dominante por pieza.** Naranja es el default; azul y verde
   rotan entre piezas de una serie, no dentro de una.
@@ -43,11 +44,16 @@ Reglas que no se rompen:
 - **Nada de degradados, glow ni esquinas muy redondeadas.** Sombra suave solo
   en tarjetas y ventanas que flotan, con los tokens de `capas.css`; nunca en
   texto, iconos ni botones.
-- **Un solo elemento gráfico por pieza.** Nunca dos.
-- **Todo alineado a la izquierda**, márgenes iguales de 6–8% del lado corto.
-- **Al menos dos recursos** de `references/recursos-compositivos.md`, y **dos o
+- **Un solo elemento gráfico por pieza (†).** Nunca dos.
+- **Todo alineado a la izquierda (†)**, márgenes iguales de 6–8% del lado corto.
+- **Al menos dos recursos (†)** de `references/recursos-compositivos.md`, y **dos o
   tres capas** (`references/capas.md`). Una pieza de fondo plano + gráfico +
   texto sale correcta y muerta: es el modo de fallo real de este sistema.
+
+(†) En los carruseles aprobados el fondo es un tono claro que cambia con el tema;
+la regla es una idea por lámina, aunque lleve varios objetos; portada, cierre y
+título de figura van centrados; y las láminas de texto y el cierre van despejados. La
+letra es Newsreader, DM Sans y DM Mono, sin Poppins ni Lora.
 
 ## Por dónde va a salir la pieza
 
@@ -55,6 +61,7 @@ Reglas que no se rompen:
 |---|---|---|
 | la va a seguir editando el equipo | Canva, sobre Brand Template | `references/canva.md` |
 | se está explorando, sin dirección aún | Claude Design → Canva | `references/claude-design.md` |
+| es un carrusel de Instagram de ClaudeTec | motor de `claudetec-posts/` (encargo JSON → PNG y SVG) | `references/carruseles-aprobados.md` + `claudetec-posts/SKILL.md` |
 | se necesita ya, exacta, y nadie la retoca | HTML de `assets/templates/` → PNG | sigue aquí |
 | es código (web, UI, artifact) | `assets/tokens/tokens.css` | sigue aquí |
 
@@ -82,7 +89,8 @@ No leas todo. Abre solo lo que aplica:
 | Animar a Clawd, o un label de carga (`✻ Thinking…`) | skills aparte: `clawd-biblioteca` entrega lo que ya existe; `clawd-animaciones` genera lo nuevo |
 | **Pieza pública de un grupo estudiantil, diploma o duda sobre el logo LiFE** | `references/life/grupos-estudiantiles.md` — módulo complementario, solo en esos casos |
 | Saber qué hace cada script | `references/scripts.md` |
-| Diseñar láminas de carrusel | `references/laminas-carrusel.md` |
+| **Hacer o corregir un carrusel de ClaudeTec** | `references/carruseles-aprobados.md`: qué pide Ramses, qué rechaza y qué hizo pasar a los diez aprobados, con antes y después |
+| Repasar qué funciones puede cumplir una lámina | `references/laminas-carrusel.md` |
 
 ## Biblioteca
 
@@ -223,6 +231,8 @@ O corre `python3 scripts/validar.py pieza.png`.
 - ¿Un solo acento dominante y **al menos dos recursos compositivos**?
 - ¿Titular en serif, y Poppins solo en etiquetas y datos?
 - ¿Márgenes amplios e iguales, todo sobre un solo eje a la izquierda?
+- Si es un carrusel, en lugar de las dos anteriores: la revisión a ojo de
+  `references/carruseles-aprobados.md`.
 - ¿Cero glow y esquinas muy redondeadas? (velo, duotono, semitono, grano y la
   sombra de tarjetas y ventanas **sí** entran)
 - ¿Ninguna zona muerta grande? Si sobra hueco, el texto crece o la composición

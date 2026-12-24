@@ -12,8 +12,15 @@ por altura de mayúscula: 0.72 de coincidencia y proporción ancho/alto de 4.185
 contra 4.245 del original. Las siguientes (Literata 600, Source Serif 600) quedaron
 muy por debajo. Está incluida en `assets/fonts/newsreader-semibold.ttf`.
 
-Newsreader es para **lockups y wordmarks**, no para texto corrido. El cuerpo sigue
-siendo Lora.
+Fuera de los carruseles, Newsreader es para **lockups, wordmarks y titulares**, y el
+cuerpo sigue siendo Lora.
+
+## Carruseles de ClaudeTec
+
+Los diez aprobados usan **Newsreader** (titulares y texto largo), **DM Sans** (títulos
+de figura, interfaz, detalles) y **DM Mono** (fuentes y prompts). Ninguno lleva Poppins
+ni Lora. Tamaños en `references/carruseles-aprobados.md`. Lo que sigue vale para las
+demás piezas.
 
 ## Las dos familias
 

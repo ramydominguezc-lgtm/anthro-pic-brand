@@ -8,7 +8,9 @@ y qué le falta.
 
 ## Versión instalada
 
-**v2.18** — 29 de octubre de 2026. La skill `publicaciones-grupos-estudiantiles` entra como **módulo complementario LiFE**: `references/life/`, `assets/life/` y dos scripts. Solo se abre en piezas públicas de un grupo estudiantil.
+**v2.19** — 24 de diciembre de 2026, en la rama `skill-nueva-claudetec-posts` y sin unir a `main`. Entra `references/carruseles-aprobados.md`: lo aprendido de los diez carruseles aprobados, y se corrigen las reglas que los contradecían.
+
+La anterior, **v2.18** — 29 de octubre de 2026. La skill `publicaciones-grupos-estudiantiles` entra como **módulo complementario LiFE**: `references/life/`, `assets/life/` y dos scripts. Solo se abre en piezas públicas de un grupo estudiantil.
 
 Las versiones son `MAYOR.MENOR`: la **mayor** sube cuando cambia cómo se usa la
 skill (v1 → v2 fue adelgazar el `SKILL.md` y sacar la animación); la **menor**,
@@ -140,6 +142,7 @@ Una línea por versión. El detalle está más abajo.
 
 | Versión | Fecha | Qué entró |
 |---|---|---|
+| **v2.19** | 24 dic 2026 | **Lo aprendido de diez carruseles.** `references/carruseles-aprobados.md`: qué pide Ramses, qué rechaza y qué hizo pasar a cada pieza, con antes y después; separa sus reglas, lo que aprobó y las conclusiones de Claude. Corregido lo que ya no era cierto en carruseles: alineación, un solo gráfico, letra, fondo por defecto, número de láminas, logos en primera y última, aviso siempre en el cierre, cifra dentro de la imagen. Lo de piezas sueltas queda igual |
 | **v2.18** | 29 oct 2026 | **Módulo complementario LiFE.** La skill aparte `publicaciones-grupos-estudiantiles` se integra para tener una sola que instalar: guía de logos, perfiles de grupo y ruta de Canva en `references/life/`; logos LiFE y del Tec y plantillas de post, story y diploma en `assets/life/`; `render_life.py` y `fuentes_life.sh` en `scripts/`. Puerta de entrada: `references/life/grupos-estudiantiles.md`, que dice cuándo se abre (difusión pública del grupo, diplomas, dudas de LiFE) y cuándo no. Queda abierto el conflicto entre «logo del grupo arriba» del manual y «logos abajo en reels» del 28-oct |
 | **v2.17** | 29 oct 2026 | **Labels de carga como detalle mínimo** (`recursos-compositivos.md` §3 reescrito: solo la palabra, sin fondo blanco, horizontal, 44–60 px, en una esquina, 1–2 por reel; Ramses rechazó los chips blancos rotados). Nueva sección «En video y reels» en `reglas-derivadas.md`: logos abajo en reels, cierre que alterna fondo, música sin repetir, patrocinadores al estilo @claudeai. Tabla de los cinco colores aprobados del cierre en su README |
 | **v2.16** | 17 sep 2026 | **`main` se queda solo con lo que el flujo lee.** Las 15 piezas aprobadas y las 18 capturas de inspiración se mudan a la rama huérfana **`piezas`** (51 archivos, 15 MB): no comparten historia con `main`, así que nunca vuelven solas en un merge. Siguen en la carpeta de trabajo, ignoradas, no borradas. `scripts/guia_pdf.py` arma la guía de uso de las tres skills —qué pide cada una, en qué orden y por dónde se hablan— para mandarla a quien no va a leer un `.md` |

@@ -191,3 +191,24 @@ el nombre viejo. `lockup_variantes.py` regenera los cuatro SVG identicos byte a
 byte tras el cambio, asi que el renombrado no tocó ningún dibujo.
 
 **Si encuentras el nombre viejo en algún sitio, es de antes de esta fecha.**
+
+## 2026-12-24 · Diez carruseles aprobados
+
+Un carrusel publicado (Vacaciones con Claude) y nueve aprobados. Lo accionable está en
+`carruseles-aprobados.md`; aquí queda el recorrido de los seis serios, que es donde más
+se aprendió.
+
+| Versión | Láminas | Qué cambió | Respuesta |
+|---|---|---|---|
+| rediseño | 48 | Un caso curioso por tema, dibujos generados, todo en crema | Rechazada: «te fuiste muy lejos de lo que teniamos originalmente en diseño» |
+| v3 | 46 | Vuelta al diseño original, mejor redactado | Pidió más fondo: «no quiero que sean tan superficiales» |
+| v4 | 79 | Investigación a fondo, un hallazgo por lámina | «Es como si no estuvieran conectados»; gráfica de puntos repetida |
+| v5 | 54 | Una pregunta por carrusel, gráficas distintas | «Tal vez son demasiadas gráficas» |
+| v6 | 63 | Láminas de texto, citas en dos láminas, logos, llamados nuevos | Aprobada |
+
+**Lo que enseñó.** De la v4 a la v6 las palabras por lámina casi no cambiaron (de 45 a 53
+de promedio por carrusel en la v4, de 44 a 52 en la v6). Lo que se arregló fue el orden y
+que cada carrusel contestara una sola pregunta.
+
+**La regla de los 180 px se sostiene con una excepción.** De 83 láminas medidas, 68 la
+cumplen. Las 15 que no son cierres y láminas de texto o cita, y así se aprobaron.

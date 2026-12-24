@@ -43,9 +43,11 @@ pública design-without-ai-look.
 - **Lista 01 02 03 con filetes y numeral gris** que deja la lámina vacía. → `pasos` con
   `estilo` (`nodos`, `diagonal`, `tareas`, `tarjetas`, `demo`).
 - **Franja vacía grande.** → La plantilla hace crecer el texto o la foto.
-  (auto: `aire_max` ≤ 13 % del alto)
-- **La foto en un recuadro con margen.** → A sangre, tocando el borde.
-  (auto: `sangra` en plantillas con foto)
+  (auto: `aire_max` ≤ 13 % del alto). El cierre y las láminas de texto o cita pueden pasar:
+  15 de 83 láminas aprobadas pasan, y todas son de esas.
+- **La foto en un recuadro con margen**, en una pieza de una sola foto. → A sangre, tocando
+  el borde. (auto: `sangra` en plantillas con foto). En la portada de un carrusel sí va en
+  tarjeta con margen: así pasaron los seis serios y Claude Code.
 
 ## Lo que sí funcionaba en @claude.tec y se queda
 

@@ -36,9 +36,9 @@ Esto manda sobre el texto de casi cualquier pieza:
 **ClaudeTec es un grupo estudiantil independiente, no una activación oficial de
 Anthropic.**
 
-**No metas ese aviso en una pieza si no te lo piden.** Cuando lo pidan, va en la
-**última lámina** del carrusel o al pie de una pieza suelta — nunca repetido en
-cada lámina, que es como se lee a letra pequeña de contrato.
+**En un carrusel va siempre, una sola vez, en la última lámina.** Así lo llevan los
+diez aprobados: «Grupo estudiantil independiente. No es una organización oficial de
+Anthropic ni del Tec de Monterrey.» En una pieza suelta, solo si lo piden, y al pie.
 
 Y no es lo mismo que el bloque LiFE, que lo manda la reglamentación del Tec
 (módulo `references/life/grupos-estudiantiles.md`). Son dos requisitos distintos y los
@@ -57,6 +57,9 @@ dos aplican.
 En una pieza, "ClaudeTec" es **siempre** el SVG de `assets/logos-claudetec/`, nunca el
 nombre compuesto con una tipografía. Escribirlo a mano es un error de marca,
 aunque la fuente acierte.
+
+Dentro de una frase sí se puede escribir («Felices fiestas de parte de ClaudeTec»,
+cierre publicado de Vacaciones), siempre que el logo en SVG esté en la misma lámina.
 
 | Fondo | Archivo |
 |---|---|

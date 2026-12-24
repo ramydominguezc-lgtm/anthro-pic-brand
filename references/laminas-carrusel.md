@@ -1,5 +1,10 @@
 # Láminas de carrusel — qué hace falta que exista
 
+> El rediseño que pedía este archivo ya existe: diez carruseles aprobados en diciembre
+> de 2026, hechos con `claudetec-posts/`. Cómo son, qué se rechazó y por qué está en
+> `references/carruseles-aprobados.md`. Esta lista queda para revisar que no falte una
+> función.
+
 Las catorce láminas v1 se retiraron en v2.6 por obsoletas. Este archivo guarda
 **para qué servía cada una**, que es lo único que valía la pena conservar: el
 inventario de trabajos que un carrusel tiene que poder hacer.
@@ -26,7 +31,7 @@ Formato de carrusel: **1080 × 1350** (4:5).
 | 11 | **Tarjeta con ilustración** | Concepto, recurso, anuncio | Tarjeta que sangra, dibujo cruzando el canto |
 | 12 | **Ilustración centrada** | Concepto, resumen, cierre suave | Ilustración despegada del borde |
 | 13 | **Índice** | Índice de la serie, recapitulación | Lista de lo que trae el carrusel |
-| 14 | **Cierre** | Inscripción, fecha límite, CTA | Llamada a la acción sobre fondo fuerte |
+| 14 | **Cierre** | Inscripción, fecha límite, CTA | Frase corta centrada, página oficial, logos y aviso, sobre el fondo del resto |
 
 ## Lo que se agrupa al rehacerlas
 

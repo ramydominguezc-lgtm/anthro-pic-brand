@@ -138,9 +138,9 @@ formas sin contenido real detrás. Lo que tiene que poder hacer un carrusel
 
 ## Tres reglas que se rompen seguido
 
-1. **Al montar un carrusel, alterna los fondos.** Dos láminas seguidas con el
-   mismo se leen como una sola. El orden que funciona es fuerte / limpio /
-   fuerte.
+1. **Un carrusel lleva un solo tono de fondo, según su tema**, y cada lámina sigue de
+   la anterior. Lo que cambia de una a otra es el contenido. Ver
+   `references/carruseles-aprobados.md`.
 2. **Clawd nunca sobre naranja.** Es naranja y desaparece. Crema, blanco u
    oscuro.
 3. **Píldora naranja con texto crema da 3.0:1 y no pasa accesibilidad.** Sobre

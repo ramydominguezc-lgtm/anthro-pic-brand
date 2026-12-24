@@ -81,12 +81,13 @@ correcta no es la que tenías en mente.
 
 ### Montar un carrusel
 
-**Alterna los fondos.** Dos láminas seguidas con el mismo tratamiento se leen
-como una sola y el lector pasa de largo. El orden que funciona es
-*fuerte / limpio / fuerte*.
+**Una pregunta por carrusel y un tono de fondo según el tema.** Cada lámina contesta
+lo que la anterior dejó abierto; se alternan gráfica, texto y foto para que no se
+repitan. Los aprobados tienen 7 u 8 láminas, y los serios 10 u 11.
 
-Un carrusel de cinco que funciona: `01` portada con foto → `02` el temario →
-`05` la cifra → `08` el horario → `14` el cierre con la inscripción.
+Un recorrido que funcionó: portada, qué es (con un caso), por qué pasa, una prueba que
+el lector pueda hacer y cierre. Los ejemplos reales están en
+`references/carruseles-aprobados.md`.
 
 ---
 
@@ -206,7 +207,7 @@ propio.
 2. **Píldora naranja con texto crema.** Da 3.0:1 y no pasa accesibilidad. Sobre
    naranja, el texto va en `#141413`. Sorprende porque la guía de marca sugiere
    lo contrario.
-3. **Dos láminas seguidas con el mismo fondo** en un carrusel.
+3. **Láminas sueltas en un carrusel**, que no siguen una de la otra.
 4. **Publicar sin el bloque LiFE.**
 5. **Mezclar el Clawd caminando con el Clawd base.** Son dibujos distintos —
    cuerpo de 8 celdas contra 12. Los dos son válidos; juntos parecen un error.

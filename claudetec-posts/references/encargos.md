@@ -189,7 +189,7 @@ Los estilos de lista de los reels en una sola lámina 4:5. `pasos` lleva cadenas
 (serif + bajada sans). Con bloque LiFE el logo sube arriba. Viven en `scripts/laminas_listas.py`.
 Ejemplos: `pruebas/listas-laminas/encargos/` y `pruebas/listas-demo/encargos/`.
 
-**Cuál usar** (elección de Ramses, 23 dic 2026): para una lista o unos pasos, `demo_anotado` o
+**Referencias** (elección de Ramses, 23 dic 2026; no es formato fijo, decide por contenido, ver SKILL.md): para una lista o unos pasos, parte de `demo_anotado` o
 `demo_pila`. `demo_anotado` cuando los pasos caben como partes de un solo pedido a Claude (cómo
 pedir algo bien); `demo_pila` cuando cada paso necesita su propio ejemplo y conviene ver qué sigue.
 `demo_antes_despues` es para explicar una transformación (de apuntes revueltos a guía, de pregunta

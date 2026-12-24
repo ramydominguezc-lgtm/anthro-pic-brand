@@ -66,15 +66,18 @@ un `paso` con una sola tarjeta de prompt: una lámina de una tarjeta y una flech
 varios puestos que explicar. Le gustan el editorial (`foto`, `collage`, `sangre`, `revista`) y la
 portada y el cierre del `expediente` con otros diseños dentro; `chat`, `antes_despues` y `anotado`
 solo como acento (ver `pruebas/convocatoria-v4/encargos/`).
-**Listas** (elegidas por Ramses, 23 dic 2026): `pasos` con `estilo` `demo_anotado` (todos los pasos
-en un solo prompt, cada parte con marcatexto y llave) o `demo_pila` (el paso actual en una tarjeta
-grande y los que siguen asomando detrás), en vez del índice 01 02 03. `demo_antes_despues` se queda
-como formato explicativo (cómo cambia algo, de antes a después), no para listas de conceptos. Los
-demás estilos (`demo`, `nodos`, `diagonal`, `tareas`, `tarjetas`, `demo_ventana`, `demo_foto`)
-siguen en el motor pero no le convencieron: no los uses por defecto.
-En `codigo` le gustaron `editor`, `foco`, `diagonal`, `anotado`, `foto` y `antes_despues`; `terminal`
-se rehízo con la ventana actual de Claude Code. `conversacion`, `contraste` y `plantilla`, solo si
-se piden. Si la lámina es de una función de la app, usa una captura real (`captura`), no un
+**Diseños elegidos por Ramses = referencia, no formato fijo.** Sus palabras (23 dic 2026): "lo que
+quiero es que tengas autonomía de diseño y que puedas tener tu propio juicio de qué diseño usar de
+acuerdo a la información de cada lámina". Antes de componer, mira las referencias que eligió y decide,
+lámina por lámina, qué recurso cuenta mejor ese contenido; puedes usar un diseño tal cual, mezclarlo o
+crear uno nuevo cercano a ellos. Referencias: listas `demo_anotado` y `demo_pila` (y `demo_antes_despues`
+para explicar una transformación, no para listas de conceptos); en `codigo`, `editor`, `foco`,
+`diagonal`, `anotado`, `foto`, `antes_despues` y `terminal` (ventana actual de Claude Code); en
+convocatorias, el editorial (`foto`) y la portada y el cierre del `expediente`. Lo que no le gustó
+(`demo`, `nodos`, `diagonal` y `tareas` como listas, `conversacion`, `contraste`, `plantilla`, y `chat`,
+`antes_despues` y `anotado` como convocatoria completa) solo como acento o si se pide. Fondo crema por
+defecto; el color va en acentos y recursos visuales (iconos ilustrados, etiquetas, marcatexto, sellos),
+no en el fondo. Iconos ilustrados propios, nunca genéricos de línea, en piezas de comunidad. Si la lámina es de una función de la app, usa una captura real (`captura`), no un
 panel con interruptores inventado.
 
 **Posts serios** (ciencia, datos, investigación, como el Science Blog y el Índice Económico de

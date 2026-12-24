@@ -63,8 +63,15 @@ un `paso` con una sola tarjeta de prompt: una lámina de una tarjeta y una flech
 **Convocatorias de puestos (`vacante`)**: cinco diseños de carrusel completo (`foto`, `chat`,
 `antes_despues`, `anotado`, `expediente`), cada uno con `parte` `portada`, `puesto`, `postula` y
 `cierre`. Úsalos en vez de `convocatoria` + `pasos` cuando hay varios puestos que explicar.
-**Listas**: `pasos` con `estilo` (`demo`, `nodos`, `diagonal`, `tareas`, `tarjetas`) en vez del
-índice 01 02 03. Si la lámina es de una función de la app, usa una captura real (`captura`), no un
+**Listas** (elegidas por Ramses, 23 dic 2026): `pasos` con `estilo` `demo_anotado` (todos los pasos
+en un solo prompt, cada parte con marcatexto y llave) o `demo_pila` (el paso actual en una tarjeta
+grande y los que siguen asomando detrás), en vez del índice 01 02 03. `demo_antes_despues` se queda
+como formato explicativo (cómo cambia algo, de antes a después), no para listas de conceptos. Los
+demás estilos (`demo`, `nodos`, `diagonal`, `tareas`, `tarjetas`, `demo_ventana`, `demo_foto`)
+siguen en el motor pero no le convencieron: no los uses por defecto.
+En `codigo` le gustaron `editor`, `foco`, `diagonal`, `anotado`, `foto` y `antes_despues`; `terminal`
+se rehízo con la ventana actual de Claude Code. `conversacion`, `contraste` y `plantilla`, solo si
+se piden. Si la lámina es de una función de la app, usa una captura real (`captura`), no un
 panel con interruptores inventado.
 
 **Posts serios** (ciencia, datos, investigación, como el Science Blog y el Índice Económico de

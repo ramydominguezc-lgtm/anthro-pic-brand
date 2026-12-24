@@ -158,7 +158,14 @@ se dibujan; el reloj se acelera si la escena no cabe en 7 s (como en `codigo`).
 Los estilos de lista de los reels en una sola lámina 4:5. `pasos` lleva cadenas o
 {`titulo` (con `**clave**`), `texto`, `muestra`}; `titulo` y `texto` de la lámina van arriba
 (serif + bajada sans). Con bloque LiFE el logo sube arriba. Viven en `scripts/laminas_listas.py`.
-Ejemplos: `pruebas/listas-laminas/encargos/`.
+Ejemplos: `pruebas/listas-laminas/encargos/` y `pruebas/listas-demo/encargos/`.
+
+**Cuál usar** (elección de Ramses, 23 dic 2026): para una lista o unos pasos, `demo_anotado` o
+`demo_pila`. `demo_anotado` cuando los pasos caben como partes de un solo pedido a Claude (cómo
+pedir algo bien); `demo_pila` cuando cada paso necesita su propio ejemplo y conviene ver qué sigue.
+`demo_antes_despues` es para explicar una transformación (de apuntes revueltos a guía, de pregunta
+vaga a pregunta medible), no para una lista de conceptos. Los demás estilos de esta tabla no le
+convencieron: déjalos para cuando se pidan.
 
 | `estilo` | Qué se ve | Campos extra |
 |---|---|---|

@@ -75,9 +75,11 @@ para explicar una transformación, no para listas de conceptos); en `codigo`, `e
 `diagonal`, `anotado`, `foto`, `antes_despues` y `terminal` (ventana actual de Claude Code); en
 convocatorias, el editorial (`foto`) y la portada y el cierre del `expediente`. Lo que no le gustó
 (`demo`, `nodos`, `diagonal` y `tareas` como listas, `conversacion`, `contraste`, `plantilla`, y `chat`,
-`antes_despues` y `anotado` como convocatoria completa) solo como acento o si se pide. Fondo crema por
-defecto; el color va en acentos y recursos visuales (iconos ilustrados, etiquetas, marcatexto, sellos),
-no en el fondo. Iconos ilustrados propios, nunca genéricos de línea, en piezas de comunidad. Si la lámina es de una función de la app, usa una captura real (`captura`), no un
+`antes_despues` y `anotado` como convocatoria completa) solo como acento o si se pide. El color cambia según la
+temática de cada post y es lo menos importante de una referencia: va en acentos y recursos visuales
+(iconos ilustrados, etiquetas, marcatexto, sellos), no en fondos completos. Para acomodar información
+por bloques, inspírate en las convocatorias A3, B1, B2 y B3 (ver «Cómo inspirarse en A3, B1, B2 y B3»
+en `references/encargos.md`): sirven por el acomodo y los recursos gráficos, no por su color. Iconos ilustrados propios, nunca genéricos de línea, en piezas de comunidad. Si la lámina es de una función de la app, usa una captura real (`captura`), no un
 panel con interruptores inventado.
 
 **Posts serios** (ciencia, datos, investigación, como el Science Blog y el Índice Económico de

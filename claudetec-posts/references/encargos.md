@@ -221,6 +221,56 @@ Animación: titular por palabras, tarjetas y ventanas que suben, prompts que se 
 que hace clic en enviar o en «Postularme», marcatexto que barre, llaves, flechas y subrayados que
 se dibujan; el reloj se acelera si la escena no cabe en 7 s (como en `codigo`).
 
+### Cómo inspirarse en A3, B1, B2 y B3 (referencia, no plantilla)
+
+Ramses (24 dic 2026) eligió estas cuatro versiones de la convocatoria de directores "solamente como
+aire en cuanto al acomodo de la información y recursos gráficos, no tanto el color. El color es
+prescindible y cambia de acuerdo a la temática de cada post." Úsalas para decidir dónde va cada
+cosa y qué recurso cumple cada función en cualquier post con información por bloques (puestos,
+opciones, pasos, eventos), no solo en convocatorias. No copies su color: el fondo y los acentos
+salen del tema del post. Ejemplos en `/mnt/project-files/skill-claude-posts/convocatoria-directores/v4/`
+y encargos en `pruebas/convocatoria-v4/encargos/`.
+
+- **A3 revista**: para cuando el post tiene cifras o datos cortos que ordenan todo.
+  - Arriba, una cabecera de página con filete fino y rótulos pequeños (nombre de la serie, de qué
+    trata la lámina, estado). Da sensación de publicación seria.
+  - Titular serif grande arriba a la izquierda; la palabra clave con marcatexto.
+  - Dos columnas: a la izquierda una foto vertical a sangre con chips apilados encima (las etiquetas
+    del contenido); a la derecha el texto dentro de una hoja blanca: la descripción en serif grande y
+    la lista con iconos ilustrados, y al pie un chip con la fecha o el dato clave.
+  - Una cifra gigante como ancla visual solo si es un dato que el contenido ya da (en la convocatoria,
+    el 2 y el 18); la cifra va con su explicación corta al lado.
+- **B1 portada de carpeta + editorial**: para presentar varias opciones y luego desarrollar cada una.
+  - Portada: las opciones como carpetas apiladas con pestaña; la de enfrente lleva icono, nombre,
+    resumen y chips, y las de atrás solo asoman su pestaña. Cuenta "hay varias" sin texto extra.
+  - Láminas interiores: foto a sangre en el tercio de arriba con chips de etiquetas encima; una ficha
+    blanca montada sobre el canto de la foto con cabecera (icono ilustrado, nombre, chip de estado),
+    la descripción con marcatexto en la frase clave y la lista con iconos; titular serif abajo con
+    subrayado a mano. La foto da contexto; la ficha da la información.
+  - Lámina de acción: titular arriba, una hoja de calendario con la fecha grande y el navegador con
+    el formulario encima de una foto.
+- **B2 ficha tipo artifact**: para cuando la información se presta a algo que se marca o se elige.
+  - Una tarjeta blanca grande con una banda de color arriba (icono y chips de estado y fecha), el
+    nombre en grande, la descripción con marcatexto y las tareas en recuadros tenues con casilla
+    palomeada; al final, botón con cursor y el enlace. Una hoja de color desplazada detrás le da
+    profundidad sin llenar el fondo.
+  - La lámina de acción es un formulario: tarjetas de opción seleccionables (una marcada), un bloque
+    «dónde y cuándo» en chips y el botón. Se lee como una app, no como un cartel.
+- **B3 página web**: para cuando el contenido vive en un sitio o se va a consultar ahí.
+  - Titular serif arriba y, abajo, una ventana de navegador con la dirección real; dentro, una foto de
+    cabecera con chips, la ficha, la lista con iconos y el botón con cursor.
+  - La lámina de acción repite la ventana con las opciones grandes y el botón, para que el post se
+    sienta como un recorrido por la página.
+- **Común a las cuatro**: el texto largo siempre dentro de una tarjeta, hoja o ventana, nunca suelto
+  sobre el fondo (el titular sí puede ir suelto); iconos ilustrados propios en vez de iconos de línea;
+  chips para etiquetas cortas y estados; marcatexto solo en una frase por lámina; una sola acción
+  clara (botón con cursor) en la lámina de acción; la portada y el cierre de carpeta (expediente) son
+  la apertura y el cierre que le gustan, con sello y Clawd en el cierre.
+- **Cómo decidir**: elige el acomodo por el contenido de cada lámina (regla de SKILL.md). Si hay cifras,
+  piensa en A3; si hay opciones que se presentan y luego se explican, en B1; si se marca o se elige
+  algo, en B2; si hay un sitio detrás, en B3. Puedes mezclar piezas entre ellas dentro de un mismo
+  carrusel, cuidando que el arte no se pelee.
+
 ## `pasos` con estilo
 
 Los estilos de lista de los reels en una sola lámina 4:5. `pasos` lleva cadenas o

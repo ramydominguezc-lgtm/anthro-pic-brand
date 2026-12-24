@@ -138,6 +138,24 @@ def titular(L, ctx, texto, y, px_max=86, px_min=56, max_l=3, ancla="start", anch
     return yb, px
 
 
+def subraya_clave(L, ctx, texto, y, px_max=86, px_min=56, max_l=3, ancho_max=None, color=None, t0=None):
+    """Subrayado a mano (naranja de las notas) bajo la palabra clave en negrita de un titular a la
+    izquierda, puesto con `titular` en la misma y. Se dibuja cuando termina el titular."""
+    w, m = ctx["w"], ctx["m"]
+    px, ls = ajustar_rico(texto, "serif", ancho_max or (w - 2 * m), max_l, px_max, px_min)
+    yb0 = y + px * 0.8
+    with L.entra(L.ultimo + 0.05 if t0 is None else t0, 0.5, "dibuja"):
+        for i, ln in enumerate(ls):
+            neg = [j for j, (_, n) in enumerate(ln) if n]
+            if not neg:
+                continue
+            a = m + ancho_linea(ln[:neg[0]], "serif", px) + (ancho(" ", "serif", 400, px) if neg[0] else 0)
+            b = m + ancho_linea(ln[:neg[-1] + 1], "serif", px)
+            if ln[neg[-1]][0][-1:] in ".,":
+                b -= ancho(ln[neg[-1]][0][-1], "serif", 600, px)
+            LC.subraya(L, a - 2, b + 6, yb0 + i * px * 1.08 + px * 0.2, color or TEJA, max(4, px * 0.06), semilla=i)
+
+
 def alto_titular(ctx, texto, px_max=86, px_min=56, max_l=3, ancho_max=None):
     px, ls = ajustar_rico(texto, "serif", ancho_max or (ctx["w"] - 2 * ctx["m"]), max_l, px_max, px_min)
     return px * 1.08 * (len(ls) - 1) + px * 1.1, px
@@ -300,13 +318,22 @@ def foto_puesto(L, lam, ctx):
         L.foto_bloque(lam["foto"], 0, 0, w, fy1, foco=lam.get("foco", "xMidYMid"), inicio=LM._ini(lam))
     _pastillas_foto(L, m, m * 0.7, [t.get("etiqueta", "") for t in tareas], 0.35,
                     iconos=[t.get("icono") for t in tareas])
+    _ficha_sobre_foto(L, lam, ctx, fy1, tareas)
+
+
+def _ficha_sobre_foto(L, lam, ctx, fy1, tareas, x=None, extra_y=0):
+    """Ficha del puesto montada sobre el canto de abajo de una foto (o collage) que termina en fy1,
+    con el titular abajo. Con `pestana` la ficha lleva pestaña de carpeta (y `otra`, la carpeta de
+    la otra vacante asomando detrás); con `subraya_titulo`, la palabra clave del titular subrayada a
+    mano."""
+    w, h, m = ctx["w"], ctx["h"], ctx["m"]
     # ficha del puesto sobre el canto de la foto; se sale por la derecha. La letra crece hasta
     # que la ficha y el titular llenan la lámina (sin franja vacía entre los dos)
-    x = m
-    cw = w - m + 60
+    x = m if x is None else x
+    cw = w - x + 60
     iw = w - m - x - 56          # ancho útil visible
     a_t, _ = alto_titular(ctx, lam["titulo"], 80, 56, 2)
-    y = fy1 - 170
+    y = fy1 - 170 + extra_y
     for px_t in range(34, 25, -1):
         px_d = px_t + 4
         dl = envolver_rico(lam.get("descripcion", ""), "serif", px_d, iw - 20) if lam.get("descripcion") else []
@@ -316,12 +343,30 @@ def foto_puesto(L, lam, ctx):
             break
     yt = h - m * 0.95 - a_t
     t0 = 0.55
+    if lam.get("pestana") and lam.get("otra"):
+        # la carpeta de la otra vacante asoma detrás, arriba a la derecha
+        ox, oy = x + 300, y - 52 - 62
+        with L.entra(t0 - 0.25, 0.5, "sube", dx=80, dy=0, opaco=2.5):
+            L.capas.append(f'<g transform="rotate(2.2 {ox + 300:.1f} {oy + 100:.1f})">')
+            pestana_tarjeta(L, ox, oy, w - ox + 60, 240, lam["otra"], fill="#f3efe6", sombra="sombra2",
+                            chip=(lam.get("otra_n", "02"), "#d9d4c8"))
+            L.capas.append("</g>")
     with L.entra(t0, 0.6, "sube", dy=50, opaco=2.5):
-        L.caja(x, y, cw, alto, rx=30)
+        if lam.get("pestana"):
+            pestana_tarjeta(L, x, y - 52, cw, alto + 52, lam["pestana"], chip=(lam.get("chip_n", "01"), NARANJA))
+        else:
+            L.caja(x, y, cw, alto, rx=30)
         cabecera_puesto(L, x + 44, y + 44, iw - 44, lam.get("puesto", ""), lam.get("sub"), lam.get("icono", "maletin"),
                         lam.get("color", "salvia"), lam.get("chip", "Abierta"))
     yy = y + 44 + 76 + 34
     if dl:
+        # toque de los otros diseños (anotado): marcatexto pastel detrás de una frase de la descripción
+        if lam.get("resalta"):
+            tramos = LC.frase_en(dl, lam["resalta"], x + 44, yy + px_d * 0.8, "serif", px_d, 1.3)
+            with L.entra(t0 + 1.0, 0.5, "barre", caja=(x + 44, yy, iw, px_d * 1.3 * len(dl) + 10)):
+                for a_, b_, base in tramos:
+                    L.rect(round(a_ - 6, 1), round(base - px_d * 0.82, 1), round(b_ - a_ + 12, 1), round(px_d * 1.06, 1),
+                           LC.MARCAS.get(lam.get("color_resalta", "arena"), LC.MARCAS["arena"]))
         with L.palabras(t0 + 0.4, por=0.04, dur=0.3):
             L.rico(dl, x + 44, yy + px_d * 0.8, "serif", px_d, TINTA, 1.3, tracking=-0.3)
         yy += px_d * 1.3 * len(dl) + 20
@@ -332,6 +377,8 @@ def foto_puesto(L, lam, ctx):
         L.plano(lam.get("rotulo", "Qué harás"), x + 44, yy + 44, "sans", 600, 24, MUTED)
     filas_tareas(L, x + 44, yy + 74, iw, tareas, t0 + 0.9, px_t, sep, 64)
     titular(L, ctx, lam["titulo"], yt, px_max=80, px_min=56, max_l=2, ini=0.15)
+    if lam.get("subraya_titulo"):
+        subraya_clave(L, ctx, lam["titulo"], yt, 80, 56, 2)
 
 
 def foto_postula(L, lam, ctx):
@@ -345,9 +392,23 @@ def foto_postula(L, lam, ctx):
     # navegador con la página de la convocatoria, montado sobre el canto de arriba de la foto
     bw, bx = 820, m
     by = fy0 - 70
+    bh, clic = _navegador_postula(L, lam, bx, by, bw)
+    if lam.get("bio"):
+        # la otra vía: una notificación que monta sobre la foto, abajo a la derecha
+        tw_ = ancho(lam["bio"], "sans", 500, 26) + 130
+        tx = w - m - tw_ + 40
+        ty = min(h - 170, by + bh + 46)
+        with L.entra(clic + 0.2, 0.5, "sube", dy=30, opaco=2.5):
+            L.caja(tx, ty, tw_, 96, rx=28, sombra="sombra")
+            tile(L, tx + 20, ty + 18, 60, "enlace", "arena")
+            L.plano(lam["bio"], tx + 100, ty + 57, "sans", 500, 26, TINTA)
+
+
+def _navegador_postula(L, lam, bx, by, bw, t0=0.5):
+    """Navegador con la página de la convocatoria: elige la coordinación y el cursor hace clic en
+    «Postularme». Devuelve (alto, segundo del clic)."""
     puestos = lam.get("puestos", [])
     bh = 72 + 40 + 50 + 36 + len(puestos) * 86 + 30 + 64 + 44
-    t0 = 0.5
     with L.entra(t0, 0.6, "sube", dy=50, opaco=2.5):
         y0 = ventana_web(L, bx, by, bw, bh, lam.get("enlace", "claudetec.com"))
         L.plano(lam.get("pagina", "Convocatoria de directores"), bx + 44, y0 + 40 + 36, "serif", 500, 40, TINTA,
@@ -367,15 +428,7 @@ def foto_postula(L, lam, ctx):
         if lam.get("fecha"):
             L.plano(f"Cierra el {lam['fecha']}", bx + bw - 44, yy + 41, "sans", 500, 24, MUTED, ancla="end")
     L.cursor(bx0 + btw - 22, yy + 38, 62, llega, sale=False)
-    if lam.get("bio"):
-        # la otra vía: una notificación que monta sobre la foto, abajo a la derecha
-        tw_ = ancho(lam["bio"], "sans", 500, 26) + 130
-        tx = w - m - tw_ + 40
-        ty = min(h - 170, by + bh + 46)
-        with L.entra(clic + 0.2, 0.5, "sube", dy=30, opaco=2.5):
-            L.caja(tx, ty, tw_, 96, rx=28, sombra="sombra")
-            tile(L, tx + 20, ty + 18, 60, "enlace", "arena")
-            L.plano(lam["bio"], tx + 100, ty + 57, "sans", 500, 26, TINTA)
+    return bh, clic
 
 
 def foto_cierre(L, lam, ctx):
@@ -1239,7 +1292,12 @@ def ex_portada(L, lam, ctx):
         fw = w - x + 60
         with L.entra(t, 0.6, "sube", dx=120 if k else -80, dy=-10, opaco=2.5):
             L.capas.append(f'<g transform="rotate({rot[k]} {x + fw / 2:.1f} {y + fh / 2:.1f})">')
-            if k:
+            if k and lam.get("foto"):
+                # con `foto`, lo que asoma de la carpeta de atrás es una foto impresa
+                L.caja(x + 300, y - 54, fw - 420, 230, fill=BLANCO, rx=10, sombra="sombra2")
+                L.foto_bloque(lam["foto"], x + 310, y - 44, fw - 440, 210, rx=6, foco=lam.get("foco", "xMidYMid"),
+                              inicio=LM._ini(lam))
+            elif k:
                 # la hoja asoma de la carpeta de atrás
                 L.caja(x + 330, y + 4, fw - 480, 120, fill=BLANCO, rx=8, sombra="sombra2")
                 for j, fr in enumerate((0.55, 0.38)):
@@ -1422,6 +1480,763 @@ def ex_cierre(L, lam, ctx):
         aviso_pie(L, ctx, lam["aviso"], t1 + 0.4)
 
 
+# ================================================================ 6. COLLAGE (editorial maximalista)
+# Convocatoria v4 (dic 2026): Ramses eligió el editorial y pidió tres versiones «más maximalistas»
+# sin perder lo formal. Esta junta dos o tres fotos en mosaico a sangre con las tarjetas de UI
+# encima, marcatexto en la descripción y el subrayado a mano en el titular.
+
+def _fotos(lam, n):
+    """Las `fotos` de la lámina (o `foto` repetida si no hay más) y sus `focos`."""
+    fs = list(lam.get("fotos") or ([lam["foto"]] if lam.get("foto") else []))
+    if not fs:
+        raise SystemExit("Lámina vacante: este diseño necesita `fotos` (o `foto`).")
+    while len(fs) < n:
+        fs.append(fs[-1])
+    focos = list(lam.get("focos") or [])
+    focos += [lam.get("foco", "xMidYMid")] * (n - len(focos))
+    return fs[:n], focos[:n]
+
+
+def _mosaico(L, lam, cajas, t0=0.0, paso=0.15):
+    """Fotos a sangre en las `cajas` [(x, y, w, h)], escalonadas al entrar."""
+    fs, focos = _fotos(lam, len(cajas))
+    for k, ((x, y, w_, h_), f, fo) in enumerate(zip(cajas, fs, focos)):
+        with L.entra(t0 + k * paso, 0.6, "fade"):
+            L.foto_bloque(f, x, y, w_, h_, foco=fo or "xMidYMid", inicio=LM._ini(lam, k), t_medio=t0 + k * paso)
+
+
+def _tarjetas_puestos(L, puestos, xs, y, cw, t, paso_y=104, alto=124):
+    """Las tarjetas de los puestos (icono, nombre, resumen y «Abierta») escalonadas."""
+    for k, p in enumerate(puestos[:2]):
+        x = xs[k % 2]
+        with L.entra(t, 0.55, "sube", dy=40, opaco=2.5):
+            L.caja(x, y, cw, alto, rx=28)
+            tile(L, x + 26, y + (alto - 72) / 2, 72, p.get("icono", "maletin"), ["salvia", "azul"][k % 2])
+            L.plano(p["nombre"], x + 122, y + alto / 2 - 6, "sans", 600, 30, TINTA)
+            L.plano(p.get("resumen", ""), x + 122, y + alto / 2 + 30, "sans", 400, 23, MUTED)
+            chip_abierta(L, x + cw - 26, y + (alto - 44) / 2)
+        t += 0.3
+        y += paso_y
+    return y
+
+
+def co_portada(L, lam, ctx):
+    w, h, m = ctx["w"], ctx["h"], ctx["m"]
+    yl = logo_arriba(L, ctx)
+    if lam.get("estado"):
+        estado(L, lam["estado"], w - m, m * 0.62 - 6, ancla="end")
+    fy0, fy1, g = yl + 44, round(h * lam.get("alto_foto", 0.57)), 12
+    bw = round(w * 0.6)
+    hh = (fy1 - fy0 - g) / 2
+    _mosaico(L, lam, [(0, fy0, bw, fy1 - fy0), (bw + g, fy0, w - bw - g, hh), (bw + g, fy0 + hh + g, w - bw - g, hh)])
+    cw = 700
+    xs = [w - m - cw + 40, m - 40]
+    y_c = fy1 - 160
+    _tarjetas_puestos(L, lam.get("puestos", []), xs, y_c, cw, 0.5)
+    yt = y_c + 104 + 124 + 56
+    yb, _ = titular(L, ctx, lam["titulo"], yt, px_max=116, px_min=74, max_l=2, ancho_max=w * 0.66)
+    subraya_clave(L, ctx, lam["titulo"], yt, 116, 74, 2, ancho_max=w * 0.66)
+    t1 = L.ultimo
+    if lam.get("texto"):
+        bajada(L, ctx, lam["texto"], m, yb + 8, w * 0.62, 31, t1 - 0.2)
+    if lam.get("nota"):
+        # nota a mano a la derecha del titular que señala las tarjetas
+        nx = w - m - 230
+        nota_mano(L, lam["nota"], nx, yt + 70, (nx + 40, yt + 30), (xs[1] + cw + 22, y_c + 104 + 70), t1 + 0.2,
+                  giro=1, color=TEJA, px=27, ancho_max=230)
+    flecha_desliza(L, w - m - 150, h - m * 1.5, L.fin_anim, 130)
+    ctx["life_izq"] = True
+
+
+def co_puesto(L, lam, ctx):
+    w, h, m = ctx["w"], ctx["h"], ctx["m"]
+    tareas = _tareas(lam)
+    fy1 = round(h * lam.get("alto_foto", 0.40))
+    g = 12
+    bw = round(w * 0.58)
+    _mosaico(L, lam, [(0, 0, bw, fy1), (bw + g, 0, w - bw - g, fy1)])
+    _pastillas_foto(L, m, m * 0.7, [t.get("etiqueta", "") for t in tareas], 0.35,
+                    iconos=[t.get("icono") for t in tareas])
+    lam = {**lam, "subraya_titulo": lam.get("subraya_titulo", True)}
+    _ficha_sobre_foto(L, lam, ctx, fy1, tareas)
+
+
+def co_postula(L, lam, ctx):
+    w, h, m = ctx["w"], ctx["h"], ctx["m"]
+    yb, _ = titular(L, ctx, lam["titulo"], m * 1.0, px_max=88, px_min=58, max_l=2)
+    subraya_clave(L, ctx, lam["titulo"], m * 1.0, 88, 58, 2)
+    if lam.get("texto"):
+        yb = bajada(L, ctx, lam["texto"], m, yb + 6, w - 2 * m, 30, L.ultimo - 0.1)
+    fy0 = round(max(yb + 150, h * 0.36))
+    g = 12
+    bw = round(w * 0.64)
+    _mosaico(L, lam, [(0, fy0, bw, h - fy0), (bw + g, fy0, w - bw - g, h - fy0)])
+    bw_, bx = 820, m
+    by = fy0 - 70
+    bh, clic = _navegador_postula(L, lam, bx, by, bw_)
+    if lam.get("bio"):
+        tw_ = ancho(lam["bio"], "sans", 500, 26) + 130
+        tx = w - m - tw_ + 40
+        ty = min(h - 170, by + bh + 46)
+        with L.entra(clic + 0.2, 0.5, "sube", dy=30, opaco=2.5):
+            L.caja(tx, ty, tw_, 96, rx=28, sombra="sombra")
+            tile(L, tx + 20, ty + 18, 60, "enlace", "arena")
+            L.plano(lam["bio"], tx + 100, ty + 57, "sans", 500, 26, TINTA)
+
+
+def co_cierre(L, lam, ctx):
+    w, h, m = ctx["w"], ctx["h"], ctx["m"]
+    yl = logo_arriba(L, ctx)
+    fy0, fy1, g = yl + 50, round(h * lam.get("alto_foto", 0.52)), 12
+    bw = round(w * 0.62)
+    hh = (fy1 - fy0 - g) / 2
+    _mosaico(L, lam, [(0, fy0, bw, fy1 - fy0), (bw + g, fy0, w - bw - g, hh), (bw + g, fy0 + hh + g, w - bw - g, hh)])
+    col = 280 if lam.get("clawd") else 0
+    yt = fy1 + 46
+    yb, px = titular(L, ctx, lam["titulo"], yt, px_max=96, px_min=64, max_l=2, ancho_max=w - 2 * m - col)
+    subraya_clave(L, ctx, lam["titulo"], yt, 96, 64, 2, ancho_max=w - 2 * m - col)
+    t1 = L.ultimo
+    _enlace_y_fecha(L, lam, m, yb + 30, t1, apilar=bool(col))
+    if lam.get("aviso"):
+        aviso_pie(L, ctx, lam["aviso"], t1 + 0.25)
+
+
+# ================================================================ 7. SANGRE (fotos a sangre + UI flotante)
+# Foto grande a sangre, tarjetas de UI que flotan encima y el titular grande en una tarjeta blanca
+# que monta sobre el canto de la foto (como un sitio web con su barra de navegación).
+
+def _barra_nav(L, lam, ctx, t0=0.1):
+    """Barra blanca flotante arriba (como la de un sitio) con el logo del grupo y la píldora de
+    estado. El logo es el de siempre, del tamaño de siempre (más grande con bloque LiFE)."""
+    w, m = ctx["w"], ctx["m"]
+    x, y = round(m * 0.55), round(m * 0.5)
+    bw, bh = w - 2 * x, 100
+    lw = 270 if ctx.get("life") else 220
+    with L.fijo():
+        L.caja(x, y, bw, bh, rx=bh / 2, sombra="sombra2")
+        a = L.logo("claudetec.svg", x + 40, y + (bh - lw * 0.151) / 2, lw)
+    if lam.get("estado"):
+        estado(L, lam["estado"], x + bw - 24, y + 25, ancla="end", fill="#f2efe8", t0=t0)
+    return y + bh
+
+
+def _cal_hoja(L, x, y, w_, h_, mes, dia, pie, t0, color="arena"):
+    """Hoja de calendario: franja pastel con el mes, el día grande en serif y una línea abajo."""
+    with L.entra(t0, 0.55, "sube", dy=40, opaco=2.5):
+        L.caja(x, y, w_, h_, rx=26)
+        L.capas.append(f'<path d="M{x} {y + 70} V{y + 26} Q{x} {y} {x + 26} {y} H{x + w_ - 26} Q{x + w_} {y} '
+                       f'{x + w_} {y + 26} V{y + 70} Z" fill="{TILES.get(color, color)}"/>')
+        L.plano(mes, x + w_ / 2, y + 46, "sans", 600, 26, TINTA, ancla="middle")
+        px = min(170, (h_ - 70 - 60) * 0.95)
+        L.plano(dia, x + w_ / 2, y + 70 + (h_ - 70 - 50) / 2 + px * 0.36, "serif", 500, round(px), TINTA, ancla="middle",
+                tracking=-3)
+        if pie:
+            L.plano(pie, x + w_ / 2, y + h_ - 30, "sans", 500, 23, MUTED, ancla="middle")
+
+
+def _notif_bio(L, lam, x_der, y, t0):
+    """La otra vía de postulación: notificación blanca con el icono de enlace."""
+    tw_ = ancho(lam["bio"], "sans", 500, 26) + 130
+    tx = x_der - tw_
+    with L.entra(t0, 0.5, "sube", dy=30, opaco=2.5):
+        L.caja(tx, y, tw_, 96, rx=28, sombra="sombra")
+        tile(L, tx + 20, y + 18, 60, "enlace", "arena")
+        L.plano(lam["bio"], tx + 100, y + 57, "sans", 500, 26, TINTA)
+    return tx
+
+
+def sa_portada(L, lam, ctx):
+    w, h, m = ctx["w"], ctx["h"], ctx["m"]
+    # tarjeta del titular: termina arriba del bloque LiFE; la foto llega hasta la mitad de la tarjeta
+    cw_t = round(w * 0.82)
+    px, ls = ajustar_rico(lam["titulo"], "serif", cw_t - m - 50, 2, 124, 80)
+    a_t = px * 1.08 * (len(ls) - 1) + px * 1.1
+    bl = envolver_rico(lam.get("texto", ""), "sans", 31, cw_t - m - 60) if lam.get("texto") else []
+    ch = 60 + a_t + (31 * 1.36 * len(bl) + 24 if bl else 0) + 52
+    y0 = h - m * 0.85 - 75 - 40 - ch
+    fy1 = round(y0 + ch * lam.get("monta", 0.42))
+    with L.entra(0.0, 0.6, "fade"):
+        L.foto_bloque(_fotos(lam, 1)[0][0], 0, 0, w, fy1, foco=lam.get("foco", "xMidYMid"), inicio=LM._ini(lam))
+    yn = _barra_nav(L, lam, ctx)
+    # las tarjetas de los puestos flotan sobre la foto, a la derecha; el cursor llega a la primera
+    cw = 700
+    xs = [w - cw - 30, w - cw - 100]
+    y_c = y0 - 330
+    _tarjetas_puestos(L, lam.get("puestos", []), xs, y_c, cw, 0.45, paso_y=140, alto=124)
+    L.cursor(xs[0] + cw - 190, y_c + 70, 60, 1.6, sale=False)
+    with L.entra(0.25, 0.6, "sube", dy=60, opaco=2.5):
+        L.caja(-40, y0, cw_t + 40, ch, rx=34)
+    with L.palabras(0.4):
+        yb = L.rico(ls, m, y0 + 60 + px * 0.8, "serif", px, TINTA, 1.08, tracking=-1.6)
+    if bl:
+        with L.entra(L.ultimo - 0.1, 0.5, "sube"):
+            L.rico(bl, m, yb + px * 0.3 + 24 + 31 * 0.8, "sans", 31, MUTED, 1.36, tracking=0)
+    flecha_desliza(L, m, h - m * 1.45, L.fin_anim, 120)
+    ctx["life_izq"] = False
+
+
+def sa_puesto(L, lam, ctx):
+    w, h, m = ctx["w"], ctx["h"], ctx["m"]
+    tareas = _tareas(lam)
+    fy1 = round(h * lam.get("alto_foto", 0.62))
+    with L.entra(0.0, 0.6, "fade"):
+        L.foto_bloque(_fotos(lam, 1)[0][0], 0, 0, w, fy1, foco=lam.get("foco", "xMidYMid"), inicio=LM._ini(lam))
+    # tarjeta del titular arriba a la izquierda, a sangre por la izquierda
+    cw_t = round(w * 0.80)
+    am = cw_t - m - 50
+    px, ls = ajustar_rico(lam["titulo"], "serif", am, 2, 96, 64)
+    a_t = px * 1.08 * (len(ls) - 1) + px * 1.1
+    pd = 29
+    dl = envolver_rico(lam.get("descripcion", ""), "sans", pd, am) if lam.get("descripcion") else []
+    y0 = round(m * 0.6)
+    ch = 54 + a_t + (20 + pd * 1.38 * len(dl) if dl else 0) + 46
+    with L.entra(0.1, 0.6, "sube", dy=-40, opaco=2.5):
+        L.caja(-40, y0, cw_t + 40, ch, rx=32)
+    with L.palabras(0.3):
+        yb = L.rico(ls, m, y0 + 54 + px * 0.8, "serif", px, TINTA, 1.08, tracking=-1.4)
+    t1 = L.ultimo
+    if dl:
+        yd = yb + px * 0.3 + 20 + pd * 0.8
+        if lam.get("resalta"):
+            tr = LC.frase_en(dl, lam["resalta"], m, yd, "sans", pd, 1.38)
+            for j, (a_, b_, base) in enumerate(tr):
+                with L.entra(t1 + 0.4 + j * 0.12, 0.4, "barre", caja=(a_ - 8, base - pd, b_ - a_ + 20, pd * 1.4)):
+                    L.resaltador(a_ - 2, base - pd * 0.86, b_ - a_ + 4, pd * 1.12,
+                                 MARCA.get(lam.get("color_resalta", "arena"), MARCA["arena"]))
+        with L.entra(t1 - 0.1, 0.5, "sube"):
+            L.rico(dl, m, yd, "sans", pd, TINTA, 1.38, tracking=0)
+    y_tc = y0 + ch
+    # tareas: tres tarjetas flotantes en cascada que bajan de la foto al fondo
+    pie_y = h - m * 0.9 - 52
+    cw = 660
+    gap = 24
+    for px_k in range(30, 23, -1):
+        altos = []
+        for t in tareas:
+            n = len(envolver_rico(t["texto"], "sans", px_k, cw - 44 - 72 - 30 - 30))
+            altos.append(30 + 22 + 14 + px_k * 1.34 * n + 30)
+        bloque = sum(altos) + gap * (len(altos) - 1)
+        if pie_y - 46 - bloque >= y_tc + 70:
+            break
+    y = pie_y - 46 - bloque
+    # rótulo como píldora blanca sobre la foto, encima de la primera tarjeta
+    x0 = w - m - cw + 60
+    with L.entra(t1 + 0.1, 0.4, "fade"):
+        rw = ancho(lam.get("rotulo", "Qué harás"), "sans", 600, 24) + 52
+        L.caja(x0 - 140 * 0 - 2, y - 66, rw, 48, rx=24, sombra="sombra2")
+        L.plano(lam.get("rotulo", "Qué harás"), x0 + 24, y - 34, "sans", 600, 24, TINTA)
+    colores = ["salvia", "azul", "arena"]
+    for k, (t, a) in enumerate(zip(tareas, altos)):
+        x = x0 - k * 80
+        with L.entra(t1 + 0.3 + k * 0.22, 0.5, "sube", dy=40, opaco=2.5):
+            L.caja(x, y, cw, a, rx=26)
+            tile(L, x + 30, y + 30, 72, t.get("icono", "check"), colores[k % 3])
+            L.plano(t.get("etiqueta", ""), x + 30 + 72 + 30, y + 30 + 20, "sans", 600, 22, MUTED)
+            lns = envolver_rico(t["texto"], "sans", px_k, cw - 44 - 72 - 30 - 30)
+            L.rico(lns, x + 30 + 72 + 30, y + 30 + 22 + 14 + px_k * 0.82, "sans", px_k, TINTA, 1.34, tracking=0)
+        y += a + gap
+    # pie: fecha y enlace como píldoras
+    with L.entra(L.ultimo, 0.45, "fade"):
+        xx = m
+        if lam.get("fecha"):
+            xx += L.pildora(f"Cierra el {lam['fecha']}", xx, pie_y, 25, icono="calendario") + 14
+        if lam.get("enlace"):
+            L.pildora(lam["enlace"], xx, pie_y, 25, icono="globo")
+
+
+def sa_postula(L, lam, ctx):
+    w, h, m = ctx["w"], ctx["h"], ctx["m"]
+    yb, _ = titular(L, ctx, lam["titulo"], m * 1.0, px_max=92, px_min=60, max_l=2)
+    if lam.get("texto"):
+        yb = bajada(L, ctx, lam["texto"], m, yb + 6, w - 2 * m, 30, L.ultimo - 0.1)
+    fy0 = round(max(yb + 190, h * 0.40))
+    with L.entra(0.0, 0.6, "fade"):
+        L.foto_bloque(_fotos(lam, 1)[0][0], 0, fy0, w, h - fy0, foco=lam.get("foco", "xMidYMid"), inicio=LM._ini(lam))
+    # la hoja del calendario con el día de cierre, montada sobre el canto de la foto
+    cal_w, cal_h = 250, 300
+    cx = w - m - cal_w + 20
+    _cal_hoja(L, cx, fy0 - 170, cal_w, cal_h, lam.get("mes", "Diciembre"), str(lam.get("dia", 18)),
+              lam.get("pie_dia", "Último día"), 0.45)
+    bw = cx - 24 - (m - 20)
+    sin_fecha = {k: v for k, v in lam.items() if k != "fecha"}
+    bh, clic = _navegador_postula(L, sin_fecha, m - 20, fy0 - 40, bw, t0=0.7)
+    if lam.get("bio"):
+        _notif_bio(L, lam, w - m + 30, min(h - 150, fy0 - 40 + bh + 50), clic + 0.2)
+
+
+def sa_cierre(L, lam, ctx):
+    w, h, m = ctx["w"], ctx["h"], ctx["m"]
+    col = 300 if lam.get("clawd") else 0           # Clawd va a la derecha de la tarjeta, sobre el fondo
+    x0, cw = m - 24, w - 2 * m + 48 - col
+    px, ls = ajustar_rico(lam["titulo"], "serif", cw - 112, 2, 100, 64)
+    a_t = px * 1.08 * (len(ls) - 1) + px * 1.1
+    ch = 58 + a_t + 40 + (100 + 24 + 52 if col else 100) + 52
+    y0 = h - m * 0.85 - 75 - 50 - ch
+    fy1 = round(y0 + 150)
+    with L.entra(0.0, 0.6, "fade"):
+        L.foto_bloque(_fotos(lam, 1)[0][0], 0, 0, w, fy1, foco=lam.get("foco", "xMidYMid"), inicio=LM._ini(lam))
+    _barra_nav(L, {k: v for k, v in lam.items() if k != "estado"}, ctx)
+    with L.entra(0.2, 0.6, "sube", dy=50, opaco=2.5):
+        L.caja(x0, y0, cw, ch, rx=34)
+    if col:
+        L.repisas.append((x0 + cw + 30, w - m * 0.2, y0 + ch - 80))
+    with L.palabras(0.4):
+        yb = L.rico(ls, x0 + 56, y0 + 58 + px * 0.8, "serif", px, TINTA, 1.08, tracking=-1.4)
+    t1 = L.ultimo
+    _enlace_y_fecha(L, lam, x0 + 56, yb + px * 0.3 + 40, t1, apilar=bool(col))
+    if lam.get("aviso"):
+        aviso_pie(L, ctx, lam["aviso"], t1 + 0.3)
+
+
+# ================================================================ 8. REVISTA (editorial de columnas)
+# Página de revista: filete grueso bajo el logo, titular muy grande, columnas con filetes finos,
+# cifras en serif (los datos de la convocatoria: dos coordinaciones, cierre el 18) y chips.
+
+def _filete(L, x1, x2, y, sw=1.5, op=0.85, t0=0.2):
+    with L.entra(t0, 0.5, "dibuja"):
+        L.capas.append(f'<line x1="{x1:.1f}" y1="{y:.1f}" x2="{x2:.1f}" y2="{y:.1f}" stroke="{TINTA}" '
+                       f'stroke-opacity="{op}" stroke-width="{sw}"/>')
+
+
+def _cabecera_revista(L, ctx, izq, der=None, y=None, abierta=True):
+    """Cabecera de página: texto a la izquierda, chip «Abierta» o texto a la derecha y filete."""
+    w, m = ctx["w"], ctx["m"]
+    y = y or m * 0.95
+    with L.entra(0.0, 0.4, "fade"):
+        L.plano(izq, m, y, "sans", 500, 24, TINTA)
+        if der:
+            L.plano(der, w - m - (150 if abierta else 0), y, "sans", 500, 24, MUTED, ancla="end")
+        if abierta:
+            chip_abierta(L, w - m, y - 31)
+    _filete(L, m, w - m, y + 26, 2.5, 1, 0.1)
+    return y + 26
+
+
+def _cifra(L, x, y, num, texto, t0, px=150, ancho_txt=340):
+    """Cifra grande en serif y su explicación sans debajo. y es la base de la cifra. Devuelve la base
+    de la última línea de la explicación."""
+    ls = envolver_rico(texto, "sans", 28, ancho_txt)
+    with L.entra(t0, 0.5, "sube", dy=20):
+        L.plano(num, x - px * 0.04, y, "serif", 500, px, TINTA, tracking=-4)
+        return L.rico(ls, x, y + 52, "sans", 28, TINTA, 1.3, tracking=0)
+
+
+def _pastillas_columna(L, x, y_fin, etiquetas, iconos, t0, px=24):
+    """Etiquetas blancas apiladas (de abajo hacia arriba) sobre una foto."""
+    n = len(etiquetas)
+    for k, (e, ic) in enumerate(zip(etiquetas, iconos)):
+        y = y_fin - (n - k) * 66
+        tw = ancho(e, "sans", 500, px) + 52 + (34 if ic else 0)
+        with L.entra(t0 + k * 0.12, 0.4, "sube", dy=12):
+            L.caja(x, y, tw, 54, fill=BLANCO, rx=27, sombra="sombra2")
+            tx = x + 26
+            if ic:
+                icono(L, ic, tx - 2, y + 13, 28, TINTA, 2.4)
+                tx += 36
+            L.plano(e, tx, y + 36, "sans", 500, px, TINTA)
+
+
+def re_portada(L, lam, ctx):
+    w, h, m = ctx["w"], ctx["h"], ctx["m"]
+    yl = logo_arriba(L, ctx)
+    if lam.get("estado"):
+        estado(L, lam["estado"], w - m, m * 0.62 - 6, ancla="end")
+    _filete(L, m, w - m, yl + 34, 2.5, 1, 0.1)
+    yb, px = titular(L, ctx, lam["titulo"], yl + 62, px_max=134, px_min=84, max_l=2)
+    t1 = L.ultimo
+    if lam.get("texto"):
+        yb = bajada(L, ctx, lam["texto"], m, yb + 6, w - 2 * m, 33, t1 - 0.2, color=TINTA)
+    yg = yb + 54
+    _filete(L, m, w - m, yg - 26, 1.5, 0.35, t1)
+    pw = round(w * 0.55)
+    with L.entra(0.1, 0.6, "fade"):
+        L.foto_bloque(_fotos(lam, 1)[0][0], 0, yg, pw, h - yg, foco=lam.get("foco", "xMidYMid"), inicio=LM._ini(lam))
+    # columna de cifras: los datos de la convocatoria
+    xc = pw + 46
+    cifras = lam.get("cifras") or [["2", "coordinaciones abiertas"], ["18", "de diciembre cierra la convocatoria"]]
+    yy = yg + 128
+    for k, (num, txt) in enumerate(cifras[:2]):
+        yf = _cifra(L, xc, yy, num, txt, t1 + 0.1 + k * 0.3, px=150, ancho_txt=w - m - xc)
+        if k == 0:
+            _filete(L, xc, w - m, yf + 44, 1.5, 0.35, t1 + 0.3)
+        yy = yf + 44 + 150
+    # los puestos como chips montados sobre el canto de abajo de la foto
+    y_ch = h - m * 0.9 - 74 - 88
+    for k, p in enumerate(lam.get("puestos", [])[:2]):
+        with L.entra(t1 + 0.6 + k * 0.15, 0.45, "sube", dy=14, opaco=2):
+            chip_puesto(L, m - 30 + k * 40, y_ch + k * 88, p["nombre"], p.get("icono", "maletin"), ["azul", "salvia"][k % 2])
+    flecha_desliza(L, xc, h - m * 1.45, L.fin_anim, 120)
+    ctx["life_izq"] = False
+
+
+def re_puesto(L, lam, ctx):
+    w, h, m = ctx["w"], ctx["h"], ctx["m"]
+    tareas = _tareas(lam)
+    yc = _cabecera_revista(L, ctx, lam.get("cabecera", "Convocatoria ClaudeTec"), lam.get("sub_cabecera", "Coordinación"))
+    yb, px = titular(L, ctx, lam["titulo"], yc + 36, px_max=100, px_min=64, max_l=2)
+    t1 = L.ultimo
+    yg = yb + 50
+    pw = round(w * 0.40)
+    with L.entra(0.1, 0.6, "fade"):
+        L.foto_bloque(_fotos(lam, 1)[0][0], 0, yg, pw, h - yg, foco=lam.get("foco", "xMidYMid"), inicio=LM._ini(lam))
+    _pastillas_columna(L, m * 0.6, h - m * 0.7, [t.get("etiqueta", "") for t in tareas],
+                       [t.get("icono") for t in tareas], t1)
+    xr = pw + 50
+    cw = w - m - xr
+    fin = h - m * 0.9 - 52 - 40
+    for pd in range(44, 29, -2):
+        dl = envolver_rico(lam.get("descripcion", ""), "serif", pd, cw)
+        for px_t in range(29, 23, -1):
+            sep = round(px_t * 1.0)
+            alto = 24 + pd * 1.24 * len(dl) + 40 + 40 + 30 + alto_tareas(cw, tareas, px_t, sep, 56)
+            if yg + alto <= fin:
+                break
+        if yg + alto <= fin:
+            break
+    with L.entra(t1, 0.4, "dibuja"):
+        L.capas.append(f'<line x1="{xr}" y1="{yg + 6}" x2="{xr + 70}" y2="{yg + 6}" stroke="{TEJA}" stroke-width="4"/>')
+    yd = yg + 24 + pd * 0.82
+    if lam.get("resalta"):
+        tr = LC.frase_en(dl, lam["resalta"], xr, yd, "serif", pd, 1.24)
+        for j, (a_, b_, base) in enumerate(tr):
+            with L.entra(t1 + 0.8 + j * 0.12, 0.4, "barre", caja=(a_ - 8, base - pd, b_ - a_ + 20, pd * 1.4)):
+                L.resaltador(a_ - 2, base - pd * 0.84, b_ - a_ + 4, pd * 1.08,
+                             MARCA.get(lam.get("color_resalta", "arena"), MARCA["arena"]))
+    with L.palabras(t1 + 0.1, por=0.04, dur=0.3):
+        L.rico(dl, xr, yd, "serif", pd, TINTA, 1.24, tracking=-0.4)
+    yy = yd + pd * 1.24 * (len(dl) - 1) + 40
+    _filete(L, xr, w - m, yy, 1.5, 0.3, t1 + 0.6)
+    with L.entra(t1 + 0.7, 0.4, "fade"):
+        L.plano(lam.get("rotulo", "Qué harás"), xr, yy + 40, "sans", 600, 24, MUTED)
+    filas_tareas(L, xr, yy + 70, cw, tareas, t1 + 0.8, px_t, sep, 56)
+    if lam.get("fecha"):
+        with L.entra(L.ultimo, 0.4, "fade"):
+            L.pildora(f"Cierra el {lam['fecha']}", xr, h - m * 0.9 - 52, 25, icono="calendario")
+
+
+def re_postula(L, lam, ctx):
+    w, h, m = ctx["w"], ctx["h"], ctx["m"]
+    yc = _cabecera_revista(L, ctx, lam.get("cabecera", "Convocatoria ClaudeTec"), lam.get("sub_cabecera", "Postulación"))
+    yb, px = titular(L, ctx, lam["titulo"], yc + 36, px_max=96, px_min=60, max_l=2)
+    t1 = L.ultimo
+    if lam.get("texto"):
+        yb = bajada(L, ctx, lam["texto"], m, yb + 4, w - 2 * m, 30, t1 - 0.2)
+    yg = yb + 60
+    # izquierda: el día de cierre como cifra de revista
+    dia = str(lam.get("dia", 18))
+    with L.entra(t1, 0.5, "sube", dy=20):
+        L.plano(dia, m - 8, yg + 250, "serif", 500, 300, TINTA, tracking=-10)
+        L.plano(lam.get("mes_txt", "de diciembre"), m, yg + 318, "serif", 400, 46, TINTA, tracking=-0.8)
+        L.plano(lam.get("pie_dia", "Último día para postularte"), m, yg + 362, "sans", 400, 25, MUTED)
+    # derecha: el navegador con el formulario, se sale por la derecha
+    bx = m + 400
+    bw = w - bx + 60
+    sin_fecha = {k: v for k, v in lam.items() if k != "fecha"}
+    puestos = lam.get("puestos", [])
+    bh = 72 + 40 + 50 + 36 + len(puestos) * 86 + 30 + 64 + 44
+    with L.entra(t1 + 0.2, 0.6, "sube", dy=50, opaco=2.5):
+        y0 = ventana_web(L, bx, yg, bw, bh, lam.get("enlace", "claudetec.com"))
+        L.plano(lam.get("pagina", "Convocatoria"), bx + 44, y0 + 76, "serif", 500, 40, TINTA, tracking=-0.6)
+        L.plano(lam.get("elige", "Elige la coordinación"), bx + 44, y0 + 122, "sans", 500, 23, MUTED)
+    yy = y0 + 160
+    vis = w - bx - 30
+    for k, p in enumerate(puestos):
+        with L.entra(t1 + 0.6 + k * 0.15, 0.4, "sube", dy=10):
+            opcion(L, bx + 44, yy, p if isinstance(p, str) else p["nombre"], activa=(k == 0), w_=vis - 88, px=25)
+        yy += 86
+    yy += 14
+    llega = t1 + 1.6
+    clic = llega + 0.12
+    with L.entra(t1 + 1.1, 0.4, "fade"):
+        bx0, btw = boton(L, bx + 44, yy, lam.get("boton", "Postularme"), 27, presion=L.pulso(clic))
+    L.cursor(bx0 + btw - 22, yy + 38, 62, llega, sale=False)
+    # abajo: tira de foto a sangre con la otra vía montada sobre su canto
+    fy0 = round(max(yg + bh + 70, yg + 400, h * 0.70))
+    with L.entra(0.1, 0.6, "fade"):
+        L.foto_bloque(_fotos(lam, 1)[0][0], 0, fy0, w, h - fy0, foco=lam.get("foco", "xMidYMid"), inicio=LM._ini(lam))
+    _filete(L, m, w - m, fy0 - 30, 1.5, 0.3, t1)
+    if lam.get("bio"):
+        _notif_bio(L, lam, w - m + 20, fy0 - 48, clic + 0.2)
+
+
+# ================================================================ 9. WEB y FICHA (para mezclar con el expediente)
+# Convocatoria v4: a Ramses le gustaron la portada y el cierre del expediente y pidió láminas
+# interiores con otros diseños que conversen con las carpetas: la página de claudetec.com en una
+# ventana de navegador con el cursor (`web`) y la ficha pastel tipo artifact con chips, casillas y
+# botón (`ficha`). Se mezclan con `foto` (que acepta `pestana` y `otra`) y con `sangre`.
+
+def _ventana_grande(L, ctx, y, url, t0, x=None):
+    """Navegador grande que se sale por la derecha y por abajo. Devuelve (x, y0 del contenido, vis)."""
+    w, h, m = ctx["w"], ctx["h"], ctx["m"]
+    x = m - 10 if x is None else x
+    with L.entra(t0, 0.6, "sube", dy=50, opaco=2.5):
+        y0 = ventana_web(L, x, y, w - x + 60, h - y + 60, url)
+    return x, y0, w - x - m + 20
+
+
+def _opcion_puesto(L, x, y, w_, h_, p, k, activa, t0):
+    """Tarjeta de opción de una coordinación: icono, nombre, resumen y el círculo de selección."""
+    with L.entra(t0, 0.45, "sube", dy=16, opaco=2):
+        L.caja(x, y, w_, h_, fill="#f6f3ec" if activa else BLANCO, rx=24, sombra=None,
+               stroke=TINTA if activa else LINEA, sw=2.4 if activa else 1.5)
+        tile(L, x + 28, y + 28, 72, p.get("icono", "maletin"), ["azul", "salvia"][k % 2])
+        cx, cy = x + w_ - 44, y + 52
+        L.capas.append(f'<circle cx="{cx}" cy="{cy}" r="15" fill="none" stroke="{TINTA}" stroke-width="2.4"/>')
+        if activa:
+            L.capas.append(f'<circle cx="{cx}" cy="{cy}" r="8" fill="{TINTA}"/>')
+        ls = envolver_rico(p["nombre"], "sans", 29, w_ - 56, 600)
+        L.rico(ls, x + 28, y + 28 + 72 + 30 + 29 * 0.8, "sans", 29, TINTA, 1.2, peso=600, tracking=0)
+        yb = y + 28 + 72 + 30 + 29 * 0.8 + 29 * 1.2 * (len(ls) - 1)
+        if p.get("resumen"):
+            rs = envolver_rico(p["resumen"], "sans", 23, w_ - 56)
+            L.rico(rs, x + 28, yb + 38, "sans", 23, MUTED, 1.3, tracking=0)
+
+
+def _alto_opcion(p, w_):
+    n = len(envolver_rico(p["nombre"], "sans", 29, w_ - 56, 600))
+    r = len(envolver_rico(p.get("resumen", ""), "sans", 23, w_ - 56)) if p.get("resumen") else 0
+    return 28 + 72 + 30 + 29 * 0.8 + 29 * 1.2 * (n - 1) + (38 + 23 * 1.3 * (r - 1) if r else 0) + 34
+
+
+def web_postula(L, lam, ctx):
+    w, h, m = ctx["w"], ctx["h"], ctx["m"]
+    yb, _ = titular(L, ctx, lam["titulo"], m * 1.0, px_max=84, px_min=56, max_l=2)
+    if lam.get("texto"):
+        yb = bajada(L, ctx, lam["texto"], m, yb + 4, w - 2 * m, 30, L.ultimo - 0.1)
+    t1 = L.ultimo
+    x, y0, vis = _ventana_grande(L, ctx, yb + 56, lam.get("enlace", "claudetec.com"), t1 - 0.3)
+    xi, iw = x + 44, vis - 88
+    puestos = [p if isinstance(p, dict) else {"nombre": p} for p in lam.get("puestos", [])][:2]
+    ow = (iw - 20) / 2
+    oh = max(_alto_opcion(p, ow) for p in puestos) if puestos else 0
+    fh = 230 if lam.get("foto") else 0
+    contenido = fh + 156 + oh + 40 + 64 + (150 if lam.get("bio") else 0)
+    g = clamp((h - m * 0.6 - y0 - contenido) / 4, 0, 60)
+    yy = y0
+    if lam.get("foto"):
+        # la cabecera de la página: foto a lo ancho de la ventana
+        fh += g
+        with L.entra(t1 - 0.1, 0.6, "fade"):
+            L.foto_bloque(lam["foto"], x, y0, w - x + 60, fh, foco=lam.get("foco", "xMidYMid"), inicio=LM._ini(lam))
+        yy += fh
+    yy += g
+    with L.entra(t1 + 0.1, 0.4, "fade"):
+        L.plano(lam.get("pagina", "Convocatoria de directores"), xi, yy + 76, "serif", 500, 48, TINTA, tracking=-0.8)
+        L.plano(lam.get("elige", "Elige la coordinación"), xi, yy + 122, "sans", 500, 25, MUTED)
+    yy += 156
+    oh += g
+    for k, p in enumerate(puestos):
+        _opcion_puesto(L, xi + k * (ow + 20), yy, ow, oh, p, k, k == 0, t1 + 0.3 + k * 0.15)
+    yy += oh + 40
+    tb = t1 + 0.8
+    llega, clic = tb + 0.5, tb + 0.62
+    with L.entra(tb, 0.4, "fade"):
+        bx0, btw = boton(L, xi, yy, lam.get("boton", "Postularme"), 27, presion=L.pulso(clic))
+        if lam.get("fecha"):
+            L.pildora(f"Cierra el {lam['fecha']}", xi + btw + 20, yy + 6, 24, icono="calendario", alto=52)
+    L.cursor(bx0 + btw - 22, yy + 38, 62, llega, sale=False)
+    if lam.get("bio"):
+        _notif_bio(L, lam, w - m + 30, min(h - 150, yy + 110 + g), clic + 0.2)
+
+
+def web_puesto(L, lam, ctx):
+    w, h, m = ctx["w"], ctx["h"], ctx["m"]
+    tareas = _tareas(lam)
+    yb, _ = titular(L, ctx, lam["titulo"], m * 1.0, px_max=78, px_min=54, max_l=2)
+    t1 = L.ultimo
+    x, y0, vis = _ventana_grande(L, ctx, yb + 50, lam.get("enlace", "claudetec.com"), t1 - 0.3)
+    xi, iw = x + 44, vis - 88
+    fh = lam.get("alto_foto_px", 230)
+    with L.entra(t1 - 0.1, 0.6, "fade"):
+        L.foto_bloque(_fotos(lam, 1)[0][0], x, y0, w - x + 60, fh, foco=lam.get("foco", "xMidYMid"), inicio=LM._ini(lam))
+    _pastillas_foto(L, xi, y0 + fh - 78, [t.get("etiqueta", "") for t in tareas], t1 + 0.1,
+                    iconos=[t.get("icono") for t in tareas])
+    yy = y0 + fh + 40
+    with L.entra(t1 + 0.2, 0.4, "fade"):
+        cabecera_puesto(L, xi, yy, iw, lam.get("puesto", ""), lam.get("sub"), lam.get("icono", "maletin"),
+                        lam.get("color", "salvia"), lam.get("chip", "Abierta"))
+    yy += 76 + 30
+    fin = h - m * 0.75 - 64 - 30
+    for pd in range(34, 25, -1):
+        dl = envolver_rico(lam.get("descripcion", ""), "serif", pd, iw)
+        for px_t in range(28, 22, -1):
+            sep = round(px_t * 0.95)
+            alto = pd * 1.3 * len(dl) + 24 + 30 + 40 + alto_tareas(iw, tareas, px_t, sep, 56)
+            if yy + alto <= fin:
+                break
+        if yy + alto <= fin:
+            break
+    yd = yy + pd * 0.8
+    if lam.get("resalta"):
+        tr = LC.frase_en(dl, lam["resalta"], xi, yd, "serif", pd, 1.3)
+        for j, (a_, b_, base) in enumerate(tr):
+            with L.entra(t1 + 0.9 + j * 0.12, 0.4, "barre", caja=(a_ - 8, base - pd, b_ - a_ + 20, pd * 1.4)):
+                L.resaltador(a_ - 2, base - pd * 0.84, b_ - a_ + 4, pd * 1.08,
+                             MARCA.get(lam.get("color_resalta", "arena"), MARCA["arena"]))
+    with L.palabras(t1 + 0.3, por=0.04, dur=0.3):
+        L.rico(dl, xi, yd, "serif", pd, TINTA, 1.3, tracking=-0.3)
+    yy = yd + pd * 1.3 * (len(dl) - 1) + 30
+    with L.entra(t1 + 0.5, 0.4, "dibuja"):
+        L.linea(xi, yy, xi + iw, yy, "#ece8df", 1.5)
+    with L.entra(t1 + 0.55, 0.4, "fade"):
+        L.plano(lam.get("rotulo", "Qué harás"), xi, yy + 40, "sans", 600, 23, MUTED)
+    yy = filas_tareas(L, xi, yy + 66, iw, tareas, t1 + 0.6, px_t, sep, 56) + 30
+    tb = t1 + 1.2
+    llega, clic = tb + 0.5, tb + 0.62
+    with L.entra(tb, 0.4, "fade"):
+        bx0, btw = boton(L, xi, yy, lam.get("boton", "Postularme"), 26, presion=L.pulso(clic))
+        if lam.get("fecha"):
+            L.plano(f"Cierra el {lam['fecha']}", xi + btw + 24, yy + 41, "sans", 500, 24, MUTED)
+    L.cursor(bx0 + btw - 22, yy + 38, 60, llega, sale=False)
+
+
+def _casilla(L, cx, cy, r, t0, color=TINTA):
+    """Casilla redonda que se palomea (en la lámina fija sale palomeada)."""
+    L.capas.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" fill="none" stroke="{color}" stroke-width="2.2"/>')
+    with L.entra(t0, 0.3, "escala", centro=(cx, cy)):
+        L.capas.append(f'<circle cx="{cx:.1f}" cy="{cy:.1f}" r="{r}" fill="{color}"/>')
+    with L.entra(t0 + 0.1, 0.3, "dibuja"):
+        L.camino(f"M{cx - r * 0.42:.1f} {cy + r * 0.02:.1f} L{cx - r * 0.1:.1f} {cy + r * 0.34:.1f} "
+                 f"L{cx + r * 0.46:.1f} {cy - r * 0.32:.1f}", BLANCO, 2.8)
+
+
+def ficha_puesto(L, lam, ctx):
+    """Ficha pastel tipo artifact: chips arriba, el puesto en serif, la descripción con marcatexto
+    blanco, las tareas como renglones blancos con casilla que se palomea y el botón con el cursor.
+    Detrás asoma la ficha de la otra vacante, como en el expediente."""
+    w, h, m = ctx["w"], ctx["h"], ctx["m"]
+    fondo = _fondo(L)
+    tareas = _tareas(lam)
+    yb, _ = titular(L, ctx, lam["titulo"], m * 1.0, px_max=78, px_min=54, max_l=2)
+    t1 = L.ultimo
+    pastel = TILES.get(lam.get("color", "salvia"), lam.get("color"))
+    y = yb + 112
+    if lam.get("otra"):
+        ox, oy = m + 160, y - 74
+        op = TILES.get(lam.get("otra_color", "arena"), lam.get("otra_color"))
+        with L.entra(t1 - 0.4, 0.5, "sube", dx=80, dy=0, opaco=2.5):
+            L.capas.append(f'<g transform="rotate(2.6 {ox + 400:.1f} {oy + 300:.1f})">')
+            L.caja(ox, oy, w - ox + 60, 600, fill=_mezcla(op, fondo, 0.25), rx=34, sombra="sombra2")
+            tile(L, ox + 30, oy + 16, 44, lam.get("otra_icono", "maletin"), BLANCO, rx=12)
+            L.plano(lam["otra"], ox + 92, oy + 47, "sans", 600, 24, _mezcla(TINTA, op, 0.75))
+            L.capas.append("</g>")
+    x = m - 10
+    cw = w - x + 60
+    vis = w - x - m + 20
+    xi, iw = x + 48, vis - 96
+    # tamaños: lo que no cabe achica la letra; lo que sobra abre las tareas
+    for px_t in range(30, 23, -1):
+        dl = envolver_rico(lam.get("descripcion", ""), "sans", px_t + 2, iw)
+        filas = [envolver_rico(t["texto"], "sans", px_t, iw - 22 - 56 - 24 - 84) for t in tareas]
+        alto_f = [max(88, px_t * 1.34 * len(f) + 44) for f in filas]
+        contenido = 48 + 96 + 34 + 70 + (px_t + 2) * 1.38 * len(dl) + 36 + sum(alto_f) + 16 * len(tareas) + 30 + 64
+        if y + contenido <= h - m * 0.7:
+            break
+    extra = clamp((h - m * 0.7 - y - contenido) / (len(tareas) + 3), 0, 26)
+    with L.entra(t1 - 0.2, 0.6, "sube", dy=50, opaco=2.5):
+        L.caja(x, y, cw, h - y + 60, fill=pastel, rx=36)
+        tile(L, xi, y + 48, 96, lam.get("icono", "maletin"), BLANCO, rx=26)
+    # chips a la derecha del icono
+    with L.entra(t1 + 0.1, 0.4, "fade"):
+        cxx = xi + 96 + 24
+        cy = y + 48 + 22
+        pw = ancho(lam.get("sub", "Coordinación"), "sans", 500, 23) + 48
+        L.caja(cxx, cy, pw, 50, fill=BLANCO, rx=25, sombra=None)
+        L.plano(lam.get("sub", "Coordinación"), cxx + 24, cy + 33, "sans", 500, 23, TINTA)
+        cxx += pw + 12
+        cxx += chip_abierta(L, cxx, cy + 3, lam.get("chip", "Abierta"), ancla="start") + 12
+        if lam.get("fecha") and cxx + 260 < xi + iw:
+            L.pildora(f"Cierra el {lam['fecha']}", cxx, cy, 22, icono="calendario", alto=50)
+    yy = y + 48 + 96 + 34 + extra
+    with L.palabras(t1 + 0.2, por=0.06):
+        L.plano(lam.get("puesto", ""), xi, yy + 56, "serif", 500, 64 if len(lam.get("puesto", "")) < 20 else 54, TINTA,
+                tracking=-1.2)
+    yy += 70 + extra
+    pd = px_t + 2
+    yd = yy + pd * 0.8
+    if lam.get("resalta"):
+        tr = LC.frase_en(dl, lam["resalta"], xi, yd, "sans", pd, 1.38)
+        for j, (a_, b_, base) in enumerate(tr):
+            with L.entra(t1 + 0.7 + j * 0.12, 0.4, "barre", caja=(a_ - 8, base - pd, b_ - a_ + 20, pd * 1.4)):
+                L.resaltador(a_ - 2, base - pd * 0.86, b_ - a_ + 4, pd * 1.12, BLANCO)
+    with L.entra(t1 + 0.4, 0.4, "fade"):
+        L.rico(dl, xi, yd, "sans", pd, TINTA, 1.38, tracking=0)
+    yy += pd * 1.38 * len(dl) + 36 + extra
+    colores = ["salvia", "azul", "arena", "lavanda", "rosa"]
+    col_p = lam.get("color", "salvia")
+    otros = [c for c in colores if c != col_p]
+    for k, (t, f, a) in enumerate(zip(tareas, filas, alto_f)):
+        tk = t1 + 0.6 + k * 0.25
+        with L.entra(tk, 0.45, "sube", dy=14, opaco=2):
+            L.caja(xi, yy, iw, a, fill=BLANCO, rx=22, sombra=None)
+            tile(L, xi + 22, yy + (a - 56) / 2, 56, t.get("icono", "check"), otros[k % len(otros)])
+            L.rico(f, xi + 22 + 56 + 24, yy + (a - px_t * 1.34 * (len(f) - 1)) / 2 + px_t * 0.34, "sans", px_t,
+                   TINTA, 1.34, tracking=0)
+        _casilla(L, xi + iw - 40, yy + a / 2, 16, tk + 0.6)
+        yy += a + 16 + extra
+    yy += 14
+    tb = t1 + 1.6
+    llega, clic = tb + 0.45, tb + 0.57
+    with L.entra(tb, 0.4, "fade"):
+        bx0, btw = boton(L, xi, yy, lam.get("boton", "Postularme"), 26, presion=L.pulso(clic))
+        if lam.get("enlace"):
+            icono(L, "globo", xi + btw + 26, yy + 18, 28, TINTA, 2.4)
+            L.plano(lam["enlace"], xi + btw + 64, yy + 41, "sans", 500, 25, TINTA)
+    L.cursor(bx0 + btw - 24, yy + 38, 60, llega, sale=False)
+
+
+def ficha_postula(L, lam, ctx):
+    """Postulación como ficha pastel tipo artifact: las dos coordinaciones como opciones grandes,
+    dónde y cuándo en chips, y el botón con el cursor."""
+    w, h, m = ctx["w"], ctx["h"], ctx["m"]
+    yb, _ = titular(L, ctx, lam["titulo"], m * 1.0, px_max=80, px_min=56, max_l=2)
+    if lam.get("texto"):
+        yb = bajada(L, ctx, lam["texto"], m, yb + 4, w - 2 * m, 29, L.ultimo - 0.1)
+    t1 = L.ultimo
+    pastel = TILES.get(lam.get("color", "arena"), lam.get("color"))
+    x = m - 10
+    y = yb + 70
+    vis = w - x - m + 20
+    xi, iw = x + 48, vis - 96
+    with L.entra(t1 - 0.2, 0.6, "sube", dy=50, opaco=2.5):
+        L.caja(x, y, w - x + 60, h - y + 60, fill=pastel, rx=36)
+        tile(L, xi, y + 44, 72, "maletin", BLANCO, rx=20)
+        L.plano(lam.get("encabezado", "Tu postulación"), xi + 96, y + 44 + 50, "serif", 500, 46, TINTA, tracking=-0.8)
+    puestos = [p if isinstance(p, dict) else {"nombre": p} for p in lam.get("puestos", [])][:2]
+    ow = (iw - 20) / 2
+    oh = max(_alto_opcion(p, ow) for p in puestos) if puestos else 0
+    resto = h - m * 0.7 - (y + 44 + 72) - (30 + 26 + oh + 44 + 26 + 92 + 44 + 64)
+    g = clamp(resto / 4, 20, 60)
+    yy = y + 44 + 72 + 30 + g
+    with L.entra(t1 + 0.1, 0.4, "fade"):
+        etiqueta(L, lam.get("elige", "Elige la coordinación"), xi, yy, TINTA, 24)
+    yy += 26
+    for k, p in enumerate(puestos):
+        _opcion_puesto(L, xi + k * (ow + 20), yy, ow, oh, p, k, k == 0, t1 + 0.3 + k * 0.15)
+    yy += oh + 44 + g
+    with L.entra(t1 + 0.6, 0.4, "fade"):
+        etiqueta(L, lam.get("donde", "Dónde y cuándo"), xi, yy, TINTA, 24)
+    yy += 26
+    xx = xi
+    for k, (ic, txt, col) in enumerate([("globo", lam.get("enlace", ""), "azul"),
+                                        ("calendario", f"Cierra el {lam.get('fecha', '')}", "salvia")]):
+        tw = ancho(txt, "sans", 600, 26) + 120
+        with L.entra(t1 + 0.7 + k * 0.15, 0.4, "sube", dy=12, opaco=2):
+            L.caja(xx, yy, tw, 92, fill=BLANCO, rx=22, sombra=None)
+            tile(L, xx + 18, yy + 16, 60, ic, col)
+            L.plano(txt, xx + 96, yy + 56, "sans", 600, 26, TINTA)
+        xx += tw + 16
+    yy += 92 + 44 + g
+    tb = t1 + 1.1
+    llega, clic = tb + 0.45, tb + 0.57
+    with L.entra(tb, 0.4, "fade"):
+        bx0, btw = boton(L, xi, yy, lam.get("boton", "Postularme"), 26, presion=L.pulso(clic))
+        if lam.get("bio"):
+            icono(L, "enlace", xi + btw + 26, yy + 18, 28, TINTA, 2.4)
+            L.plano(lam["bio"], xi + btw + 64, yy + 41, "sans", 500, 25, TINTA)
+    L.cursor(bx0 + btw - 24, yy + 38, 60, llega, sale=False)
+
+
 # ================================================================ despacho
 
 DISENOS = {
@@ -1430,6 +2245,11 @@ DISENOS = {
     "anotado": {"portada": an_portada, "puesto": an_puesto, "postula": an_postula, "cierre": an_cierre},
     "expediente": {"portada": ex_portada, "puesto": ex_puesto, "postula": ex_postula, "cierre": ex_cierre},
     "chat": {"portada": chat_portada, "puesto": chat_puesto, "postula": chat_postula, "cierre": chat_cierre},
+    "collage": {"portada": co_portada, "puesto": co_puesto, "postula": co_postula, "cierre": co_cierre},
+    "sangre": {"portada": sa_portada, "puesto": sa_puesto, "postula": sa_postula, "cierre": sa_cierre},
+    "revista": {"portada": re_portada, "puesto": re_puesto, "postula": re_postula, "cierre": ex_cierre},
+    "web": {"puesto": web_puesto, "postula": web_postula},
+    "ficha": {"puesto": ficha_puesto, "postula": ficha_postula},
 }
 
 

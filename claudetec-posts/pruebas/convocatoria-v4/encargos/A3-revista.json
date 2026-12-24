@@ -1,0 +1,135 @@
+{
+ "carrusel": true,
+ "fondo": "crema",
+ "formato": "post",
+ "animar": true,
+ "laminas": [
+  {
+   "tipo": "vacante",
+   "diseno": "revista",
+   "parte": "portada",
+   "estado": "Abierta · cierra el 18 de diciembre",
+   "titulo": "Te estamos **buscando**.",
+   "texto": "Se abren dos coordinaciones en ClaudeTec.",
+   "foto": "assets/fotos/libres/08-biblioteca-estantes-focos.jpg",
+   "cifras": [
+    [
+     "2",
+     "coordinaciones abiertas"
+    ],
+    [
+     "18",
+     "de diciembre cierra la convocatoria"
+    ]
+   ],
+   "puestos": [
+    {
+     "nombre": "Director de TI",
+     "resumen": "Herramientas, web y eventos",
+     "icono": "codigo"
+    },
+    {
+     "nombre": "Director de Sostenibilidad",
+     "resumen": "Menos huella y más impacto",
+     "icono": "hoja"
+    }
+   ]
+  },
+  {
+   "tipo": "vacante",
+   "parte": "puesto",
+   "titulo": "Se busca director de **TI**",
+   "puesto": "Director de TI",
+   "sub": "Coordinación · ClaudeTec",
+   "icono": "codigo",
+   "color": "azul",
+   "descripcion": "Mantén funcionando la tecnología de ClaudeTec: herramientas, web y eventos.",
+   "resalta": "herramientas, web y eventos",
+   "color_resalta": "azul",
+   "tareas": [
+    {
+     "texto": "Administrar las herramientas y cuentas del grupo.",
+     "icono": "llave",
+     "etiqueta": "Herramientas"
+    },
+    {
+     "texto": "Construir y mantener nuestra web y automatizaciones.",
+     "icono": "codigo",
+     "etiqueta": "Web"
+    },
+    {
+     "texto": "Dar soporte técnico en talleres y hackathons.",
+     "icono": "soporte",
+     "etiqueta": "Eventos"
+    }
+   ],
+   "diseno": "revista",
+   "foto": "assets/fotos/libres/12-codigo-en-pantalla-primer-plano.jpg",
+   "fecha": "18 de diciembre",
+   "sub_cabecera": "Coordinación de TI"
+  },
+  {
+   "tipo": "vacante",
+   "parte": "puesto",
+   "titulo": "Se busca director de **Sostenibilidad**",
+   "puesto": "Director de Sostenibilidad",
+   "sub": "Coordinación · ClaudeTec",
+   "icono": "hoja",
+   "color": "salvia",
+   "descripcion": "Haz que cada evento de ClaudeTec deje menos huella y más impacto.",
+   "resalta": "menos huella y más impacto",
+   "color_resalta": "salvia",
+   "tareas": [
+    {
+     "texto": "Diseñar iniciativas para reducir el impacto de nuestros eventos.",
+     "icono": "hoja",
+     "etiqueta": "Huella"
+    },
+    {
+     "texto": "Impulsar proyectos de IA con impacto social y ambiental.",
+     "icono": "brote",
+     "etiqueta": "Impacto"
+    },
+    {
+     "texto": "Medir y comunicar lo que logramos como grupo.",
+     "icono": "grafica",
+     "etiqueta": "Resultados"
+    }
+   ],
+   "diseno": "revista",
+   "foto": "assets/fotos/libres/06-telefono-en-mano-exterior.jpg",
+   "fecha": "18 de diciembre",
+   "sub_cabecera": "Coordinación de Sostenibilidad"
+  },
+  {
+   "tipo": "vacante",
+   "diseno": "revista",
+   "parte": "postula",
+   "titulo": "**Postúlate** antes del 18 de diciembre",
+   "texto": "La convocatoria está abierta para las dos coordinaciones.",
+   "foto": "assets/fotos/libres/01-estudiantes-laptops-mesa.jpg",
+   "enlace": "claudetec.com",
+   "fecha": "18 de diciembre",
+   "bio": "O entra con el link en la bio.",
+   "puestos": [
+    "Director de TI",
+    "Director de Sostenibilidad"
+   ],
+   "dia": 18
+  },
+  {
+   "tipo": "vacante",
+   "diseno": "revista",
+   "parte": "cierre",
+   "titulo": "Súmate al equipo de **ClaudeTec**",
+   "pestana": "Equipo ClaudeTec",
+   "enlace": "claudetec.com",
+   "fecha": "18 de diciembre",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey.",
+   "clawd": {
+    "pose": "base",
+    "posicion": "repisa"
+   }
+  }
+ ]
+}

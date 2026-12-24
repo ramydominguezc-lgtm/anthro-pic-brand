@@ -60,9 +60,12 @@ en `references/encargos.md`; un ejemplo de cada uno en `ejemplos/carruseles/`.
 **Prompt o código (`codigo`)**: diez diseños con `diseno` (`conversacion`, `editor`, `terminal`,
 `contraste`, `foco`, `diagonal`, `anotado`, `foto`, `antes_despues`, `plantilla`). Úsalos en vez de
 un `paso` con una sola tarjeta de prompt: una lámina de una tarjeta y una flecha se ve vacía.
-**Convocatorias de puestos (`vacante`)**: cinco diseños de carrusel completo (`foto`, `chat`,
-`antes_despues`, `anotado`, `expediente`), cada uno con `parte` `portada`, `puesto`, `postula` y
-`cierre`. Úsalos en vez de `convocatoria` + `pasos` cuando hay varios puestos que explicar.
+**Convocatorias de puestos (`vacante`)**: diseños `foto`, `chat`, `antes_despues`, `anotado`,
+`expediente`, `collage`, `sangre`, `revista`, `web` y `ficha`, con `parte` `portada`, `puesto`,
+`postula` y `cierre`; se mezclan por lámina. Úsalos en vez de `convocatoria` + `pasos` cuando hay
+varios puestos que explicar. Le gustan el editorial (`foto`, `collage`, `sangre`, `revista`) y la
+portada y el cierre del `expediente` con otros diseños dentro; `chat`, `antes_despues` y `anotado`
+solo como acento (ver `pruebas/convocatoria-v4/encargos/`).
 **Listas** (elegidas por Ramses, 23 dic 2026): `pasos` con `estilo` `demo_anotado` (todos los pasos
 en un solo prompt, cada parte con marcatexto y llave) o `demo_pila` (el paso actual en una tarjeta
 grande y los que siguen asomando detrás), en vez del índice 01 02 03. `demo_antes_despues` se queda

@@ -1,0 +1,148 @@
+{
+ "carrusel": true,
+ "fondo": "marfil",
+ "formato": "post",
+ "animar": true,
+ "laminas": [
+  {
+   "tipo": "vacante",
+   "diseno": "collage",
+   "parte": "portada",
+   "estado": "Abierta · cierra el 18 de diciembre",
+   "titulo": "Te estamos **buscando**.",
+   "texto": "Se abren dos coordinaciones en ClaudeTec.",
+   "fotos": [
+    "assets/fotos/libres/04-campus-estudiantes-arco.jpg",
+    "assets/fotos/libres/01-estudiantes-laptops-mesa.jpg",
+    "assets/fotos/libres/02-auditorio-publico-charla.jpg"
+   ],
+   "nota": "Dos lugares abiertos",
+   "puestos": [
+    {
+     "nombre": "Director de TI",
+     "resumen": "Herramientas, web y eventos",
+     "icono": "codigo"
+    },
+    {
+     "nombre": "Director de Sostenibilidad",
+     "resumen": "Menos huella y más impacto",
+     "icono": "hoja"
+    }
+   ],
+   "focos": [
+    "xMidYMid",
+    "xMidYMid",
+    "xMidYMax"
+   ]
+  },
+  {
+   "tipo": "vacante",
+   "diseno": "collage",
+   "parte": "puesto",
+   "titulo": "Se busca director de **TI**",
+   "puesto": "Director de TI",
+   "sub": "Coordinación · ClaudeTec",
+   "icono": "codigo",
+   "color": "azul",
+   "descripcion": "Mantén funcionando la tecnología de ClaudeTec: herramientas, web y eventos.",
+   "resalta": "herramientas, web y eventos",
+   "color_resalta": "azul",
+   "fotos": [
+    "assets/fotos/libres/12-codigo-en-pantalla-primer-plano.jpg",
+    "assets/fotos/libres/07-hackathon-sala-equipos-laptops.jpg"
+   ],
+   "tareas": [
+    {
+     "texto": "Administrar las herramientas y cuentas del grupo.",
+     "icono": "llave",
+     "etiqueta": "Herramientas"
+    },
+    {
+     "texto": "Construir y mantener nuestra web y automatizaciones.",
+     "icono": "codigo",
+     "etiqueta": "Web"
+    },
+    {
+     "texto": "Dar soporte técnico en talleres y hackathons.",
+     "icono": "soporte",
+     "etiqueta": "Eventos"
+    }
+   ]
+  },
+  {
+   "tipo": "vacante",
+   "diseno": "collage",
+   "parte": "puesto",
+   "titulo": "Se busca director de **Sostenibilidad**",
+   "puesto": "Director de Sostenibilidad",
+   "sub": "Coordinación · ClaudeTec",
+   "icono": "hoja",
+   "color": "salvia",
+   "descripcion": "Haz que cada evento de ClaudeTec deje menos huella y más impacto.",
+   "resalta": "menos huella y más impacto",
+   "color_resalta": "salvia",
+   "fotos": [
+    "assets/fotos/libres/10-aerea-lago-verde-arena-portada.jpg",
+    "assets/fotos/libres/06-telefono-en-mano-exterior.jpg"
+   ],
+   "alto_foto": 0.36,
+   "tareas": [
+    {
+     "texto": "Diseñar iniciativas para reducir el impacto de nuestros eventos.",
+     "icono": "hoja",
+     "etiqueta": "Huella"
+    },
+    {
+     "texto": "Impulsar proyectos de IA con impacto social y ambiental.",
+     "icono": "brote",
+     "etiqueta": "Impacto"
+    },
+    {
+     "texto": "Medir y comunicar lo que logramos como grupo.",
+     "icono": "grafica",
+     "etiqueta": "Resultados"
+    }
+   ]
+  },
+  {
+   "tipo": "vacante",
+   "diseno": "collage",
+   "parte": "postula",
+   "titulo": "**Postúlate** antes del 18 de diciembre",
+   "texto": "La convocatoria está abierta para las dos coordinaciones.",
+   "fotos": [
+    "assets/fotos/libres/05-laptop-cafe-escritorio.jpg",
+    "assets/fotos/libres/03-post-its-plumon.jpg"
+   ],
+   "focos": [
+    "xMidYMax",
+    "xMidYMid"
+   ],
+   "enlace": "claudetec.com",
+   "fecha": "18 de diciembre",
+   "bio": "O entra con el link en la bio.",
+   "puestos": [
+    "Director de TI",
+    "Director de Sostenibilidad"
+   ]
+  },
+  {
+   "tipo": "vacante",
+   "diseno": "collage",
+   "parte": "cierre",
+   "titulo": "Súmate al equipo de **ClaudeTec**",
+   "fotos": [
+    "assets/fotos/libres/09-grupo-celebrando-luz-calida.jpg",
+    "assets/fotos/libres/07-hackathon-sala-equipos-laptops.jpg",
+    "assets/fotos/libres/13-monterrey-vista-cerro-de-la-silla-nubes.jpg"
+   ],
+   "enlace": "claudetec.com",
+   "fecha": "18 de diciembre",
+   "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey.",
+   "clawd": {
+    "pose": "bandera",
+    "posicion": "repisa"
+   }
+  }
+ ]
+}

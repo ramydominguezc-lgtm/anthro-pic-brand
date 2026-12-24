@@ -31,8 +31,9 @@ python3 claudetec-reels/scripts/preparar_clawd.py <clawd-biblioteca> assets/claw
 | `pensando/` | animada, 45 cuadros, 12.5 fps, bucle | 320×496, celda 16 | jin3107/pixel-pet `think` (MIT) | Glosarios, skills, «¿sabías que…?» en portada o cierre |
 | `cafe/` | animada, 18 cuadros, 6 fps, bucle | 486×414, celda 18 | dibujada en `scripts/clawd_poses.py` | Desvelos, semana de finales, coworking. Solo fondo claro |
 | `navidad/` | animada, 42 cuadros, 12.5 fps, bucle | 504×504, celda 21 | jin3107/pixel-pet `noel` (MIT) | Diciembre, vacaciones |
+| `computadora/` | animada, 61 cuadros, 12.5 fps, bucle | 512×240, celda 16 | jin3107/pixel-pet `desktop` (MIT), solo el tecleo frente a la computadora | Convocatorias, «súmate al equipo», cierres de comunidad y tecnología |
 
-Licencias, autores y qué se tomó de cada repositorio: `FUENTES.md`. Las seis poses nuevas
+Licencias, autores y qué se tomó de cada repositorio: `FUENTES.md`. Las siete poses nuevas
 (dic 2026) están solo en `claudetec-posts`; aún no se copian a `claudetec-reels/assets/clawd/`.
 Se regeneran con `scripts/clawd_poses.py` (`importar <gif> <pose>` o `dibujar cafe`). El Clawd
 de pixel-pet es la misma figura de 12 × 8 celdas que el de `clawd-biblioteca`, así que las poses

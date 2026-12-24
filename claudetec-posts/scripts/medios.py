@@ -98,7 +98,7 @@ def poster_b64(ruta, inicio=0.0):
 # ---------------------------------------------------------------- Clawd
 
 POSES = ("base", "audifonos", "bandera", "caminando", "saltando", "confeti",
-         "durmiendo", "saludando", "programando", "pensando", "cafe", "navidad")   # ver assets/clawd/FUENTES.md
+         "durmiendo", "saludando", "programando", "pensando", "cafe", "navidad", "computadora")   # ver assets/clawd/FUENTES.md
 POSES_FONDO_CLARO = {"bandera", "cafe"}   # asta, damero y taza en tinta: se pierden sobre fondo oscuro
 ALTO_MIN = 170                        # más chico se lee como silueta recortada (LEEME de clawd)
 

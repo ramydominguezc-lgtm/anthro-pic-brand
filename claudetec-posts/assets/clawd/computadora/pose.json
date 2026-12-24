@@ -1,0 +1,17 @@
+{
+  "pose": "computadora",
+  "ancho": 512,
+  "alto": 240,
+  "celda": 16,
+  "cuerpo": [
+    7,
+    10,
+    24,
+    16
+  ],
+  "fps": 12.5,
+  "cuadros": 61,
+  "bucle": true,
+  "fuente": "jin3107/pixel-pet docs/media/desktop.gif (MIT, © 2026 Jinn), cuadros 13–41",
+  "nota": "Clawd frente a su computadora tecleando (solo el bucle de tecleo, cuadros 13–41)."
+}

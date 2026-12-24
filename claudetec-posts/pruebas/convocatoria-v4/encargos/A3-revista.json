@@ -31,7 +31,7 @@
     {
      "nombre": "Director de Sostenibilidad",
      "resumen": "Menos huella y más impacto",
-     "icono": "hoja"
+     "icono": "planta"
     }
    ]
   },
@@ -54,7 +54,7 @@
     },
     {
      "texto": "Construir y mantener nuestra web y automatizaciones.",
-     "icono": "codigo",
+     "icono": "web",
      "etiqueta": "Web"
     },
     {
@@ -74,7 +74,7 @@
    "titulo": "Se busca director de **Sostenibilidad**",
    "puesto": "Director de Sostenibilidad",
    "sub": "Coordinación · ClaudeTec",
-   "icono": "hoja",
+   "icono": "planta",
    "color": "salvia",
    "descripcion": "Haz que cada evento de ClaudeTec deje menos huella y más impacto.",
    "resalta": "menos huella y más impacto",
@@ -97,9 +97,10 @@
     }
    ],
    "diseno": "revista",
-   "foto": "assets/fotos/libres/06-telefono-en-mano-exterior.jpg",
+   "foto": "assets/fotos/libres/14-manos-plantando-brote.jpg",
    "fecha": "18 de diciembre",
-   "sub_cabecera": "Coordinación de Sostenibilidad"
+   "sub_cabecera": "Coordinación de Sostenibilidad",
+   "credito": "Foto: Robbieross123, Wikimedia Commons, CC BY-SA 4.0"
   },
   {
    "tipo": "vacante",
@@ -127,7 +128,7 @@
    "fecha": "18 de diciembre",
    "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey.",
    "clawd": {
-    "pose": "base",
+    "pose": "computadora",
     "posicion": "repisa"
    }
   }

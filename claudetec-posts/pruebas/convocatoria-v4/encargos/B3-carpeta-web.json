@@ -1,6 +1,6 @@
 {
  "carrusel": true,
- "fondo": "salvia",
+ "fondo": "crema",
  "formato": "post",
  "animar": true,
  "laminas": [
@@ -22,7 +22,7 @@
      "nombre": "Director de Sostenibilidad",
      "pestana": "Vacante 02",
      "resumen": "Menos huella y más impacto.",
-     "icono": "hoja"
+     "icono": "planta"
     }
    ]
   },
@@ -45,7 +45,7 @@
     },
     {
      "texto": "Construir y mantener nuestra web y automatizaciones.",
-     "icono": "codigo",
+     "icono": "web",
      "etiqueta": "Web"
     },
     {
@@ -64,7 +64,7 @@
    "titulo": "Se busca director de **Sostenibilidad**",
    "puesto": "Director de Sostenibilidad",
    "sub": "Coordinación · ClaudeTec",
-   "icono": "hoja",
+   "icono": "planta",
    "color": "salvia",
    "descripcion": "Haz que cada evento de ClaudeTec deje menos huella y más impacto.",
    "resalta": "menos huella y más impacto",
@@ -87,29 +87,32 @@
     }
    ],
    "diseno": "web",
-   "foto": "assets/fotos/libres/13-monterrey-vista-cerro-de-la-silla-nubes.jpg",
-   "foco": "xMidYMax",
-   "fecha": "18 de diciembre"
+   "foto": "assets/fotos/libres/14-manos-plantando-brote.jpg",
+   "fecha": "18 de diciembre",
+   "credito": "Foto: Robbieross123, Wikimedia Commons, CC BY-SA 4.0"
   },
   {
    "tipo": "vacante",
-   "diseno": "sangre",
+   "diseno": "web",
    "parte": "postula",
    "titulo": "**Postúlate** antes del 18 de diciembre",
    "texto": "La convocatoria está abierta para las dos coordinaciones.",
-   "foto": "assets/fotos/libres/05-laptop-cafe-escritorio.jpg",
-   "foco": "xMidYMax",
+   "foto": "assets/fotos/libres/01-estudiantes-laptops-mesa.jpg",
    "enlace": "claudetec.com",
    "fecha": "18 de diciembre",
    "bio": "O entra con el link en la bio.",
    "puestos": [
-    "Director de TI",
-    "Director de Sostenibilidad"
-   ],
-   "mes": "Diciembre",
-   "dia": 18,
-   "pie_dia": "Último día",
-   "pagina": "Convocatoria"
+    {
+     "nombre": "Director de TI",
+     "resumen": "Herramientas, web y eventos.",
+     "icono": "codigo"
+    },
+    {
+     "nombre": "Director de Sostenibilidad",
+     "resumen": "Menos huella y más impacto.",
+     "icono": "planta"
+    }
+   ]
   },
   {
    "tipo": "vacante",
@@ -121,7 +124,7 @@
    "fecha": "18 de diciembre",
    "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey.",
    "clawd": {
-    "pose": "audifonos",
+    "pose": "computadora",
     "posicion": "repisa"
    }
   }

@@ -22,6 +22,16 @@ Fecha de captura: 22 dic 2026.
 | 12-codigo-en-pantalla-primer-plano.jpg | Código en pantalla, primer plano | Chris Ried | https://unsplash.com/photos/a-computer-screen-with-a-bunch-of-code-on-it-ieic5Tq8YMk | Unsplash License | 1344 x 897 |
 | 13-monterrey-vista-cerro-de-la-silla-nubes.jpg | Monterrey: vista de la ciudad y los cerros con nubes (vertical) | David Liceaga | https://unsplash.com/photos/city-buildings-under-blue-sky-and-white-clouds-during-daytime-7ufpb3_iBbA | Unsplash License | 921 x 1305 |
 
+## Wikimedia Commons (lleva crédito)
+
+| Archivo | Tema | Autor/a | Fuente | Licencia | Tamaño guardado (px) |
+|---|---|---|---|---|---|
+| 14-manos-plantando-brote.jpg | Manos plantando un brote en tierra (sostenibilidad, medio ambiente) | Robbieross123 | Wikimedia Commons | CC BY-SA 4.0 | 1181 x 789 |
+
+CC BY-SA 4.0 exige crédito: en la pieza va en el pie de la lámina o en el texto del post
+(«Foto: Robbieross123, Wikimedia Commons, CC BY-SA 4.0»). Si se modifica la foto (recorte aparte), la
+obra derivada se comparte con la misma licencia.
+
 Notas de uso:
 - Para el estilo ClaudeTec (crema/tinta, poco color), las que mejor encajan sin tratamiento: 03, 05, 08, 10. Las demás funcionan con un velo cálido o pasadas a duotono tinta + crema.
 - 10 es la mejor candidata para portada abstracta (textura natural, sin personas).

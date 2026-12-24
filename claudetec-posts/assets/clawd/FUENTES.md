@@ -13,13 +13,14 @@ independiente, sin insinuar relación con Anthropic (ver `LEEME.md`).
 | `programando` | jin3107/pixel-pet `docs/media/code.gif`, cuadros 11–30 (solo el tecleo) | MIT, © 2026 Jinn | Cuadros |
 | `pensando` | jin3107/pixel-pet `docs/media/think.gif`, cuadros 3–12 | MIT, © 2026 Jinn | Cuadros |
 | `navidad` | jin3107/pixel-pet `docs/media/noel.gif` | MIT, © 2026 Jinn | Cuadros |
+| `computadora` | jin3107/pixel-pet `docs/media/desktop.gif`, cuadros 13–41 (Clawd tecleando frente a la computadora; fijo: cuadro 21) | MIT, © 2026 Jinn | Cuadros, bajados a 1 px por celda; la computadora verde y el texto amarillo de la pantalla se quedan como vienen |
 | `cafe` | Dibujada en `scripts/clawd_poses.py` sobre `base` | (propia) | Nada copiado. La idea de un descanso con café viene de ver la escena `break` de ItzSkyeYT/clawd-pet |
 
 ## Cómo se tomó cada repositorio
 
 **jin3107/pixel-pet** (MIT). La licencia MIT permite copiar, modificar y redistribuir con el
 aviso de copyright. Su README dice que su Clawd está «inspirado en la mascota pixel de Claude»
-y que es un proyecto de fans no afiliado a Anthropic. Se copiaron los cuadros de cinco GIF de
+y que es un proyecto de fans no afiliado a Anthropic. Se copiaron los cuadros de seis GIF de
 `docs/media/` con `scripts/clawd_poses.py importar`, que solo los lee con Pillow: la rejilla de
 8 px del GIF es la media celda de Clawd que usan las demás poses, así que se bajan sin perder
 nada; el coral `#d87656`, la sombra `#be684d` y el negro de los ojos se normalizan a

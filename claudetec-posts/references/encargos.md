@@ -151,7 +151,8 @@ completo (sus toques sueltos, marcatexto, subrayado o nota a mano, sí sirven de
 editoriales «más maximalistas» sin perder lo formal y tres con la portada del expediente y otros
 diseños dentro. Para eso hay cinco diseños más; una lámina puede llevar el `diseno` que quiera, así
 que se mezclan dentro de un carrusel. Encargos de las seis versiones en
-`pruebas/convocatoria-v4/encargos/` (A1 a A3 editoriales, B1 a B3 portada y cierre de expediente).
+`pruebas/convocatoria-v4/encargos/` (A1 a A3 editoriales, B1 a B3 portada y cierre de expediente),
+ya con los cambios de la v5 de abajo (fondo crema en todas).
 
 | `diseno` | Partes | Qué se ve | Fondo que le va |
 |---|---|---|---|
@@ -159,7 +160,7 @@ que se mezclan dentro de un carrusel. Encargos de las seis versiones en
 | `sangre` | las cuatro | Foto grande a sangre con UI que flota encima: barra blanca de sitio con el logo y el estado (portada y cierre), titular grande en una tarjeta blanca sobre el canto de la foto, tareas como tres tarjetas en cascada con su etiqueta, hoja de calendario con el día (`mes`, `dia`, `pie_dia`) junto al formulario. En `greige` o pastel las tarjetas blancas cuentan como tinta y la densidad pasa de 0.6 | `marfil` |
 | `revista` | las cuatro (cierre = el del expediente) | Página de revista: filete grueso, titular muy grande, cabecera con filete (`cabecera`, `sub_cabecera`), columnas: foto a sangre con las etiquetas apiladas, descripción en serif grande con marcatexto, cifras en serif (`cifras` [[número, texto]], solo datos de la convocatoria) y el día de cierre como cifra gigante | `crema` |
 | `web` | `puesto`, `postula` | La página de claudetec.com en un navegador grande que se sale por la derecha y abajo: foto de cabecera con las etiquetas, ficha del puesto, tareas y «Postularme» con el cursor; o las dos coordinaciones como opciones grandes, la fecha y la notificación de la bio | `salvia`, `azul` |
-| `ficha` | `puesto`, `postula` | Ficha pastel tipo artifact del color del puesto: icono en cuadro blanco, chips (coordinación, abierta, cierre), puesto en serif, descripción con marcatexto blanco, tareas como renglones blancos con casilla que se palomea, botón con el cursor; detrás asoma la ficha de la otra vacante (`otra`, `otra_color`, `otra_icono`). En `postula`: opciones grandes, dónde y cuándo en chips y botón (`color`, `encabezado`) | `marfil` |
+| `ficha` | `puesto`, `postula` | Ficha tipo artifact (v5: blanca con la banda de arriba del color del puesto): icono en cuadro blanco, chips (coordinación, abierta, cierre), puesto en serif, descripción con marcatexto blanco, tareas como renglones blancos con casilla que se palomea, botón con el cursor; detrás asoma la ficha de la otra vacante (`otra`, `otra_color`, `otra_icono`). En `postula`: opciones grandes, dónde y cuándo en chips y botón (`color`, `encabezado`) | `marfil` |
 
 Campos nuevos que también aceptan los diseños de antes (sin ellos salen igual que en la v3):
 `resalta` y `color_resalta` en `foto` `puesto` (marcatexto pastel detrás de una frase exacta de la
@@ -170,12 +171,50 @@ portada del expediente); `subraya_titulo` en `foto` `puesto` (en `collage` va po
 `foco` en `expediente` `portada` (lo que asoma de la carpeta de atrás es una foto impresa en vez de
 la hoja en blanco). En `puestos` de `web` y `ficha` cada puesto lleva `nombre`, `resumen` e `icono`.
 
-Mezclas probadas: B1 expediente + `foto` con `pestana` + `web` postula; B2 expediente con `foto` en la
-portada + `ficha` en puestos y postula; B3 expediente + `web` en puestos + `sangre` postula. Clawd en
-`sangre` `cierre` se para a la derecha de la tarjeta, sobre el fondo (no sobre la foto).
+Mezclas probadas (v5): B1 expediente + `foto` en puestos (sin pestaña) + `sangre` postula; B2
+expediente con `foto` en la portada + `ficha` en puestos y postula; B3 expediente + `web` en puestos y
+postula. En las B solo la portada y el cierre son expediente: nada de pestañas ni carpetas asomando en
+las láminas de en medio (Ramses, 24 dic: "ya no quiero que haya más expedientes, si acaso nada más la
+portada y en la última"). Clawd en `sangre` `cierre` se para a la derecha de la tarjeta, sobre el fondo.
 
-Iconos de línea propios para `icono` y `tareas`: `llave`, `codigo`, `soporte`, `hoja`, `brote`,
-`grafica`, `maletin`, `enlace`, `chispa`, `mas`, además de los de siempre (`calendario`, `globo`…).
+**Color e iconos (v5, 24 dic 2026).** Fondo `crema` en las seis versiones; el color va en acentos,
+nunca en el fondo ni en bloques pastel completos (Ramses: "el fondo crema, ese sí quiero que esté así...
+nada más para lugares muy específicos o que agregues más recursos visuales de otros colores"):
+
+- **Hojas de color** detrás de las tarjetas, fichas, navegadores y ventanas (giradas, sin sombra); salen
+  solas. `hoja` (un color: azul, salvia, lavanda, arena, rosa) cambia la del navegador o la ventana;
+  `"hoja": false` en un `puesto` de `foto` o `collage` la quita.
+- **Chips de color** para «Qué harás», las etiquetas de las tareas, «Cierra el 18 de diciembre» y el
+  enlace (`chip_color`). Nada de píldoras con solo contorno sobre el fondo.
+- **Marcatexto de color** (`MARCAS_V`) en la palabra clave del titular (`sangre` y `revista` portada),
+  en la frase de `resalta`, detrás de las cifras de la `revista` y del día de cierre.
+- **Sello** de color en el cierre (`collage`, `sangre`, `expediente`/`revista`): «Convocatoria abierta»
+  en arco, el día de cierre al centro (`dia` o el número de `fecha`) y «cierra en diciembre».
+  `"sello": false` lo quita; `color_sello` y `sello_arco` lo cambian.
+- **Ficha** (`ficha`): tarjeta blanca tipo artifact con la banda de arriba en el color del puesto, las
+  tareas en renglones crema con la casilla del color del puesto y una hoja de color que asoma
+  (`color_hoja`).
+- **Tarjetas de los puestos más grandes** en todas las portadas (icono de 104 px, nombre a 38–40 px).
+
+**Iconos ilustrados** (contorno tinta, colores planos, lienzo de 64 × 64; Ramses: "un icono que no sea
+genérico"): `codigo` (terminal), `llave` (gafete con lupa: cuentas y accesos), `web` (página), `soporte`
+(proyector: talleres), `planta` (brote en tierra: el puesto de Sostenibilidad), `vaso`, `hoja`
+(huella con flecha que baja: reducir el impacto), `brote` (brote sobre un chip: IA con impacto),
+`grafica` (megáfono y barras: medir y comunicar), `enlace` (teléfono con botón: link en la bio),
+`calendario`, `globo`, `maletin` y `chispa`. Van solos en las tareas, en un cuadro pastel en la
+cabecera del puesto y en las tarjetas, y a 36 px en las etiquetas sobre la foto. Otros nombres de
+`icono` caen al icono de línea. En el cierre, junto a Clawd, los iconos son de línea (Clawd no convive
+con otra ilustración).
+
+**Crédito de foto** (`credito`): las fotos con licencia que lo pide (la 14, CC BY-SA 4.0) llevan
+«Foto: Robbieross123, Wikimedia Commons, CC BY-SA 4.0» en una píldora tinta translúcida sobre la foto
+(vertical por el canto en `sangre` y `revista`). En `sangre` `puesto`, `ancho_tarjeta` (fracción del
+ancho, 0.80 por defecto) angosta la tarjeta del titular para que no tape el centro de la foto.
+
+**Cierre con la pose `computadora`** (Clawd tecleando frente a su computadora, de jin3107/pixel-pet,
+MIT; ver `assets/clawd/FUENTES.md`): `"clawd": {"pose": "computadora", "posicion": "repisa"}` (o
+`junto-fecha` en `collage`).
+
 Los nombres de UI («Convocatoria de directores», «Elige la coordinación», «Postularme») son
 etiquetas ilustrativas: no escribas en ellas datos que la convocatoria no dé (horas, requisitos).
 Animación: titular por palabras, tarjetas y ventanas que suben, prompts que se escriben, cursor

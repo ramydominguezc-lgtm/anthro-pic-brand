@@ -1,6 +1,6 @@
 {
  "carrusel": true,
- "fondo": "marfil",
+ "fondo": "crema",
  "formato": "post",
  "animar": true,
  "laminas": [
@@ -21,7 +21,7 @@
     {
      "nombre": "Director de Sostenibilidad",
      "resumen": "Menos huella y más impacto",
-     "icono": "hoja"
+     "icono": "planta"
     }
    ]
   },
@@ -44,7 +44,7 @@
     },
     {
      "texto": "Construir y mantener nuestra web y automatizaciones.",
-     "icono": "codigo",
+     "icono": "web",
      "etiqueta": "Web"
     },
     {
@@ -64,7 +64,7 @@
    "titulo": "Se busca director de **Sostenibilidad**",
    "puesto": "Director de Sostenibilidad",
    "sub": "Coordinación · ClaudeTec",
-   "icono": "hoja",
+   "icono": "planta",
    "color": "salvia",
    "descripcion": "Haz que cada evento de ClaudeTec deje menos huella y más impacto.",
    "resalta": "menos huella y más impacto",
@@ -87,10 +87,12 @@
     }
    ],
    "diseno": "sangre",
-   "foto": "assets/fotos/libres/10-aerea-lago-verde-arena-portada.jpg",
+   "foto": "assets/fotos/libres/14-manos-plantando-brote.jpg",
    "fecha": "18 de diciembre",
    "enlace": "claudetec.com",
-   "alto_foto": 0.62
+   "alto_foto": 0.8,
+   "credito": "Foto: Robbieross123, Wikimedia Commons, CC BY-SA 4.0",
+   "ancho_tarjeta": 0.64
   },
   {
    "tipo": "vacante",
@@ -121,7 +123,7 @@
    "fecha": "18 de diciembre",
    "aviso": "Grupo estudiantil independiente. No es una organización oficial de Anthropic ni del Tec de Monterrey.",
    "clawd": {
-    "pose": "saludando",
+    "pose": "computadora",
     "posicion": "repisa"
    }
   }

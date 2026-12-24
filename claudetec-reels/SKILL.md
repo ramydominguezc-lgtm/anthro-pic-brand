@@ -1,12 +1,13 @@
 ---
 name: claudetec-reels
-description: Reels y videos verticales (9:16, de 6 a ~45 s, sin audio) para ClaudeTec, el grupo estudiantil del Tec de Monterrey sobre las herramientas de Claude. Úsala cuando pidan un reel, un video corto, una historia animada o "algo que se mueva" para Instagram o TikTok de ClaudeTec: convocatorias, avisos de evento, tips, hackathons, ganadores, bienvenidas, resúmenes, divulgación seria con gráficas y hallazgos (estilo Ciencia e Índice Económico de Anthropic) y felicitaciones con el tema navideño (tarjeta o terminal). Convierte un brief JSON en un MP4 1080x1920 a 30 fps con el movimiento limpio de los posts animados de Claude, con Clawd en pixel art animado cuando toca y el bloque LiFE en el cierre. Para láminas fijas o carruseles usa claudetec-posts.
+description: Reels y videos verticales (9:16, unos 30 s por defecto y más largos si el contenido lo pide, sin audio) para ClaudeTec, el grupo estudiantil del Tec de Monterrey sobre las herramientas de Claude. Úsala cuando pidan un reel, un video corto, una historia animada o "algo que se mueva" para Instagram o TikTok de ClaudeTec: convocatorias, avisos de evento, tips, hackathons, ganadores, bienvenidas, resúmenes, divulgación seria con gráficas y hallazgos (estilo Ciencia e Índice Económico de Anthropic) y felicitaciones con el tema navideño (tarjeta o terminal). Convierte un brief JSON en un MP4 1080x1920 a 30 fps con el movimiento limpio de los posts animados de Claude, con Clawd en pixel art animado cuando toca y el bloque LiFE en el cierre. Para láminas fijas o carruseles usa claudetec-posts.
 ---
 
 # ClaudeTec · reels
 
-Un brief JSON se vuelve un MP4 vertical listo para subir: corto (3–5 escenas,
-6–15 s) o largo (6–10 escenas, ~45 s; ver «Reels de 45 s»).
+Un brief JSON se vuelve un MP4 vertical listo para subir: de unos 30 s por defecto
+(5–7 escenas), más largo si el contenido lo pide (hasta ~45 s, 6–10 escenas) o un
+teaser corto de 6–15 s. Ver «Duración y reels largos».
 El movimiento está medido cuadro por cuadro en los videos de Claude
 (notas de investigación «tanda 2» del proyecto, secciones «Movimiento» y «Patrones nuevos»): el
 texto aparece, no vuela; todo frena al llegar; nada rebota.
@@ -15,14 +16,14 @@ texto aparece, no vuela; todo frena al llegar; nada rebota.
 
 1. **Brief.** Escribe `brief.json` con el fondo y las escenas (formato abajo).
    Empieza copiando uno de `ejemplos/` (01–09 cortos, 10–27 de 45 s). Una idea
-   por escena. Corto: 3–4 escenas, 6–15 s. Largo: `"duracion_objetivo": 45` y
-   6–10 escenas.
+   por escena. Por defecto `"duracion_objetivo": 30` y 5–7 escenas; si el contenido
+   no cabe sin apretar, sube a 40–45 s y 6–10 escenas. Teaser: 3–4 escenas, 6–15 s.
 2. **Vista rápida.** `python3 scripts/reel.py brief.json /tmp/prueba.mp4 --preview --life <ruta LiFE>`
    (mitad de tamaño, 15 fps, unos segundos). Mira la hoja
    `/tmp/prueba-cuadros.png`: un cuadro a media entrada y otro asentado por
    escena, con la zona segura de Reels marcada en rojo punteado.
 3. **Render final.** `python3 scripts/reel.py brief.json salida.mp4 --life <ruta LiFE>`
-   (1080x1920, 30 fps, H.264; ~1–3 min con 4 núcleos un reel corto, ~3 min uno de 45 s).
+   (1080x1920, 30 fps, H.264; ~1–3 min con 4 núcleos un reel corto, ~2–3 min uno de 30–45 s).
 4. **Revisión.** `python3 scripts/revisar_reel.py brief.json salida.mp4 --life <ruta LiFE>`
    (en reels de más de 20 s revisa también el ritmo: escenas, planos, variedad, gancho).
    Todo debe salir con ✓. Si algo sale ✗, corrige el brief (no el motor) y
@@ -403,12 +404,21 @@ posts que se van a hacer reels. Entonces hay que considerar siempre esos márgen
 - **El cierre** con solo el logo sobre el fondo sí puede quedar con aire.
 - **Revisión:** además de `revisar_reel.py`, mira la hoja de cuadros con las líneas de 250 y 1540 en
   mente y pregúntate: ¿hay una banda vacía? ¿Instagram taparía algún texto?
-- **Duración:** sin definir del todo. Los reels largos de esta skill buscan ~45 s (lo pidió Ramses el
-  22 dic), pero el reel de la convocatoria con voz duró 30 s y lo calificó muy bien. Con voz, la
-  duración la marca la voz, con pausas de 1 a 2 s como máximo; sin voz, sigue «Reels de 45 s». La
-  skill no genera audio: la voz se monta aparte.
+- **Duración:** ver «Duración y reels largos». Con voz, la duración la marca la voz, con pausas de
+  1 a 2 s como máximo. La skill no genera audio: la voz se monta aparte.
 
-## Reels de 45 s
+## Duración y reels largos
+
+Decisión de Ramses (24 dic 2026): "De duración de la skill promedio debe ser 30s pero dependiendo
+el contenido puede ser más largo el reel".
+
+- **Por defecto, unos 30 s** (`"duracion_objetivo": 30`, 5–7 escenas).
+- **Más largo solo si el contenido lo pide:** muchos pasos, una gráfica con varios hallazgos o una
+  guía que no cabe sin apretar el ritmo. Entonces 40–45 s y 6–10 escenas. Nunca se alarga con
+  relleno ni escenas quietas.
+- Los ejemplos 10–27 son de 45 s: úsalos para el ritmo y recórtalos a 30 s cuando el contenido quepa.
+
+Las reglas de ritmo de abajo valen para cualquier reel de 20 s o más:
 
 Ritmo medido en los videos largos de Claude (planos de UI de 3–6 s, títulos de
 1.5–2.5 s, algo se mueve siempre) y aplicado a Instagram:
